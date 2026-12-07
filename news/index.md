@@ -32,6 +32,10 @@
   [`summary()`](https://rdrr.io/r/base/summary.html) output, and the
   README shows a tidymodels workflow with
   [`lcsur_reg()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur_reg.md).
+- The “Relation to other software” vignette gains a section on what is
+  particular to flexSUR, and no longer says that contaminated classes
+  and cluster-weighted covariates are missing (both were added in Phase
+  10); its MoEClust, flexmix and OpenMx comparisons are updated.
 
 ### Real example data
 
