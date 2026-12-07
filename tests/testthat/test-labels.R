@@ -40,6 +40,7 @@ test_that("relabelling leaves the likelihood unchanged and permutes priors", {
 })
 
 test_that("permutations are complete and alignment recovers a relabelling", {
+  skip_on_cran()
   P <- .fsur_perms(4)
   expect_identical(dim(P), c(24L, 4L))
   expect_identical(anyDuplicated(apply(P, 1L, paste, collapse = "")), 0L)
@@ -71,6 +72,7 @@ test_that("permutations are complete and alignment recovers a relabelling", {
 })
 
 test_that("bootstrap replicates are aligned with the estimates", {
+  skip_on_cran()
   d <- sim_mix(300)
   fit <- lcsur(mix_forms(), d, classes = 2, n_starts = 3, seed = 1,
                stderr = "boot", bootstraps = 20)

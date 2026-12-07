@@ -162,6 +162,7 @@ test_that("a diagonal L reproduces the uncorrelated model", {
 })
 
 test_that("the copula likelihood matches brute force and numDeriv", {
+  skip_on_cran()
   d <- cp_data()
   for (nm in names(cp_configs())) {
     prob <- do.call(cp_prob, c(list(d), cp_configs()[[nm]]))

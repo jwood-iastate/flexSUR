@@ -109,6 +109,7 @@ test_that("the likelihood and gradient match brute force and numDeriv", {
 })
 
 test_that("random parameters integrate over the observed responses", {
+  skip_on_cran()
   d <- ms_panel()
   cfgs <- list(
     ana = list(K = 2, rpar_formula = list(y1 = ~ 1 + x1, y2 = ~ x2),

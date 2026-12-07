@@ -138,6 +138,7 @@ test_that("ECM with membership covariates never decreases the likelihood", {
 })
 
 test_that("a fit with membership covariates recovers the truth", {
+  skip_on_cran()
   d <- sim_moe(500)
   fit <- lcsur(mix_forms(), d, classes = 2, membership = ~ z, n_starts = 4,
                seed = 1)
@@ -173,6 +174,7 @@ test_that("the reference class changes only the parametrization", {
 })
 
 test_that("class-specific membership formulas fix the labels", {
+  skip_on_cran()
   d <- sim_moe(300)
   fit <- lcsur(mix_forms(), d, classes = 2, n_starts = 4, seed = 1,
                membership = list(Class1 = ~ z))

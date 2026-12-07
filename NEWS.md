@@ -9,6 +9,22 @@
   full there.
 * The compiled simulation kernel also builds under C++14 (an ambiguous
   `Rcpp::RObject` conversion stopped the build). Results are unchanged.
+* Faster checks with the settings CRAN uses: the slowest tests (37 tests
+  of 1.4 seconds or more: numerical-derivative, quadrature and oracle
+  comparisons and recovery fits) now run only where `NOT_CRAN` is set,
+  as on GitHub Actions, and the slowest examples and vignette chunks use
+  fewer starts, draws or classes. The fitted models of the vignettes are
+  unchanged except that the travel-data `select_classes()` table now
+  reports one start per model.
+
+## Documentation
+
+* The README, the package help page, `?lcsur` and the specifying-models
+  vignette explain that one class gives an ordinary SUR system (and, with
+  random parameters, a random-parameters SUR), the baseline for latent
+  class models, and compare it with a two-class fit.
+* The README and vignettes show `summary()` output, and the README shows
+  a tidymodels workflow with `lcsur_reg()`.
 
 ## Real example data
 

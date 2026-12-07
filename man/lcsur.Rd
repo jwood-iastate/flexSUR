@@ -488,28 +488,31 @@ covariates' density, so they are not comparable with those of a model
 without \code{cw_formula}.
 }
 \examples{
-# Daily distance and travel time of adults (2025 NHTS): a SUR system
-# in which each equation has its own regressors
+# Daily distance and travel time of adults (2025 NHTS). With one class
+# there are no latent classes: an ordinary SUR system, in which each
+# equation has its own regressors
 f <- list(log_miles ~ worker + driver + rural,
           log_minutes ~ worker + rail)
-fit <- lcsur(f, data = nhts_travel, classes = 1)
-fit
-sigma(fit, type = "correlation")
+fit <- lcsur(f, data = nhts_travel, classes = 1,
+             group_var = "household")
+summary(fit)
 
 # Two classes of households: the adults of a household share a class,
 # whose probabilities depend on the number of household vehicles
 fit2 <- lcsur(f, data = nhts_travel, classes = 2,
               membership = ~ hh_vehicles, group_var = "household",
               n_starts = 2, seed = 1)
-fit2$class_sizes
+summary(fit2)
+c(SUR = BIC(fit), "LC-SUR" = BIC(fit2))
 
-# Quarterly budget shares of consumer units (2025 CE Interview), with
-# a unit-specific (random) slope on log total spending for groceries
+# Quarterly budget shares of consumer units (2025 CE Interview). One
+# class with a unit-specific (random) slope on log total spending for
+# groceries: a random-parameters SUR
 fit3 <- lcsur(list(w_food ~ log_exp + log_size,
                    w_housing ~ log_exp + log_size),
               data = ce_budget, classes = 1, group_var = "cu",
               rpar_formula = list(w_food = ~ log_exp), seed = 1)
-rpar_summary(fit3)$terms
+summary(fit3)
 }
 \references{
 \insertAllCited{}

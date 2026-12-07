@@ -155,6 +155,7 @@ test_that("a non-PD information gives NA and names the parameters", {
 })
 
 test_that("mixture SEs: Hessian, sandwich and delta method are exact", {
+  skip_on_cran()
   skip_if_not_installed("numDeriv")
   skip_if_not_installed("sandwich")
   d <- sim_moe(300)

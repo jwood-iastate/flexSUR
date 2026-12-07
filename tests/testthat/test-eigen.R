@@ -46,6 +46,7 @@ test_that("covariance codes are validated and aliased", {
 })
 
 test_that("the long-standing structures equal their codes exactly", {
+  skip_on_cran()
   d <- eg_data(150)
   pairs <- c(VVV = "unrestricted", EEE = "equal", VVI = "diagonal",
              EEI = "diagonal_equal")
@@ -79,6 +80,7 @@ test_that("parameter names follow the family", {
 })
 
 test_that("the likelihood, gradient and Jacobian are right for every family", {
+  skip_on_cran()
   skip_if_not_installed("mvtnorm")
   skip_if_not_installed("numDeriv")
   d <- eg_data(120)
@@ -102,6 +104,7 @@ test_that("the likelihood, gradient and Jacobian are right for every family", {
 })
 
 test_that("the gradient is right with missing responses, heavy tails, panels and random parameters", {
+  skip_on_cran()
   skip_if_not_installed("numDeriv")
   d <- eg_data(100)
   d$id <- rep(seq_len(50), each = 2)
@@ -203,6 +206,7 @@ test_that("intercept-only fits agree with mclust", {
 })
 
 test_that("methods and warnings for the eigen families", {
+  skip_on_cran()
   d <- eg_data(200)
   fit <- lcsur(eg_forms(), d, classes = 2, covariance = "VEV",
                n_starts = 3, seed = 1)

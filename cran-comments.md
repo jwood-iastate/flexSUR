@@ -17,10 +17,15 @@ random parameters within classes.
 
 * This is a new submission.
 
-The slow tests are skipped on CRAN with `skip_on_cran()`, and the slow
-examples are in `\donttest{}` and use small data; `R CMD check --as-cran`
-with `NOT_CRAN=false` takes about 5 minutes locally (vignettes 36 s,
-examples with `--run-donttest` 18 s).
+## Check time
+
+The slow tests (numerical-derivative, quadrature, oracle and recovery
+checks) are skipped on CRAN with `skip_on_cran()`; they run on GitHub
+Actions. The examples and vignettes use small numbers of starts and
+draws. Locally (Windows 11, R 4.6.2), `R CMD check --as-cran` with
+`NOT_CRAN=false` takes 5.3 minutes: installation 21 s, examples 26 s,
+examples with `--run-donttest` 41 s, tests 92 s and re-building of
+vignette outputs 56 s.
 
 Possibly misspelled words in DESCRIPTION are surnames of cited authors
 (Galimberti, Soffritti, Zellner, Dayton, Macready, Meng, Rubin, Greene,

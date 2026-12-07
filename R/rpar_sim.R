@@ -596,7 +596,7 @@
 #'                   w_housing ~ log_exp + log_size),
 #'              ce_budget, classes = 1, group_var = "cu",
 #'              rpar_formula = list(w_food = ~ log_exp), rpardists = "t",
-#'              rpar_draws = 100, seed = 1)
+#'              rpar_draws = 50, seed = 1)
 #' check_draws(fit)
 #' }
 #' @export

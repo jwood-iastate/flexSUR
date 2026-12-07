@@ -175,6 +175,7 @@ test_that("the likelihood with heterogeneous scales equals brute force", {
 })
 
 test_that("the gradient with heterogeneous scales matches numDeriv", {
+  skip_on_cran()
   skip_if_not_installed("numDeriv")
   d <- hv_data(G = 20)
   for (nm in names(hv_configs())) {

@@ -202,6 +202,7 @@ test_that("the ECM is monotone and reaches a stationary point", {
 })
 
 test_that("fits recover planted outliers", {
+  skip_on_cran()
   d <- tl_data(400, seed = 2, frac = 0.1, infl = 6)
   fn <- lcsur(tl_forms(), d, classes = 2, n_starts = 3, seed = 1)
   fc <- lcsur(tl_forms(), d, classes = 2, family = "cn", n_starts = 3,

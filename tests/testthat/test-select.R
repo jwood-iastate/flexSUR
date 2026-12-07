@@ -36,6 +36,7 @@ test_that("anova() uses the chi-bar-squared mixture for one random-term
 })
 
 test_that("sur_test() matches a refit with diagonal covariances", {
+  skip_on_cran()
   fit <- p8_fit()
   st <- sur_test(fit)
   expect_s3_class(st, "htest")
@@ -57,6 +58,7 @@ test_that("sur_test() matches a refit with diagonal covariances", {
 })
 
 test_that("select_classes() compares numbers of classes", {
+  skip_on_cran()
   set.seed(9)
   before <- .Random.seed
   s <- select_classes(p8_forms(), lcsur_example, classes = 1:3,

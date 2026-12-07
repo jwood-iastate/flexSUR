@@ -244,14 +244,14 @@ sur_test <- function(object) {
 #' @seealso [anova.fsur()], [select_classes()]
 #' @examples
 #' \donttest{
-#' # One versus two classes on the first 300 households; B is far too
+#' # One versus two classes on the first 200 households; B is far too
 #' # small for practice (use 99 or more)
-#' d <- nhts_travel[nhts_travel$household <= 300, ]
+#' d <- nhts_travel[nhts_travel$household <= 200, ]
 #' f <- list(log_miles ~ worker + driver, log_minutes ~ worker)
 #' m1 <- lcsur(f, d, classes = 1, group_var = "household")
 #' m2 <- lcsur(f, d, classes = 2, group_var = "household", n_starts = 1,
 #'             seed = 1)
-#' boot_lrt(m1, m2, B = 4, n_starts = 1, seed = 1)
+#' boot_lrt(m1, m2, B = 3, n_starts = 1, seed = 1)
 #' }
 #' @export
 boot_lrt <- function(fit0, fit1, B = 99L, n_starts = NULL, seed = NULL) {
@@ -345,7 +345,7 @@ boot_lrt <- function(fit0, fit1, B = 99L, n_starts = NULL, seed = NULL) {
 #' \donttest{
 #' sel <- select_classes(list(log_miles ~ worker + driver + rural,
 #'                            log_minutes ~ worker + rail),
-#'                       nhts_travel, classes = 1:3,
+#'                       nhts_travel, classes = 1:2,
 #'                       group_var = "household", n_starts = 2, seed = 1)
 #' sel
 #' }

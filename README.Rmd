@@ -36,6 +36,9 @@ each latent class. Specifically:
   within classes. Normal ones are integrated out exactly; lognormal,
   triangular, uniform and gamma ones use maximum simulated likelihood with
   Halton draws.
+* **Special cases**: with one class there are no latent classes, and the
+  model is an ordinary SUR system or, with random parameters, a
+  random-parameters SUR: the natural baselines for a latent class model.
 * **Panels, weights and missing responses**: units with several rows (a
   unit's rows share its class), frequency or sampling weights, and
   responses missing at random within a row.
@@ -92,8 +95,13 @@ fit <- lcsur(list(log_miles ~ worker + driver + rural,
                   log_minutes ~ worker + rail),
              data = nhts_travel, classes = 2, membership = ~ hh_vehicles,
              group_var = "household", n_starts = 5, seed = 1)
-fit
+summary(fit)
 ```
+
+`summary()` gives each class's equations, error covariance and
+correlation, its prior share (from the membership model) and posterior
+share (from the data), then the membership logit and the information
+criteria. Posterior class probabilities and predictions:
 
 ```{r}
 head(class_probs(fit, conditioning = "posterior"))
@@ -104,6 +112,67 @@ A second real dataset, `ce_budget` (budget shares of consumer units over
 up to four quarterly interviews, 2025 Consumer Expenditure Survey), suits
 random parameters, and `lcsur_example` is a simulated panel with a known
 truth. Their help pages show example fits.
+
+## One class: SUR and random-parameters SUR
+
+With `classes = 1` there are no latent classes and no membership model:
+`lcsur()` fits an ordinary SUR system by maximum likelihood (iterated
+feasible GLS), and adding `rpar_formula` gives a random-parameters SUR, in
+which chosen coefficients vary across the units of a panel. These
+one-class models are the natural baselines for a latent class model, fitted
+with the same function and compared with the same tools
+(`select_classes()`, `boot_lrt()`, `BIC()`):
+
+```{r}
+sur <- lcsur(list(log_miles ~ worker + driver + rural,
+                  log_minutes ~ worker + rail),
+             data = nhts_travel, classes = 1, group_var = "household")
+summary(sur)
+c(SUR = BIC(sur), "LC-SUR" = BIC(fit))
+```
+
+The two classes fit far better than the single SUR system. The pooled
+error correlation of distance and time (0.76) mixes a class in which the
+two move almost together (0.91) with one in which they are looser (0.57).
+
+## tidymodels
+
+`lcsur_reg()` is a parsnip model specification, so LC-SUR models fit into
+tidymodels workflows. The number of classes is its main argument (and can
+be tuned); every other argument of `lcsur()` is an engine argument, with
+equation-specific regressors in `equations`. In a workflow, the panel
+identifier and the membership covariates must be predictors, so they
+reach the model:
+
+```{r tidymodels, message = FALSE}
+library(parsnip)
+library(workflows)
+
+spec <- lcsur_reg(classes = 2) |>
+  set_engine("flexSUR",
+             equations = list(log_miles ~ worker + driver + rural,
+                              log_minutes ~ worker + rail),
+             membership = ~ hh_vehicles, group_var = "household",
+             n_starts = 5, seed = 1)
+
+wf <- workflow() |>
+  add_variables(outcomes = c(log_miles, log_minutes),
+                predictors = c(worker, driver, rural, rail, hh_vehicles,
+                               household)) |>
+  add_model(spec)
+
+wf_fit <- fit(wf, data = nhts_travel)
+predict(wf_fit, new_data = nhts_travel[1:3, ])
+```
+
+The fitted model is the same as `fit` above, and its tidy summary is one
+row per parameter:
+
+```{r}
+fit_engine <- extract_fit_engine(wf_fit)
+all.equal(coef(fit_engine), coef(fit))
+head(tidy(fit_engine)[, c("term", "estimate", "std.error", "p.value")])
+```
 
 ## Learning more
 
