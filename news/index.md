@@ -2,6 +2,12 @@
 
 ## flexSUR 0.0.0.9000
 
+### Portability
+
+- The compiled simulation kernel now builds under C++14, the default
+  standard of R 4.1 (an ambiguous `Rcpp::RObject` conversion stopped the
+  build on R \< 4.3). Results are unchanged.
+
 ### Real example data
 
 - New dataset `nhts_travel`: daily distance and travel time (logs) of
@@ -481,7 +487,7 @@
   [`vcov()`](https://rdrr.io/r/stats/vcov.html) their delta-method
   covariance. `estfun()` and `bread()` handle the non-square Jacobian,
   so
-  [`sandwich::sandwich()`](https://zeileis.codeberg.page/sandwich/reference/sandwich.html)
+  [`sandwich::sandwich()`](https://rdrr.io/pkg/sandwich/man/sandwich.html)
   still equals `vcov(type = "robust")`.
 - With shared coefficients or restrictions the regression CM-step solves
   one stacked GLS system for all classes.
