@@ -337,3 +337,12 @@ first. Where a decision conflicts with the spec, this file wins.
     (`CE_ZIP`) or uses a user-supplied `BLS_USER_AGENT`; the zip used was
     downloaded by the maintainer. The agencies are cited in `@source`
     (no DOIs exist, so there are no REFERENCES.bib entries).
+
+35. **Minimum R raised to 4.5.0** (maintainer's decision, 2026-12-07).
+    Current CRAN releases of some suggested packages no longer install on
+    older R: lme4 needs Matrix (R >= 4.4), and systemfit's chain (car,
+    pbkrtest, doBy, Deriv) needs R >= 4.5. The CI job at the old minimum
+    (4.1.0) could only run with hard dependencies, and it also failed to
+    compile `kernels.cpp` under C++14 (fixed anyway). The minimum-version
+    CI job now runs R 4.5.0 with all suggested packages, and the hard
+    dependencies alone are still checked by the no-suggests job.

@@ -8,7 +8,7 @@ random parameters within classes.
 
 * Local: Windows 11, R 4.6.2
 * GitHub Actions: macOS (release), Windows (release), Ubuntu (devel,
-  release, oldrel-1 and R 4.1.0), and Ubuntu (release) with hard
+  release, oldrel-1 and R 4.5.0), and Ubuntu (release) with hard
   dependencies only
 
 ## R CMD check results

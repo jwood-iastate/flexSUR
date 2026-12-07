@@ -509,8 +509,7 @@ List fsur_sim_kernel_c(List Zs, IntegerVector jk, NumericVector sg,
   }
 
   // Branches are plain SEXPs: RObject(NumericMatrix) is ambiguous under
-  // C++14 (R 4.1's default standard), between RObject(SEXP) and the copy
-  // constructor.
+  // C++14, between RObject(SEXP) and the copy constructor.
   return List::create(
     _["corr"] = corr, _["bhat"] = dbar, _["Vhat"] = Vd,
     _["m1"] = all_add ? static_cast<SEXP>(m1) : R_NilValue,
