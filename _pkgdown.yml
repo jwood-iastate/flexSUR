@@ -1,0 +1,71 @@
+url: https://jwood-iastate.github.io/flexSUR/
+# Build into pkgdown-site/: docs/ holds the development specification.
+destination: pkgdown-site
+
+template:
+  bootstrap: 5
+  math-rendering: mathjax
+
+reference:
+  - title: Fitting models
+    contents:
+      - lcsur
+      - lcsur_control
+      - flexSUR-package
+  - title: Results
+    contents:
+      - summary.fsur
+      - fsur-methods
+      - rpar_summary
+      - fsur-tidiers
+      - reexports
+      - estfun.fsur
+      - fsur-update
+  - title: Prediction and diagnostics
+    contents:
+      - predict.fsur
+      - class_probs
+      - fitted.fsur
+      - unit_coefs
+      - marginal_effects
+      - simulate.fsur
+  - title: Model comparison and tests
+    contents:
+      - anova.fsur
+      - sur_test
+      - boot_lrt
+      - select_classes
+      - check_draws
+  - title: tidymodels
+    contents:
+      - lcsur_reg
+      - lcsur_reg_fit
+  - title: Data and simulation
+    contents:
+      - lcsur_example
+      - nhts_travel
+      - ce_budget
+      - sim_lcsur
+
+articles:
+  - title: Getting started
+    navbar: ~
+    contents:
+      - flexSUR
+  - title: Using flexSUR
+    navbar: Using flexSUR
+    contents:
+      - specifying-models
+      - random-parameters
+      - choosing-classes
+      - inference-prediction
+  - title: Background
+    navbar: Background
+    contents:
+      - numerical-reliability
+      - other-software
+
+# Do not look up CRAN release dates for the news page: the lookup contacts
+# crandb.r-pkg.org, and a timeout there fails the whole site build.
+news:
+  cran_dates: false

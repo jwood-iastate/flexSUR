@@ -1,0 +1,15 @@
+Scenario S8 quick recovery check (inst/validation/s8-rpar-sim)
+Date: 2026-12-05 18:48:13
+R: R version 4.6.2 (2026-10-29 ucrt)
+flexSUR: 0.0.0.9000
+RNG: L'Ecuyer-CMRG, Inversion, Rejection
+REPS = 20  SEED = 2029  STARTS = 3  DRAWS = 500  units = 400  rows per unit = 5
+statuses (one per fit):
+
+ok 
+20 
+fits whose best log-likelihood was reached by more than one start: 20 of 20
+median seconds per fit: 555.79
+largest |bias| / MCSE: 2.17
+coverage range (normal): 0.85 to 1
+coverage range (robust): 0.85 to 1

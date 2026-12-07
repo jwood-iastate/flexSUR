@@ -1,0 +1,90 @@
+---
+title: "Relation to other software"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+vignette: >
+  %\VignetteIndexEntry{Relation to other software}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+flexSUR fits finite mixtures of seemingly unrelated regressions: several
+continuous responses, each with its own regression equation, with errors
+correlated within a class, class membership on concomitant variables, and
+optional random parameters within classes. Each piece exists elsewhere;
+this vignette says how flexSUR relates to the R packages that cover parts
+of it. The comparisons are in prose. Where models coincide, the test suite
+uses these packages as independent checks (oracles); no code from them is
+used in flexSUR.
+
+## systemfit: SUR without classes
+
+systemfit [@henningsen2007] estimates systems of equations, including SUR
+[@zellner1962], by OLS, (iterated) feasible GLS, two- and three-stage least squares, with
+restrictions and tests. With `classes = 1`, flexSUR fits the Gaussian SUR
+model by maximum likelihood; the test suite checks that its estimates
+equal systemfit's iterated SUR estimates. systemfit offers instrumental
+variables and many system estimators that flexSUR does not; flexSUR adds
+latent classes, panels in which a unit's rows share a class, and random
+parameters.
+
+## flexmix: finite mixtures of regressions
+
+flexmix [@leisch2004; @grun2008] is a general framework for finite
+mixtures of regression models, with concomitant-variable models for the
+component weights. Several responses can be modeled as independent within
+a component (a list of models), which is flexSUR's
+`covariance = "diagonal"`; the test suite checks that both give the same
+maximum. flexmix covers many response families (GLMs and more) and model
+drivers; flexSUR is specialized to continuous responses with correlated
+errors and equation-specific regressors, and adds class-specific equations,
+restrictions across classes and equations, and random parameters with
+several distributions.
+
+## MoEClust: Gaussian mixtures of experts
+
+MoEClust [@murphy2020] fits Gaussian parsimonious clustering models
+[@celeux1995] with covariates in the gating network (class membership) and
+in the expert network (the component means). When every response has the
+same regressors, a mixture of experts with an unrestricted covariance
+(`"VVV"`) is an LC-SUR model with identical equations; the test suite
+checks that both give the same maximum. MoEClust offers the parsimonious
+covariance families (eigenvalue decompositions); flexSUR offers
+equation-specific and class-specific regressors (the SUR structure),
+shared coefficients, restrictions, panels and random parameters.
+
+## lme4: random parameters without classes
+
+lme4 [@bates2015] fits linear mixed models for one response. A one-class,
+one-equation flexSUR model with normal random parameters is a linear mixed
+model fitted by maximum likelihood, and the test suite checks it against
+lme4 with `REML = FALSE`. flexSUR's random parameters are restricted to
+units given by `group_var` (one grouping level) but extend the mixed model
+to several correlated equations, latent classes [@verbeke1996;
+@celeux2005] and non-normal random-parameter distributions.
+
+## OpenMx and tidySEM: mixture structural equation models
+
+OpenMx [@neale2016] and tidySEM [@vanlissa2023] fit mixture models
+specified as structural equation models. A mixture of regressions with
+correlated residuals can be written as a mixture SEM, so in principle they
+fit LC-SUR models, and much more (latent variables, measurement models).
+The price is a more general specification step and general-purpose
+optimization; flexSUR offers a formula interface for this one model class,
+closed-form ECM steps, many starts, and methods specific to it
+(predictions with posterior conditioning, unit-level coefficients,
+marginal effects, tests of the SUR structure).
+
+## The methodological sources
+
+The model is the seemingly unrelated clusterwise linear regression of
+@galimberti2020. Its authors and colleagues extended it to contaminated
+data [@perrone2023] and to cluster-weighted models, in which the
+regressors are also modeled [@diani2022; @perrone2024]; these extensions
+are not in flexSUR (contaminated components and cluster-weighted models are
+candidates for a later version). flexSUR adds concomitant variables (a mixture of experts:
+@jacobs1991; @dayton1988), class-specific specifications, restrictions,
+panels, weights and random parameters. Clusterwise linear regression goes
+back to @desarbo1988.
+
+## References

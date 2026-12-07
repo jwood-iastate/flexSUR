@@ -1,0 +1,215 @@
+---
+title: "Random parameters within classes"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+vignette: >
+  %\VignetteIndexEntry{Random parameters within classes}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Latent classes describe heterogeneity as a few discrete types. Random
+parameters describe it as continuous variation of a coefficient across
+units. flexSUR combines the two: within each class, chosen coefficients
+vary across units around the class mean [@greene2013; @mannering2016].
+
+```{r}
+library(flexSUR)
+```
+
+## The model
+
+For unit $u$ at occasion $t$ in class $k$,
+$$y_{ut} = X_{utk}\beta_k + Z_{utk} b_u + e_{ut}, \qquad
+b_u \sim N(0, \Omega_k), \quad e_{ut} \sim N(0, \Sigma_k),$$
+so each class is a multivariate linear mixed model
+[@laird1982; @verbeke1996; @celeux2005]. The random terms are given by
+`rpar_formula`, a list of one-sided formulas by equation; their means are
+the ordinary coefficients in `coef()` and their scales are the parameters
+`Component<k>:SD:<equation>:<term>`.
+
+Random parameters need repeated observations of a unit (`group_var`).
+Without a panel, a random intercept is not identified, and random slopes
+are identified only through the heteroskedasticity they create (the
+package warns).
+
+## Normal random parameters: the analytic engine
+
+In `lcsur_example` the slope of `x1` in `y1` varies across the units of
+class 1 (SD 0.4) but not in class 2. `class_rpar` sets class-specific
+random terms; `list(Class2 = NULL)` removes them from class 2.
+
+```{r}
+f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2)
+fit0 <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
+              group_var = "id", n_starts = 3, seed = 1)
+fit_rp <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
+                group_var = "id", rpar_formula = list(y1 = ~ x1),
+                class_rpar = list(Class2 = NULL), n_starts = 3, seed = 1)
+coef(fit_rp, "rpar")
+```
+
+Normal random parameters are integrated out exactly: the class density of
+a unit is that of a linear mixed model, computed with the Woodbury and
+determinant identities instead of the unit's full covariance matrix. The
+test of a zero SD is on the boundary of the parameter space, so `anova()`
+uses the 50:50 mixture of $\chi^2_0$ and $\chi^2_1$ [@self1987;
+@stram1994]:
+
+```{r}
+anova(fit0, fit_rp)
+```
+
+`rpar_summary()` describes the distribution of each random coefficient
+(mean, SD, quantiles, share positive) with delta-method standard errors:
+
+```{r}
+rpar_summary(fit_rp)$terms
+```
+
+## Unit-level coefficients and predictions
+
+`unit_coefs()` gives the posterior mean and SD of each unit's coefficients
+given its responses, by class and averaged over the classes with the
+unit's posterior probabilities:
+
+```{r}
+uc <- unit_coefs(fit_rp)
+head(uc[uc$term == "x1" & uc$equation == "y1" & uc$class == "Overall", ])
+```
+
+Predictions integrate the random parameters out (`random = "marginal"`,
+for new units) or use their posterior (`random = "conditional"`, for units
+whose responses are known):
+
+```{r}
+nd <- lcsur_example[lcsur_example$id == 1, ]
+predict(fit_rp, nd, conditioning = "posterior")
+predict(fit_rp, nd, conditioning = "posterior", random = "conditional")
+```
+
+## Correlated random parameters
+
+`correlated = TRUE` gives each class a full covariance matrix of its random
+terms, parametrized by its Cholesky factor
+(`Component<k>:Chol:<eq>:<term>|<eq>:<term>`); `"within_equation"`
+correlates only the terms of the same equation. `shared_rpar = TRUE` gives
+all classes the same $\Omega$ (their means still differ).
+
+```{r, eval = FALSE}
+lcsur(f, data, classes = 2, group_var = "id",
+      rpar_formula = list(y1 = ~ x1, y2 = ~ x2), correlated = TRUE)
+```
+
+## Other distributions: the simulation engine
+
+`rpardists` sets the distribution of each term, with the codes and
+parametrizations of flexCountReg [@wood2026flexcountreg]: `"n"` (normal),
+`"ln"` (lognormal, $\exp(\beta + \sigma Z)$, always positive), `"t"`
+(triangular), `"u"` (uniform) and `"g"` (gamma). Non-normal terms use
+maximum simulated likelihood with randomized Halton draws [@bhat2001;
+@train2009].
+
+```{r}
+d <- sim_lcsur(n = 150, n_per_unit = 4, classes = 1, seed = 5,
+  beta = list(Class1 = list(y1 = c("(Intercept)" = 1, x1 = 0.2),
+                            y2 = c("(Intercept)" = 0, x2 = -0.5))),
+  rpar = list(Class1 = list(y1 = c(x1 = 0.4))),
+  rpardists = c("y1:x1" = "ln"))
+fit_ln <- lcsur(f, d, classes = 1, group_var = "id",
+                rpar_formula = list(y1 = ~ x1),
+                rpardists = c("y1:x1" = "ln"), rpar_draws = 100, seed = 1)
+rpar_summary(fit_ln)$terms
+```
+
+The simulated log-likelihood is biased downward for a finite number of
+draws. `check_draws()` refits with more (and new) draws and reports how much
+the results move; if they move by more than you can accept, increase
+`rpar_draws`.
+
+```{r}
+check_draws(fit_ln, multiplier = 2, seed = 1)
+```
+
+The draws come from a seed derived from `seed` and stored in the fit, so the
+same call reproduces the same draws and estimates.
+
+### Correlated non-normal terms
+
+With `correlated = TRUE` (or `"within_equation"`), non-normal terms are
+correlated through a Gaussian copula. Correlated latent normals
+$e = L_k z$, with covariance $\Omega_k = L_k L_k'$ and scales
+$\sigma_q = \sqrt{\Omega_{k,qq}}$, are mapped to each term's distribution:
+a lognormal coefficient is $\exp(\beta_q + e_q)$, and the triangular,
+uniform and gamma ones are their quantile functions at
+$\Phi(e_q / \sigma_q)$. Each coefficient keeps the marginal distribution it
+has without correlation. When all the terms are normal this is the
+correlated normal model, and with a diagonal $L_k$ it is the uncorrelated
+one. The estimated correlations are those of the latent normals.
+`rpar_summary()` also reports the correlations of the coefficients
+themselves (`cor_coef`, computed by quadrature). They are smaller in
+absolute value whenever a term is not normal.
+
+```{r}
+d <- sim_lcsur(n = 120, n_per_unit = 4, classes = 1, seed = 8,
+  beta = list(Class1 = list(y1 = c("(Intercept)" = 1, x1 = 0.5),
+                            y2 = c("(Intercept)" = 0, x2 = log(0.5)))),
+  rpar = list(Class1 = list(y1 = c(x1 = 1), y2 = c(x2 = 0.5))),
+  rpardists = c("y1:x1" = "t", "y2:x2" = "ln"),
+  rpar_cor = list(matrix(c(1, 0.7, 0.7, 1), 2)))
+fit_cop <- lcsur(f, d, classes = 1, group_var = "id",
+                 rpar_formula = list(y1 = ~ x1, y2 = ~ x2),
+                 rpardists = c("y1:x1" = "t", "y2:x2" = "ln"),
+                 correlated = TRUE, rpar_draws = 50, seed = 1)
+rpar_summary(fit_cop)$Omega$Component1[c("cor", "cor_coef")]
+```
+
+## Heterogeneity in the means
+
+Observed heterogeneity in a random coefficient is an interaction: with
+`y1 ~ x1 + x1:w` and `rpar_formula = list(y1 = ~ x1)`, the mean of the
+slope of `x1` is $\beta_{x1} + \beta_{x1:w} w$ and the random term varies
+around it.
+
+## Heterogeneity in the variances
+
+The spread of the random coefficients can also depend on unit-level
+variables. With `het_var_formula = ~ w`, the scales (SDs or Cholesky
+factors) of all random terms of class $k$ are multiplied by
+$\exp(s_u'\phi_k)$, so that $\Omega_{uk} = \exp(2 s_u'\phi_k)\,\Omega_k$
+(the `het_var_formula` of flexCountReg). The reported scales are those of
+a unit with $s_u = 0$, so centring the variables makes them those of an
+average unit. The coefficients `Component<k>:HetVar:<w>` are ordinary
+parameters with Wald tests; `phi = 0` is the homogeneous model. In the
+example data the spread of the `x1` slope does not depend on `z`:
+
+```{r}
+fit_hv <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
+                classes = 1, group_var = "id",
+                rpar_formula = list(y1 = ~ x1), het_var_formula = ~ z)
+coef(fit_hv, block = "hetvar")
+sqrt(diag(vcov(fit_hv, block = "hetvar")))
+```
+
+## Latent classes or random parameters?
+
+Both describe unobserved heterogeneity, and with few observations per unit
+they can mimic each other: several classes approximate a continuous
+distribution, and a wide random-parameter distribution can absorb distinct
+groups. Compare the candidates with BIC (`vignette("choosing-classes")`)
+and look at the substance: classes differ in all their coefficients,
+covariance matrices and membership, while a random parameter spreads one
+coefficient. Scenario S10 of the validation study
+(`vignette("numerical-reliability")`) reports how often BIC and ICL pick
+the true model when the data come from one structure and the other is also
+fitted.
+
+```{r}
+c(K2 = BIC(fit0), K2_random_x1 = BIC(fit_rp))
+```
+
+## References

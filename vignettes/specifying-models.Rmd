@@ -1,0 +1,251 @@
+---
+title: "Specifying models"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+vignette: >
+  %\VignetteIndexEntry{Specifying models}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+An LC-SUR model has three parts, and flexSUR lets each differ:
+
+1. the **equations**: one regression per response, each with its own
+   regressors, possibly different between classes;
+2. the **error covariance** of the equations within a class;
+3. the **class-membership model**: a multinomial logit on concomitant
+   variables, which need not appear in the equations.
+
+```{r}
+library(flexSUR)
+```
+
+We simulate data where the classes share the slope of `x1` in the first
+equation and `x3` matters in the second equation only in class 1.
+
+```{r}
+beta <- list(
+  Class1 = list(y1 = c("(Intercept)" = -1, x1 = 0.5),
+                y2 = c("(Intercept)" = 1, x2 = 1, x3 = 0.8)),
+  Class2 = list(y1 = c("(Intercept)" = 1.5, x1 = 0.5),
+                y2 = c("(Intercept)" = -1, x2 = -0.5, x3 = 0)))
+d <- sim_lcsur(n = 400, beta = beta, seed = 2,
+               membership = c("(Intercept)" = 0.2, z = 1))
+head(d)
+```
+
+## Equations
+
+The `formula` argument is a list of two-sided formulas, one per equation,
+named by the equations. The usual formula tools work: factors,
+interactions, `poly()`, `I()`, `offset()`, `.` (which never includes the
+responses of the other equations) and `-1`.
+
+```{r}
+f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3)
+m0 <- lcsur(f, d, classes = 2, membership = ~ z, n_starts = 3, seed = 1)
+coef(m0, "regression")
+```
+
+## Equations that differ between classes
+
+`class_formula` replaces the right-hand side of some equations in some
+classes. Here class 2 drops `x3` from `y2`:
+
+```{r}
+m1 <- lcsur(f, d, classes = 2, membership = ~ z, n_starts = 3, seed = 1,
+            class_formula = list(Class2 = list(y2 = ~ x2)))
+coef(m1, "regression")
+```
+
+A class-specific specification makes the classes non-exchangeable: class 2
+is *the class without `x3`*, so the labels are never reordered after
+estimation. (Exchangeable classes are put in the order set by
+`lcsur_control(order_by = )`, by default decreasing size.)
+
+## Coefficients shared by all classes
+
+`shared` names terms whose coefficients are equal in every class; they are
+reported once, as `Shared:<equation>:<term>`.
+
+```{r}
+m2 <- lcsur(f, d, classes = 2, membership = ~ z, n_starts = 3, seed = 1,
+            class_formula = list(Class2 = list(y2 = ~ x2)),
+            shared = list(y1 = "x1"))
+coef(m2, "regression")
+```
+
+## Linear restrictions
+
+`restrictions` takes linear equations in the names of `coef()`
+(`Class<k>` and `Component<k>` are interchangeable). Sharing `x1` is the
+restriction below, and gives the same fit:
+
+```{r}
+m3 <- lcsur(f, d, classes = 2, membership = ~ z, n_starts = 3, seed = 1,
+            class_formula = list(Class2 = list(y2 = ~ x2)),
+            restrictions = "Class1:y1:x1 = Class2:y1:x1")
+c(shared = logLik(m2), restricted = logLik(m3))
+```
+
+Restrictions can also fix values (`"Class1:y2:x3 = 0.8"`) or relate
+coefficients of different equations; `list(R = , q = )` gives them in
+matrix form. Restricted coefficients stay in `coef()`, with their
+delta-method standard errors.
+
+The nested models can be compared by likelihood ratio tests:
+
+```{r}
+anova(m2, m1, m0)
+```
+
+## Error covariance structures
+
+`covariance` sets the structure of the class covariance matrices:
+`"unrestricted"` (a full matrix per class, the default), `"equal"` (one
+full matrix for all classes), `"diagonal"` (no correlation between the
+equations within a class: separate clusterwise regressions;
+@desarbo1988) or `"diagonal_equal"`.
+
+```{r}
+covs <- c("unrestricted", "equal", "diagonal", "diagonal_equal")
+fits <- lapply(covs, function(cv)
+  lcsur(f, d, classes = 2, membership = ~ z, covariance = cv,
+        class_formula = list(Class2 = list(y2 = ~ x2)),
+        shared = list(y1 = "x1"), n_starts = 3, seed = 1))
+data.frame(covariance = covs, df = sapply(fits, `[[`, "df"),
+           BIC = sapply(fits, BIC))
+```
+
+`sur_test()` is the likelihood ratio test of diagonal covariance matrices
+(seemingly unrelated equations versus separate regressions):
+
+```{r}
+sur_test(m2)
+```
+
+## The class-membership model
+
+`membership` is a one-sided formula for the logit of every non-reference
+class, or a list with one formula per non-reference class. The reference
+class (coefficients zero) is the last one unless `reference` says
+otherwise.
+
+```{r}
+m4 <- update(m2, reference = 1)
+coef(m4, "membership")
+```
+
+With three classes, each logit can have its own covariates:
+
+```{r, eval = FALSE}
+lcsur(f, d, classes = 3, n_starts = 10,
+      membership = list(Class1 = ~ z, Class2 = ~ 1))
+```
+
+The membership variables define which rows are complete even with one
+class, so fits with different numbers of classes use the same rows.
+
+## Panels and weights
+
+With `group_var`, all rows of a unit belong to the same class, and the unit
+is the independent observation. Membership variables must then be constant
+within units. `weights` are frequency weights by default; for survey
+(sampling) weights use `weight_type = "sampling"`, which gives a
+pseudo-likelihood with robust standard errors.
+
+```{r}
+m5 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
+            membership = ~ z, group_var = "id", n_starts = 3, seed = 1)
+nobs(m5)
+```
+
+## Missing responses
+
+By default a row with a missing response is dropped. With
+`missing = "mar"` it keeps its observed responses: it contributes the
+marginal density of the observed ones in each class (with the random
+parameters, if any, integrated over its observed rows), and the EM
+imputes the conditional moments of the missing ones. This is maximum
+likelihood when the responses are missing at random given the observed
+data. Complete-case estimates are biased when missingness depends on an
+observed response correlated with the missing one. Rows with a missing
+regressor or membership variable are still dropped.
+`predict(type = "impute")` returns the conditional means of the missing
+responses given the observed ones, averaged over the class posteriors.
+
+```{r}
+dm <- lcsur_example
+dm$y2[c(2, 5, 9)] <- NA
+m6 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), dm, classes = 1,
+            group_var = "id", missing = "mar")
+predict(m6, newdata = dm[1:10, ], type = "impute")[c(2, 5, 9), ]
+```
+
+## Heavy-tailed classes
+
+Outlying rows pull normal mixtures toward extra classes or inflated
+covariances. `family = "cn"` gives each class a contaminated normal
+error: a proportion `alpha` of its rows has its covariance inflated by
+`eta` [@mazza2020; @perrone2023]. `family = "t"` gives each class a
+multivariate t error with `df` degrees of freedom [@peel2000]. Both are
+estimated for each class, and `predict(type = "outlier")` (or the `.outlier` column
+of `augment()`) gives each row's posterior probability of being
+contaminated.
+
+```{r}
+dc <- lcsur_example
+bad <- c(3, 50, 101, 140, 175)
+dc$y1[bad] <- dc$y1[bad] + 8
+m7 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), dc, classes = 2,
+            membership = ~ z, group_var = "id", family = "cn",
+            n_starts = 3, seed = 1)
+coef(m7, block = "tail")
+round(predict(m7, type = "outlier")[bad], 3)
+```
+
+## Covariance families
+
+Besides `"unrestricted"`, `"equal"`, `"diagonal"` and `"diagonal_equal"`,
+`covariance` takes the three-letter codes of the eigen-decomposition
+families [@celeux1995], which constrain the volume, shape and
+orientation of each class's error covariance (equal, variable or the
+identity): for example `"VEV"` (variable volume and orientation, common
+shape) or `"EEV"`. Compare them by BIC. The spherical families and those
+with a common shape but variable orientation depend on the units of the
+responses, so rescale equations measured in different units first.
+
+```{r}
+m9 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
+            membership = ~ z, group_var = "id", covariance = "VEV",
+            n_starts = 3, seed = 1)
+c(VEV = BIC(m9), unrestricted = BIC(m5))
+```
+
+## Cluster-weighted covariates
+
+When the classes differ in their covariate profiles, `cw_formula` gives
+selected continuous covariates a normal distribution in each class, so
+they inform membership along with the responses
+[@diani2022; @perrone2024]. Predictions for units without responses then
+use the class probabilities given these covariates.
+
+```{r}
+m8 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
+            membership = ~ z, group_var = "id", cw_formula = ~ x1 + x2,
+            n_starts = 3, seed = 1)
+coef(m8, block = "cw")
+head(class_probs(m8))
+```
+
+## Two vocabularies
+
+`mixsur()` takes `components` and `mixing_formula` instead of `classes` and
+`membership`; everything else is the same. Parameter names always use
+`Component<k>`.
+
+## References

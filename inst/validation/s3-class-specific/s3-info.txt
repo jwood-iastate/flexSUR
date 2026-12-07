@@ -1,0 +1,14 @@
+Scenario S3 quick recovery check (inst/validation/s3-class-specific)
+Date: 2026-12-04 16:57:32
+R: R version 4.6.2 (2026-10-29 ucrt)
+flexSUR: 0.0.0.9000
+RNG: L'Ecuyer-CMRG, Inversion, Rejection
+REPS = 20  SEED = 2027  STARTS = 10  n = 1500
+statuses (one per fit):
+
+ok 
+20 
+fits whose best log-likelihood was reached by more than one start: 20 of 20
+median seconds per fit: 8.58
+largest |bias| / MCSE: 3.85
+coverage range: 0.85 to 1

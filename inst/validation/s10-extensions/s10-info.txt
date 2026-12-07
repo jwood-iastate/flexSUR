@@ -1,0 +1,49 @@
+Scenario S10 quick recovery checks (inst/validation/s10-extensions)
+Date: 2026-12-06 22:16:11
+R: R version 4.6.2 (2026-10-29 ucrt)
+flexSUR: 0.0.0.9000
+RNG: L'Ecuyer-CMRG, Inversion, Rejection
+REPS = 20  SEED = 2031  STARTS = 6  rows = 500
+statuses (one per fit):
+, ,  = ok
+
+     
+      cn cw drop mar normal plain
+  cn  20  0    0   0     20     0
+  cw   0 20    0   0      0    20
+  mar  0  0   20  20      0     0
+
+mean share of rows in their true modal class:
+ scenario method class_agree
+       cn     cn    0.945900
+       cw     cw    0.941400
+      mar   drop    0.951716
+      mar    mar    0.934900
+       cn normal    0.942400
+       cw  plain    0.615100
+outlier probability > 0.5 (cn fits): contaminated rows / clean rows:
+  0.525 / 0.009
+median seconds per fit:
+ scenario method seconds
+       cn     cn   3.435
+       cw     cw   3.870
+      mar   drop   0.810
+      mar    mar   1.405
+       cn normal   1.685
+       cw  plain   3.805
+largest |bias| / MCSE by scenario and method:
+ scenario method abs(bias)/bias_mcse
+       cn     cn            2.086393
+       cw     cw            4.467539
+      mar   drop           26.491645
+      mar    mar            1.489035
+       cn normal            3.231249
+       cw  plain           15.920830
+coverage range by scenario and method:
+ scenario method coverage.1 coverage.2
+       cn     cn       0.85       1.00
+       cw     cw       0.90       1.00
+      mar   drop       0.00       1.00
+      mar    mar       0.85       1.00
+       cn normal       0.85       1.00
+       cw  plain       0.15       0.95

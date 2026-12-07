@@ -1,0 +1,12 @@
+bibentry(
+  bibtype = "Manual",
+  title = paste("{flexSUR}: Latent Class and Finite Mixture Seemingly",
+                "Unrelated Regression"),
+  author = person("Jonathan", "Wood"),
+  year = format(Sys.Date(), "%Y"),
+  note = paste("R package version", meta$Version),
+  textVersion = paste0(
+    "Wood, J. (", format(Sys.Date(), "%Y"), "). ",
+    "flexSUR: Latent Class and Finite Mixture Seemingly Unrelated ",
+    "Regression. R package version ", meta$Version, ".")
+)

@@ -1,0 +1,53 @@
+flexSUR simulation validation (inst/validation/lcsur-recovery)
+Date: 2026-12-06 18:13:00
+R: R version 4.6.2 (2026-10-29 ucrt)
+flexSUR: 0.0.0.9000
+RNG: L'Ecuyer-CMRG, Inversion, Rejection
+REPS = 10  SEED = 2031  STARTS = 5  STARTS_SIM = 3  CORES = 30
+Scenarios: S1a, S1b, S2, S3, S4a, S4b, S5, S6, S7, S8a, S8b, S8c, S9a, S9b, S9c, S10a, S10b
+Wall time (minutes): 75
+
+Fit statuses (all models):
+      
+       not converged ok
+  S10a             1 19
+  S10b             0 20
+  S1a              0 10
+  S1b              0 10
+  S2               0 10
+  S3               0 10
+  S4a              0 10
+  S4b              0 10
+  S5               0 10
+  S6               0 10
+  S7               0 10
+  S8a              0 10
+  S8b              0 10
+  S8c              0 10
+  S9a              0 10
+  S9b              0 10
+  S9c              0 10
+
+Per scenario (fits of the true model):
+ scenario conv multi     sec bias_mcse     cov_n cov_r_min
+      S1a    1     1    1.46      4.32  0.7-   1       0.7
+      S1b    1     1    4.39       2.3  0.7-   1       0.7
+       S2    1     1    4.56      1.94  0.7-   1       0.7
+       S3    1     1    20.9      2.39  0.8-   1       0.8
+      S4a    1   0.9    8.14       3.2  0.6- 0.9       0.7
+      S4b    1     1      28      2.66  0.9-   1       0.8
+       S5    1     1    1.49      2.16  0.8-   1       0.7
+       S6    1     1    2.47      6.22  0.9-   1       0.9
+       S7    1     1    89.9      2.88  0.7-   1       0.7
+      S8a    1     1     238      2.85  0.9-   1       0.9
+      S8b    1     1     486      2.73  0.9-   1       0.9
+      S8c    1     1     909      2.63  0.9-   1       0.9
+      S9a    1    NA    33.7      1.84  0.8-   1       0.8
+      S9b    1    NA     125      1.67  0.9-   1       0.9
+      S9c    1     1 1.5e+03      3.05  0.7-   1       0.7
+     S10a    1     1    2.44      2.08  0.7-   1       0.7
+     S10b    1     1    26.2      2.71  0.8-   1       0.8
+
+S6 sur_test() rejection rate at 5%:  0.2 (MCSE 0.126); at 10%:  0.2
+S10a true model selected: BIC    1, ICL    1
+S10b true model selected: BIC    1, ICL    1

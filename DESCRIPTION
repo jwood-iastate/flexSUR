@@ -1,0 +1,45 @@
+Package: flexSUR
+Type: Package
+Title: Latent Class and Finite Mixture Seemingly Unrelated Regression
+Version: 0.0.0.9000
+Authors@R: person("Jonathan", "Wood", email = "jwood2@iastate.edu",
+                  role = c("aut", "cre"),
+                  comment = c(ORCID = "0000-0003-0131-6384"))
+Description: Maximum likelihood estimation of finite mixtures (latent
+    classes) of seemingly unrelated regression (SUR) systems, in which each
+    equation has its own regressors, regressors may differ between classes,
+    errors are correlated within classes, and class membership depends on
+    concomitant variables through a multinomial logit. Coefficients may also
+    vary randomly across units within classes (normal random parameters are
+    integrated analytically; lognormal, triangular, uniform and gamma ones by
+    maximum simulated likelihood with Halton draws). Estimation uses an
+    expectation conditional maximization algorithm with multiple starts and
+    direct likelihood polishing; inference uses observed-information,
+    sandwich or bootstrap covariance matrices. For SUR see Zellner (1962)
+    <doi:10.1080/01621459.1962.10480664>; for seemingly unrelated
+    clusterwise linear regression see Galimberti and Soffritti (2020)
+    <doi:10.1007/s11634-019-00369-4>; for concomitant-variable latent class
+    models see Dayton and Macready (1988)
+    <doi:10.1080/01621459.1988.10478584>; for the ECM algorithm see Meng and
+    Rubin (1993) <doi:10.1093/biomet/80.2.267>; for random parameters
+    within latent classes see Greene and Hensher (2013)
+    <doi:10.1080/00036846.2011.650325>.
+License: MIT + file LICENSE
+URL: https://github.com/jwood-iastate/flexSUR,
+    https://jwood-iastate.github.io/flexSUR/
+BugReports: https://github.com/jwood-iastate/flexSUR/issues
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 4.1.0)
+Imports: generics, maxLik, Rcpp, Rdpack, stats, tibble, utils
+LinkingTo: Rcpp
+RdMacros: Rdpack
+Suggests: covr, flexmix, hardhat, knitr, lme4, mclust, MoEClust, mvtnorm,
+    nnet,
+    numDeriv, parsnip, randtoolbox, rlang, rmarkdown, sandwich, spelling,
+    systemfit, testthat (>= 3.0.0), withr, workflows
+VignetteBuilder: knitr
+Config/testthat/edition: 3
+Config/roxygen2/markdown: TRUE
+Config/roxygen2/version: 8.1.2
+Language: en-US

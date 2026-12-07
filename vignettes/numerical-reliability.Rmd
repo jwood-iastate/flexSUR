@@ -1,0 +1,153 @@
+---
+title: "Numerical reliability"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+vignette: >
+  %\VignetteIndexEntry{Numerical reliability}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", echo = FALSE)
+val <- system.file("validation", "lcsur-recovery", package = "flexSUR")
+have <- nzchar(val) && file.exists(file.path(val, "scenarios.csv"))
+```
+
+Mixture likelihoods have many local maxima, boundaries and flat ridges,
+and simulated likelihoods add simulation error. This vignette summarizes
+how flexSUR guards against numerical problems and how its results have
+been checked.
+
+## Safeguards in the estimator
+
+* **Many starts.** Each fit screens `n_starts` starts (k-means on the
+  residuals of the one-class fit, random partitions, random posterior
+  matrices) with short ECM runs and runs the best to convergence
+  [@biernacki2003]. Every start is recorded in `model$starts`, with whether
+  it reached the best log-likelihood.
+* **ECM and polishing.** ECM [@meng1993] increases the likelihood at every
+  iteration; its solution is then polished by direct maximization with the
+  analytic gradient, followed, if the gradient is still not small, by at
+  most two safeguarded Newton steps. A fit is reported as converged only if
+  the largest absolute element of the final gradient is at most 1e-4.
+* **Bounded covariance matrices.** The eigenvalues of each error covariance
+  matrix are kept within bounds relative to the data [@hathaway1985;
+  @ingrassia2004], which removes the degenerate maxima of Gaussian
+  mixtures.
+* **Stable computation.** Log-densities are combined on the log scale
+  (log-sum-exp); Cholesky factors replace matrix inverses; with random
+  parameters the unit densities use the Woodbury and determinant identities
+  instead of each unit's full covariance matrix.
+* **Boundaries flagged.** Random-parameter SDs near zero are flagged in
+  `model$rpar$boundary`, and their tests use the boundary distribution
+  [@self1987].
+* **Reproducibility.** Every function that draws random numbers takes a
+  `seed`, records it, and leaves the user's random-number stream unchanged;
+  the same seed reproduces the starts, the Halton draws and the fit.
+
+## The test suite
+
+Every likelihood is checked against an independent computation (direct
+multivariate normal densities; numerical integration for simulated
+likelihoods), every gradient against numerical derivatives, and special
+cases against other packages: iterated SUR in systemfit, diagonal mixtures
+in flexmix, unrestricted mixtures of experts in MoEClust and one-class
+random-parameter models in lme4 (see `vignette("other-software")`).
+Predictions, unit-level coefficients and residuals are checked against
+hand computations, including brute-force generalized least squares for the
+posterior of random coefficients.
+
+## Simulation study
+
+The script `inst/validation/lcsur-recovery/lcsur-recovery-study.R` simulates
+data from ten scenarios (SPEC 8.3) and records, for every fit, the
+estimates, the standard errors (observed information and robust sandwich)
+and the status. The scenarios cover:
+
+| id | design |
+|---|---|
+| S1 | 2 classes, 2 equations, different regressors, constant class sizes (n = 500, 2000) |
+| S2 | 3 equations, membership logit on a covariate not in the equations |
+| S3 | 3 classes, class-specific equations and membership formulas |
+| S4 | weakly separated classes (n = 500, 2000) |
+| S5 | panel of 300 units x 4 rows |
+| S6 | data with diagonal covariances: size of `sur_test()` |
+| S7 | panel 400 x 5, correlated normal random slopes (analytic engine) |
+| S8 | as S7 with a lognormal slope, simulation engine with R = 200, 500, 1000 |
+| S9 | cross-sectional random slopes (n = 1000, 5000; 1 and 2 classes) |
+| S10 | classes versus random parameters: selection rates of BIC and ICL |
+
+```{r, results = "asis", eval = !have}
+cat("The results of the study are not installed with this copy of the",
+    "package.\n")
+```
+
+```{r, eval = have}
+info <- readLines(file.path(val, "info.txt"))
+cat(info[grepl("^(Date|flexSUR|REPS)", info)], sep = "\n")
+```
+
+```{r, eval = have}
+sc <- utils::read.csv(file.path(val, "scenarios.csv"))
+show <- data.frame(
+  scenario = sc$scenario, fits = sc$fits,
+  converged = round(sc$converged, 2),
+  multi_start = round(sc$multi_start_best, 2),
+  sec = round(sc$median_seconds, 1),
+  max_bias_mcse = round(sc$max_abs_bias_over_mcse, 1),
+  coverage = paste(round(sc$min_coverage_normal, 2),
+                   round(sc$max_coverage_normal, 2), sep = "-"))
+op <- options(knitr.kable.NA = "")
+knitr::kable(show, col.names = c(
+  "Scenario", "Fits", "Converged", "Best by >1 start", "Seconds",
+  "max |bias| / MCSE", "Coverage (normal)"))
+options(op)
+```
+
+```{r, results = "asis", eval = have}
+cat("*Best by >1 start* is the share of fits whose best log-likelihood",
+    "was reached by more than one start, a check that the starts find the",
+    "same maximum; it is blank for one-class fits, which use a single",
+    "deterministic start. *max |bias| / MCSE* is the largest absolute",
+    "bias over its Monte Carlo standard error among a scenario's",
+    "parameters: with a dozen or more parameters, values near 3 arise by",
+    "chance, and the maximum likelihood estimates of the variances carry",
+    "the usual finite-sample downward bias. With few replicates (`REPS`",
+    "above) the Monte Carlo errors of all these summaries are large.\n")
+```
+
+```{r, results = "asis", eval = have}
+s6 <- sc[sc$scenario == "S6", ]
+if (nrow(s6)) {
+  cat(sprintf(paste0(
+    "**LR test size (S6).** `sur_test()` rejected the true diagonal ",
+    "structure in %.1f%% of the replicates at the 5%% level (MCSE %.1f) ",
+    "and %.1f%% at 10%%.\n\n"),
+    100 * s6$reject_05, 100 * s6$mcse_reject_05, 100 * s6$reject_10))
+}
+s10 <- sc[!is.na(sc$select_true_bic), ]
+for (i in seq_len(nrow(s10))) {
+  cat(sprintf(paste0(
+    "**Selection (%s).** The true model was chosen by BIC in %.0f%% and ",
+    "by ICL in %.0f%% of the replicates.\n\n"), s10$scenario[i],
+    100 * s10$select_true_bic[i], 100 * s10$select_true_icl[i]))
+}
+```
+
+```{r, results = "asis", eval = have}
+cat("The parameter-level results (bias, RMSE, coverage with both",
+    "covariance estimators and their Monte Carlo standard errors) are in",
+    "`summary.csv`, in the directory given by",
+    "`system.file(\"validation\", \"lcsur-recovery\",",
+    "package = \"flexSUR\")`. The first rows:
+")
+```
+
+```{r, eval = have}
+sm <- utils::read.csv(file.path(val, "summary.csv"))
+head(sm[, c("scenario", "term", "truth", "bias", "mcse_bias", "rmse",
+            "coverage_normal", "coverage_robust")], 10)
+```
+
+## References

@@ -1,0 +1,144 @@
+---
+title: "Getting started: from SUR to latent class SUR"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+vignette: >
+  %\VignetteIndexEntry{Getting started: from SUR to latent class SUR}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+flexSUR fits systems of regression equations whose errors are correlated
+(seemingly unrelated regression, SUR; @zellner1962), and finite mixtures of
+such systems, in which the coefficients and the error covariance matrix
+differ between unobserved classes [@galimberti2020]. Class membership can
+depend on covariates through a multinomial logit (a concomitant-variable or
+mixture-of-experts model; @dayton1988, @jacobs1991), and coefficients can
+also vary randomly across units within a class.
+
+```{r}
+library(flexSUR)
+```
+
+## The example data
+
+`lcsur_example` is a simulated panel of 200 units observed 3 times, with
+two responses, `y1` and `y2`, each with its own regressor (`x1` and `x2`)
+and a unit-level covariate `z`. It was generated from a two-class model, so
+we know the answer.
+
+```{r}
+head(lcsur_example)
+```
+
+## One class: SUR
+
+A SUR system is a list of formulas, one per equation. With `classes = 1`,
+`lcsur()` gives the maximum likelihood (iterated feasible GLS) estimates.
+`group_var` names the panel identifier: the rows of a unit are then treated
+as one independent observation, which matters for the standard errors and
+for the mixtures below.
+
+```{r}
+f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2)
+sur <- lcsur(f, lcsur_example, classes = 1, group_var = "id")
+summary(sur)
+```
+
+The parameter names follow one pattern: `Component<k>:<equation>:<term>`
+for regression coefficients and `Component<k>:Sigma:<eq>:<eq>` for the
+error covariance matrix. The one-class fit is misleading here: its
+strong negative error correlation (about -0.7) and its small slopes come
+from pooling two groups whose means and slopes move in opposite
+directions. Within each group the error correlations are modest (+0.3 and
+-0.3 in the simulation).
+
+## Two classes
+
+With `classes = 2` each class has its own coefficients and error covariance
+matrix. The membership formula `~ z` lets the class probabilities depend on
+`z`. Mixture likelihoods have several local maxima, so `n_starts` starts are
+screened and the best ones are run to convergence; `seed` makes the fit
+reproducible without changing your random-number stream.
+
+```{r}
+fit <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
+             group_var = "id", n_starts = 5, seed = 1)
+summary(fit)
+```
+
+The two classes are clearly separated (relative entropy near 1) and the
+coefficients are close to the values used to simulate the data:
+
+```{r}
+round(cbind(estimate = coef(fit)[1:10],
+            truth = attr(lcsur_example, "truth")[1:10]), 2)
+```
+
+BIC strongly prefers the mixture:
+
+```{r}
+c(SUR = BIC(sur), LCSUR = BIC(fit))
+```
+
+## Class membership
+
+The prior class probabilities come from the membership model alone; the
+posterior probabilities also use the responses of each unit.
+
+```{r}
+head(class_probs(fit))
+head(class_probs(fit, conditioning = "posterior"))
+table(estimated = apply(class_probs(fit, conditioning = "posterior"), 1,
+                        which.max),
+      true = attr(lcsur_example, "classes"))
+```
+
+## Results as data frames
+
+`tidy()`, `glance()` and `augment()` return tibbles for further work.
+
+```{r}
+tidy(fit, conf.int = TRUE)[1:4, ]
+glance(fit)
+```
+
+## Predictions
+
+`predict()` gives the mixture means of the equations, with the prior class
+probabilities (for new units) or the posterior ones (for units whose
+responses are known).
+
+```{r}
+nd <- data.frame(id = c(901, 902), z = c(-1, 1), x1 = 0, x2 = 0)
+predict(fit, newdata = nd)
+predict(fit, newdata = nd, type = "membership")
+```
+
+## Two vocabularies
+
+`mixsur()` is the same engine with the vocabulary of finite mixtures
+(`components`, `mixing_formula`):
+
+```{r, eval = FALSE}
+mixsur(f, lcsur_example, components = 2, mixing_formula = ~ z,
+       group_var = "id", n_starts = 5, seed = 1)
+```
+
+## Where next
+
+* `vignette("specifying-models")`: different equations by class,
+  class-specific membership formulas, shared coefficients, restrictions and
+  covariance structures.
+* `vignette("random-parameters")`: coefficients that vary across units
+  within classes.
+* `vignette("choosing-classes")`: how many classes.
+* `vignette("inference-prediction")`: standard errors, tests, predictions
+  and marginal effects.
+* `vignette("numerical-reliability")` and `vignette("other-software")`.
+
+## References

@@ -1,0 +1,15 @@
+Scenario S5 quick recovery check (inst/validation/s5-panel)
+Date: 2026-12-05 16:24:34
+R: R version 4.6.2 (2026-10-29 ucrt)
+flexSUR: 0.0.0.9000
+RNG: L'Ecuyer-CMRG, Inversion, Rejection
+REPS = 20  SEED = 2028  STARTS = 8  units = 300  rows per unit = 4
+statuses (one per fit):
+
+ok 
+20 
+fits whose best log-likelihood was reached by more than one start: 20 of 20
+median seconds per fit: 0.73
+largest |bias| / MCSE: 2.57
+coverage range (normal): 0.8 to 1
+coverage range (robust): 0.8 to 1

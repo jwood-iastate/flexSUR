@@ -1,0 +1,101 @@
+---
+title: "Choosing the number of classes"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+vignette: >
+  %\VignetteIndexEntry{Choosing the number of classes}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+The number of classes is not a parameter that a likelihood ratio test can
+judge in the usual way: the smaller model sits on the boundary of the
+larger one, and some parameters of the larger model are not identified
+under the smaller [@mclachlan2000]. This vignette shows the tools flexSUR
+offers: information criteria, classification diagnostics, start
+diagnostics and the parametric bootstrap.
+
+```{r}
+library(flexSUR)
+f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2)
+```
+
+## Fitting a range of models
+
+`select_classes()` fits the model for each number of classes with the same
+seed and the other arguments of `lcsur()`, and tabulates the criteria:
+
+```{r}
+sel <- select_classes(f, lcsur_example, classes = 1:3, membership = ~ z,
+                      group_var = "id", n_starts = 4, seed = 1)
+sel
+```
+
+* **BIC** penalizes the number of parameters by the log of the number of
+  independent units; it is the usual first choice for mixtures.
+* **ICL** adds twice the entropy of the classification, so it prefers
+  well-separated classes [@biernacki2000]. When BIC and ICL disagree, the
+  extra class BIC wants is probably not a distinct group but a better
+  description of a non-normal shape.
+* **Relative entropy** (1 is perfect separation) and the **smallest class
+  share** show how clearly the classes are separated and whether a class
+  is tiny.
+* **Starts that reached the best log-likelihood**: if only one start found
+  the maximum, increase `n_starts`.
+
+The fits are kept in `sel$fits`:
+
+```{r}
+best <- sel$fits[[paste0("K", sel$best)]]
+best$class_sizes
+```
+
+## Start diagnostics
+
+Each fit records every start in `model$starts`: its strategy, seed,
+log-likelihood after screening, final log-likelihood (`NA` for starts that
+were not run to convergence) and whether it reached the best solution
+[@biernacki2003].
+
+```{r}
+best$model$starts[, c("strategy", "loglik_screen", "loglik",
+                      "reached_best", "selected")]
+```
+
+## The parametric bootstrap likelihood ratio test
+
+`boot_lrt()` simulates data sets from the smaller model, refits both models
+to each, and compares the observed likelihood ratio with the simulated ones
+[@mclachlan1987]. It works for any nested pair, including models with
+different numbers of classes, but it is expensive (2B fits), so it is shown
+here without running:
+
+```{r, eval = FALSE}
+boot_lrt(sel$fits$K1, sel$fits$K2, B = 99, seed = 1)
+```
+
+`anova()` refuses models with different numbers of classes for the reasons
+above.
+
+## Classes or random parameters
+
+With panel data, a model with fewer classes and random parameters is often
+a competitor of a model with more classes (`vignette("random-parameters")`).
+Compare them with the same criteria; scenario S10 of the validation study
+(`vignette("numerical-reliability")`) reports how often BIC and ICL pick
+the true structure.
+
+## Label switching and ordering
+
+The class numbers of a mixture are arbitrary. flexSUR orders exchangeable
+classes after estimation (by decreasing size, or by the mean of the first
+equation with `lcsur_control(order_by = "first_equation_mean")`) and aligns
+bootstrap replicates with the original classes [@stephens2000]. Classes
+made distinct by the specification (class-specific formulas or
+restrictions) keep their labels.
+
+## References

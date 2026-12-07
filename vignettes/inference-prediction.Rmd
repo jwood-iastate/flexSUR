@@ -1,0 +1,159 @@
+---
+title: "Inference and prediction"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+vignette: >
+  %\VignetteIndexEntry{Inference and prediction}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
+                      fig.height = 3.5)
+```
+
+```{r}
+library(flexSUR)
+f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2)
+fit <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
+             group_var = "id", n_starts = 3, seed = 1)
+```
+
+## Standard errors
+
+`stderr` chooses the covariance matrix of the estimates:
+
+* `"normal"` (default): the inverse of the observed information
+  [@louis1982], computed from the analytic gradient;
+* `"robust"`: the sandwich with unit-level scores (with `group_var`, whole
+  units, so it is robust to dependence within units);
+* `"cluster"`: cluster-robust with the clusters in `cluster` (one or more
+  variables; multiway clustering follows @cameron2011);
+* `"boot"`: the nonparametric bootstrap of units, with the classes of each
+  replicate aligned with those of the fit [@stephens2000].
+
+The other types can also be computed after the fit with `vcov()`:
+
+```{r}
+se <- cbind(normal = sqrt(diag(vcov(fit))),
+            robust = sqrt(diag(vcov(fit, type = "robust"))))
+round(head(se, 6), 4)
+```
+
+`summary()`, `confint()` and `tidy()` use the covariance chosen in the fit.
+
+```{r}
+confint(fit, block = "membership")
+```
+
+## Tests
+
+* `anova()` compares nested models with the same number of classes by
+  likelihood ratio tests; a zero random-parameter SD is tested with the
+  50:50 mixture of $\chi^2_0$ and $\chi^2_1$ [@self1987; @stram1994].
+* `sur_test()` tests diagonal error covariance matrices (separate
+  regressions within classes).
+* `boot_lrt()` is the parametric bootstrap likelihood ratio test for any
+  nested pair, including different numbers of classes [@mclachlan1987].
+
+```{r}
+fit_x <- update(fit, formula = list(y1 = y1 ~ x1 + x2, y2 = y2 ~ x2))
+anova(fit, fit_x)
+```
+
+## Predictions
+
+`predict()` returns, for each row:
+
+| `type` | result |
+|---|---|
+| `"response"` | mixture means of the equations (n x M) |
+| `"class"` | class means (n x M x K) |
+| `"variance"` | predictive covariance matrices (or variances) |
+| `"membership"` | class probabilities (n x K) |
+| `"density"` | log predictive densities |
+
+`conditioning = "prior"` uses the membership model only (a new unit);
+`"posterior"` also uses the unit's responses.
+
+```{r}
+nd <- lcsur_example[1:3, ]
+predict(fit, nd)
+predict(fit, nd, conditioning = "posterior")
+predict(fit, nd, type = "variance", diag_only = TRUE)
+```
+
+### Units with a history
+
+For a known unit, earlier rows with responses can inform predictions for
+new rows without them: `history` holds the earlier rows, matched by
+`group_var`.
+
+```{r}
+new_rows <- data.frame(id = 1, z = lcsur_example$z[1], x1 = c(-1, 1),
+                       x2 = 0)
+history <- lcsur_example[lcsur_example$id == 1, ]
+predict(fit, new_rows)
+predict(fit, new_rows, history = history, conditioning = "posterior")
+```
+
+### Uncertainty
+
+`se.fit = TRUE` and `interval = "confidence"` use the delta method with the
+covariance of the estimates; `interval = "prediction"` simulates the
+predictive distribution (class, random parameters and errors). The seed is
+recorded and your random-number stream is left alone.
+
+```{r}
+predict(fit, nd, interval = "confidence")$y1
+predict(fit, nd, interval = "prediction", seed = 1)$y1
+```
+
+## Residuals and model checking
+
+`residuals()` gives response residuals (from the mixture means), class
+residuals, posterior-weighted Mahalanobis distances and quantile
+residuals. Quantile residuals are standard normal when the model is right,
+whatever the mixture:
+
+```{r}
+q <- residuals(fit, type = "quantile")
+op <- par(mfrow = c(1, 2), mar = c(4, 4, 2, 1))
+for (j in 1:2) {
+  qqnorm(q[, j], main = colnames(q)[j], cex = 0.5)
+  abline(0, 1)
+}
+par(op)
+```
+
+`simulate()` draws new responses from the fitted model, for parametric
+bootstrap checks of any statistic.
+
+```{r}
+sims <- simulate(fit, nsim = 2, seed = 1)
+head(sims$sim_1)
+```
+
+## Marginal effects
+
+`marginal_effects()` averages the derivatives of the mixture means with
+respect to each numeric variable. A variable in the membership model
+(here `z`) moves the means through the class probabilities, even though it
+is not in the equations:
+
+```{r}
+marginal_effects(fit)
+```
+
+With `conditioning = "posterior"` the posterior class probabilities are
+held fixed, which gives the within-class effects weighted by where the
+units belong.
+
+## Tidy output
+
+```{r}
+head(augment(fit), 3)
+```
+
+## References
