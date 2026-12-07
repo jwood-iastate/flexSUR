@@ -56,7 +56,8 @@
 <h2 class="pkg-version" data-toc-text="0.0.0.9000" id="flexsur-0009000">flexSUR 0.0.0.9000<a class="anchor" aria-label="anchor" href="#flexsur-0009000"></a></h2>
 <div class="section level3">
 <h3 id="portability-0-0-0-9000">Portability<a class="anchor" aria-label="anchor" href="#portability-0-0-0-9000"></a></h3>
-<ul><li>The compiled simulation kernel now builds under C++14, the default standard of R 4.1 (an ambiguous <code>Rcpp::RObject</code> conversion stopped the build on R &lt; 4.3). Results are unchanged.</li>
+<ul><li>flexSUR now requires R (&gt;= 4.5.0), up from 4.1.0. Current releases of some suggested packages no longer install on older R (lme4 needs Matrix, which needs R &gt;= 4.4; systemfit’s dependency chain needs Deriv, which needs R &gt;= 4.5), so the package could no longer be checked in full there.</li>
+<li>The compiled simulation kernel also builds under C++14 (an ambiguous <code>Rcpp::RObject</code> conversion stopped the build). Results are unchanged.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="real-example-data-0-0-0-9000">Real example data<a class="anchor" aria-label="anchor" href="#real-example-data-0-0-0-9000"></a></h3>
