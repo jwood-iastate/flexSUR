@@ -1,0 +1,369 @@
+# Specifying models
+
+An LC-SUR model has three parts, and flexSUR lets each differ:
+
+1.  the **equations**: one regression per response, each with its own
+    regressors, possibly different between classes;
+2.  the **error covariance** of the equations within a class;
+3.  the **class-membership model**: a multinomial logit on concomitant
+    variables, which need not appear in the equations.
+
+``` r
+
+library(flexSUR)
+```
+
+We simulate data where the classes share the slope of `x1` in the first
+equation and `x3` matters in the second equation only in class 1.
+
+``` r
+
+beta <- list(
+  Class1 = list(y1 = c("(Intercept)" = -1, x1 = 0.5),
+                y2 = c("(Intercept)" = 1, x2 = 1, x3 = 0.8)),
+  Class2 = list(y1 = c("(Intercept)" = 1.5, x1 = 0.5),
+                y2 = c("(Intercept)" = -1, x2 = -0.5, x3 = 0)))
+d <- sim_lcsur(n = 400, beta = beta, seed = 2,
+               membership = c("(Intercept)" = 0.2, z = 1))
+head(d)
+#>   id           z         x1         x2         x3         y1         y2
+#> 1  1 -0.89691455 -0.2140756 -0.6290441  0.4685524  1.3255803 -0.6912515
+#> 2  2  0.18484918 -2.7218162 -2.2743445 -1.3005815 -0.2998536  1.0006901
+#> 3  3  1.58784533 -1.0142618  0.3349372 -0.2526671 -2.0418958  0.8798394
+#> 4  4 -1.13037567 -0.8291451 -0.2136880  0.9656920  1.7368694 -1.8042384
+#> 5  5 -0.08025176  0.8577089 -0.0315424 -0.2110945  2.0126845 -0.2570402
+#> 6  6  0.13242028 -0.2385101 -0.6960835 -1.3920929 -0.2197002  0.2382055
+```
+
+## Equations
+
+The `formula` argument is a list of two-sided formulas, one per
+equation, named by the equations. The usual formula tools work: factors,
+interactions, [`poly()`](https://rdrr.io/r/stats/poly.html),
+[`I()`](https://rdrr.io/r/base/AsIs.html),
+[`offset()`](https://rdrr.io/r/stats/offset.html), `.` (which never
+includes the responses of the other equations) and `-1`.
+
+``` r
+
+f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3)
+m0 <- lcsur(f, d, classes = 2, membership = ~ z, n_starts = 3, seed = 1)
+coef(m0, "regression")
+#> Component1:y1:(Intercept)          Component1:y1:x1 Component1:y2:(Intercept) 
+#>               -0.91607456                0.54827930                1.09234991 
+#>          Component1:y2:x2          Component1:y2:x3 Component2:y1:(Intercept) 
+#>                0.99207989                0.86112397                1.58187428 
+#>          Component2:y1:x1 Component2:y2:(Intercept)          Component2:y2:x2 
+#>                0.45381539               -0.89566107               -0.51949458 
+#>          Component2:y2:x3 
+#>               -0.02911338
+```
+
+## Equations that differ between classes
+
+`class_formula` replaces the right-hand side of some equations in some
+classes. Here class 2 drops `x3` from `y2`:
+
+``` r
+
+m1 <- lcsur(f, d, classes = 2, membership = ~ z, n_starts = 3, seed = 1,
+            class_formula = list(Class2 = list(y2 = ~ x2)))
+coef(m1, "regression")
+#> Component1:y1:(Intercept)          Component1:y1:x1 Component1:y2:(Intercept) 
+#>                -0.9143575                 0.5475752                 1.0928424 
+#>          Component1:y2:x2          Component1:y2:x3 Component2:y1:(Intercept) 
+#>                 0.9906026                 0.8610027                 1.5834184 
+#>          Component2:y1:x1 Component2:y2:(Intercept)          Component2:y2:x2 
+#>                 0.4533231                -0.8992089                -0.5220021
+```
+
+A class-specific specification makes the classes non-exchangeable: class
+2 is *the class without `x3`*, so the labels are never reordered after
+estimation. (Exchangeable classes are put in the order set by
+`lcsur_control(order_by = )`, by default decreasing size.)
+
+## Coefficients shared by all classes
+
+`shared` names terms whose coefficients are equal in every class; they
+are reported once, as `Shared:<equation>:<term>`.
+
+``` r
+
+m2 <- lcsur(f, d, classes = 2, membership = ~ z, n_starts = 3, seed = 1,
+            class_formula = list(Class2 = list(y2 = ~ x2)),
+            shared = list(y1 = "x1"))
+coef(m2, "regression")
+#> Component1:y1:(Intercept)              Shared:y1:x1 Component1:y2:(Intercept) 
+#>                -0.9140961                 0.4888631                 1.0935710 
+#>          Component1:y2:x2          Component1:y2:x3 Component2:y1:(Intercept) 
+#>                 0.9897773                 0.8611899                 1.5795954 
+#> Component2:y2:(Intercept)          Component2:y2:x2 
+#>                -0.9008498                -0.5208696
+```
+
+## Linear restrictions
+
+`restrictions` takes linear equations in the names of
+[`coef()`](https://rdrr.io/r/stats/coef.html) (`Class<k>` and
+`Component<k>` are interchangeable). Sharing `x1` is the restriction
+below, and gives the same fit:
+
+``` r
+
+m3 <- lcsur(f, d, classes = 2, membership = ~ z, n_starts = 3, seed = 1,
+            class_formula = list(Class2 = list(y2 = ~ x2)),
+            restrictions = "Class1:y1:x1 = Class2:y1:x1")
+c(shared = logLik(m2), restricted = logLik(m3))
+#>     shared restricted 
+#>  -1222.888  -1222.888
+```
+
+Restrictions can also fix values (`"Class1:y2:x3 = 0.8"`) or relate
+coefficients of different equations; `list(R = , q = )` gives them in
+matrix form. Restricted coefficients stay in
+[`coef()`](https://rdrr.io/r/stats/coef.html), with their delta-method
+standard errors.
+
+The nested models can be compared by likelihood ratio tests:
+
+``` r
+
+anova(m2, m1, m0)
+#> Likelihood ratio tests of nested LC-SUR models
+#> 
+#>    df  logLik    AIC    BIC      LR Df p.value reference
+#> m2 16 -1222.9 2477.8 2541.6                            1
+#> m1 17 -1222.4 2478.7 2546.6 1.05239  1 0.30496         2
+#> m0 18 -1222.2 2480.5 2552.3 0.23135  1 0.63053         2
+```
+
+## Error covariance structures
+
+`covariance` sets the structure of the class covariance matrices:
+`"unrestricted"` (a full matrix per class, the default), `"equal"` (one
+full matrix for all classes), `"diagonal"` (no correlation between the
+equations within a class: separate clusterwise regressions; DeSarbo and
+Cron (1988)) or `"diagonal_equal"`.
+
+``` r
+
+covs <- c("unrestricted", "equal", "diagonal", "diagonal_equal")
+fits <- lapply(covs, function(cv)
+  lcsur(f, d, classes = 2, membership = ~ z, covariance = cv,
+        class_formula = list(Class2 = list(y2 = ~ x2)),
+        shared = list(y1 = "x1"), n_starts = 3, seed = 1))
+data.frame(covariance = covs, df = sapply(fits, `[[`, "df"),
+           BIC = sapply(fits, BIC))
+#>       covariance df      BIC
+#> 1   unrestricted 16 2541.640
+#> 2          equal 13 2568.425
+#> 3       diagonal 14 2555.120
+#> 4 diagonal_equal 12 2562.522
+```
+
+[`sur_test()`](https://jwood-iastate.github.io/flexSUR/reference/sur_test.md)
+is the likelihood ratio test of diagonal covariance matrices (seemingly
+unrelated equations versus separate regressions):
+
+``` r
+
+sur_test(m2)
+#> 
+#>  Likelihood ratio test of diagonal error covariance matrices (diagonal
+#>  vs unrestricted)
+#> 
+#> data:  m2
+#> LR = 25.462, df = 2, p-value = 2.958e-06
+#> sample estimates:
+#> logLik_unrestricted     logLik_diagonal 
+#>           -1222.888           -1235.620
+```
+
+## The class-membership model
+
+`membership` is a one-sided formula for the logit of every non-reference
+class, or a list with one formula per non-reference class. The reference
+class (coefficients zero) is the last one unless `reference` says
+otherwise.
+
+``` r
+
+m4 <- update(m2, reference = 1)
+coef(m4, "membership")
+#> Membership:Component2:(Intercept)           Membership:Component2:z 
+#>                        -0.1348844                        -1.2028977
+```
+
+With three classes, each logit can have its own covariates:
+
+``` r
+
+lcsur(f, d, classes = 3, n_starts = 10,
+      membership = list(Class1 = ~ z, Class2 = ~ 1))
+```
+
+The membership variables define which rows are complete even with one
+class, so fits with different numbers of classes use the same rows.
+
+## Panels and weights
+
+With `group_var`, all rows of a unit belong to the same class, and the
+unit is the independent observation. Membership variables must then be
+constant within units. `weights` are frequency weights by default; for
+survey (sampling) weights use `weight_type = "sampling"`, which gives a
+pseudo-likelihood with robust standard errors.
+
+``` r
+
+m5 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
+            membership = ~ z, group_var = "id", n_starts = 3, seed = 1)
+nobs(m5)
+#> [1] 200
+```
+
+## Missing responses
+
+By default a row with a missing response is dropped. With
+`missing = "mar"` it keeps its observed responses: it contributes the
+marginal density of the observed ones in each class (with the random
+parameters, if any, integrated over its observed rows), and the EM
+imputes the conditional moments of the missing ones. This is maximum
+likelihood when the responses are missing at random given the observed
+data. Complete-case estimates are biased when missingness depends on an
+observed response correlated with the missing one. Rows with a missing
+regressor or membership variable are still dropped.
+`predict(type = "impute")` returns the conditional means of the missing
+responses given the observed ones, averaged over the class posteriors.
+
+``` r
+
+dm <- lcsur_example
+dm$y2[c(2, 5, 9)] <- NA
+m6 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), dm, classes = 1,
+            group_var = "id", missing = "mar")
+predict(m6, newdata = dm[1:10, ], type = "impute")[c(2, 5, 9), ]
+#>             y1        y2
+#> [1,] -2.656912  2.048318
+#> [2,] -2.894067  1.904036
+#> [3,]  3.425337 -2.495520
+```
+
+## Heavy-tailed classes
+
+Outlying rows pull normal mixtures toward extra classes or inflated
+covariances. `family = "cn"` gives each class a contaminated normal
+error: a proportion `alpha` of its rows has its covariance inflated by
+`eta` (Mazza and Punzo 2020; Perrone and Soffritti 2023). `family = "t"`
+gives each class a multivariate t error with `df` degrees of freedom
+(Peel and McLachlan 2000). Both are estimated for each class, and
+`predict(type = "outlier")` (or the `.outlier` column of
+[`augment()`](https://generics.r-lib.org/reference/augment.html)) gives
+each row’s posterior probability of being contaminated.
+
+``` r
+
+dc <- lcsur_example
+bad <- c(3, 50, 101, 140, 175)
+dc$y1[bad] <- dc$y1[bad] + 8
+m7 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), dc, classes = 2,
+            membership = ~ z, group_var = "id", family = "cn",
+            n_starts = 3, seed = 1)
+coef(m7, block = "tail")
+#> Component1:alpha   Component1:eta Component2:alpha   Component2:eta 
+#>      0.016066664     18.524111457      0.004355883     55.920157864
+round(predict(m7, type = "outlier")[bad], 3)
+#> [1] 1 1 1 1 1
+```
+
+## Covariance families
+
+Besides `"unrestricted"`, `"equal"`, `"diagonal"` and
+`"diagonal_equal"`, `covariance` takes the three-letter codes of the
+eigen-decomposition families (Celeux and Govaert 1995), which constrain
+the volume, shape and orientation of each class’s error covariance
+(equal, variable or the identity): for example `"VEV"` (variable volume
+and orientation, common shape) or `"EEV"`. Compare them by BIC. The
+spherical families and those with a common shape but variable
+orientation depend on the units of the responses, so rescale equations
+measured in different units first.
+
+``` r
+
+m9 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
+            membership = ~ z, group_var = "id", covariance = "VEV",
+            n_starts = 3, seed = 1)
+c(VEV = BIC(m9), unrestricted = BIC(m5))
+#>          VEV unrestricted 
+#>     3527.544     3532.768
+```
+
+## Cluster-weighted covariates
+
+When the classes differ in their covariate profiles, `cw_formula` gives
+selected continuous covariates a normal distribution in each class, so
+they inform membership along with the responses (Diani et al. 2022;
+Perrone and Soffritti 2024). Predictions for units without responses
+then use the class probabilities given these covariates.
+
+``` r
+
+m8 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
+            membership = ~ z, group_var = "id", cw_formula = ~ x1 + x2,
+            n_starts = 3, seed = 1)
+coef(m8, block = "cw")
+#>   Component1:CW:mean:x1   Component1:CW:mean:x2   Component2:CW:mean:x1 
+#>            0.0885187367            0.0007842542           -0.0156769469 
+#>   Component2:CW:mean:x2 Component1:CW:Psi:x1:x1 Component1:CW:Psi:x1:x2 
+#>           -0.1359469414            1.0155817042           -0.0229197637 
+#> Component1:CW:Psi:x2:x2 Component2:CW:Psi:x1:x1 Component2:CW:Psi:x1:x2 
+#>            0.9008197472            1.1645873308            0.0471722989 
+#> Component2:CW:Psi:x2:x2 
+#>            0.9320908843
+head(class_probs(m8))
+#>     Class 1   Class 2
+#> 1 0.6991671 0.3008329
+#> 2 0.6020926 0.3979074
+#> 3 0.3044884 0.6955116
+#> 4 0.6263037 0.3736963
+#> 5 0.5354080 0.4645920
+#> 6 0.6947887 0.3052113
+```
+
+## Two vocabularies
+
+[`mixsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
+takes `components` and `mixing_formula` instead of `classes` and
+`membership`; everything else is the same. Parameter names always use
+`Component<k>`.
+
+## References
+
+Celeux, Gilles, and Gérard Govaert. 1995. “Gaussian Parsimonious
+Clustering Models.” *Pattern Recognition* 28 (5): 781–93.
+<https://doi.org/10.1016/0031-3203(94)00125-6>.
+
+DeSarbo, Wayne S., and William L. Cron. 1988. “A Maximum Likelihood
+Methodology for Clusterwise Linear Regression.” *Journal of
+Classification* 5 (2): 249–82. <https://doi.org/10.1007/BF01897167>.
+
+Diani, Cecilia, Giuliano Galimberti, and Gabriele Soffritti. 2022.
+“Multivariate Cluster-Weighted Models Based on Seemingly Unrelated
+Linear Regression.” *Computational Statistics & Data Analysis* 171:
+107451. <https://doi.org/10.1016/j.csda.2022.107451>.
+
+Mazza, Angelo, and Antonio Punzo. 2020. “Mixtures of Multivariate
+Contaminated Normal Regression Models.” *Statistical Papers* 61 (2):
+787–822. <https://doi.org/10.1007/s00362-017-0964-y>.
+
+Peel, David, and Geoffrey J. McLachlan. 2000. “Robust Mixture Modelling
+Using the t Distribution.” *Statistics and Computing* 10 (4): 339–48.
+<https://doi.org/10.1023/A:1008981510081>.
+
+Perrone, Gabriele, and Gabriele Soffritti. 2023. “Seemingly Unrelated
+Clusterwise Linear Regression for Contaminated Data.” *Statistical
+Papers* 64: 883–921. <https://doi.org/10.1007/s00362-022-01344-6>.
+
+Perrone, Gabriele, and Gabriele Soffritti. 2024. “Parsimonious Seemingly
+Unrelated Contaminated Normal Cluster-Weighted Models.” *Journal of
+Classification* 41 (3): 533–67.
+<https://doi.org/10.1007/s00357-023-09458-8>.
