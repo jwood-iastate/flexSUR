@@ -9,6 +9,8 @@ CUs
 Cayley
 Celeux
 Clusterwise
+Codecov
+Deriv
 Diani
 ECM
 ECME
@@ -44,6 +46,7 @@ README
 Raphson
 Rcpp
 Rdpack
+Rtools
 SDs
 SUR
 Soffritti
@@ -53,6 +56,7 @@ VEI
 VEV
 VVE
 Woodbury
+Xcode
 Zellner
 biomet
 clusterwise
@@ -87,9 +91,7 @@ tibble
 tibbles
 tidySEM
 tidymodels
+toolchain
 uk
 ut
 utk
-Rtools
-toolchain
-Xcode
