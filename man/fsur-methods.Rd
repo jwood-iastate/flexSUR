@@ -66,11 +66,8 @@ scale, and their covariances come from the delta method (or directly
 from the bootstrap replicates with \code{stderr = "boot"}).
 }
 \examples{
-set.seed(2)
-d <- data.frame(x = rnorm(100), z = rnorm(100))
-d$y1 <- 1 + d$x + rnorm(100)
-d$y2 <- 2 - d$z + rnorm(100)
-fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ z), d, classes = 1)
+fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+             nhts_travel, classes = 1)
 coef(fit, block = "covariance")
 vcov(fit, type = "robust")
 sigma(fit, type = "correlation")

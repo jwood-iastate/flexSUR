@@ -591,15 +591,12 @@
 #' @seealso [lcsur()], [rpar_summary()]
 #' @examples
 #' \donttest{
-#' set.seed(6)
-#' id <- rep(1:60, each = 4)
-#' d <- data.frame(id = id, x = rnorm(240))
-#' b <- rep(exp(rnorm(60, -0.5, 0.4)), each = 4)
-#' d$y1 <- 1 + b * d$x + rnorm(240, sd = 0.5)
-#' d$y2 <- -1 + 0.3 * d$x + rnorm(240, sd = 0.5)
-#' fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ x), d, classes = 1,
-#'              group_var = "id", rpar_formula = list(y1 = ~ x),
-#'              rpardists = "ln", rpar_draws = 100, seed = 1)
+#' # A triangular random slope needs simulated likelihood
+#' fit <- lcsur(list(w_food ~ log_exp + log_size,
+#'                   w_housing ~ log_exp + log_size),
+#'              ce_budget, classes = 1, group_var = "cu",
+#'              rpar_formula = list(w_food = ~ log_exp), rpardists = "t",
+#'              rpar_draws = 100, seed = 1)
 #' check_draws(fit)
 #' }
 #' @export

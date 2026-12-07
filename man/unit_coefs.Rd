@@ -34,12 +34,12 @@ spread between classes. Coefficients absent from a class (with
 \code{class_formula}) have no overall value.
 }
 \examples{
-d <- sim_lcsur(n = 60, n_per_unit = 4, classes = 1, seed = 3,
-               rpar = list(Class1 = list(y1 = c(x1 = 0.5))))
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), d, classes = 1,
-             group_var = "id", rpar_formula = list(y1 = ~ x1))
+fit <- lcsur(list(w_food ~ log_exp + log_size,
+                  w_housing ~ log_exp + log_size),
+             ce_budget, classes = 1, group_var = "cu",
+             rpar_formula = list(w_food = ~ log_exp), seed = 1)
 uc <- unit_coefs(fit)
-head(uc[uc$term == "x1", ])
+head(uc[uc$term == "log_exp", ])
 }
 \references{
 \insertRef{laird1982}{flexSUR}

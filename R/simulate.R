@@ -124,9 +124,10 @@
 #'   with one column per simulation).
 #' @seealso [sim_lcsur()], [boot_lrt()]
 #' @examples
-#' fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-#'              classes = 2, membership = ~ z, group_var = "id",
-#'              n_starts = 2, seed = 1)
+#' fit <- lcsur(list(log_miles ~ worker + driver + rural,
+#'                   log_minutes ~ worker + rail),
+#'              nhts_travel, classes = 2, membership = ~ hh_vehicles,
+#'              group_var = "household", n_starts = 2, seed = 1)
 #' s <- simulate(fit, nsim = 2, seed = 4)
 #' head(s$sim_1)
 #' table(attr(s, "classes")[, 1])

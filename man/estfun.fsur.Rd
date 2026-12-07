@@ -27,11 +27,8 @@ parameters are transformed by the inverse Jacobian of the natural
 parameters, so the sandwich matches the delta-method \code{vcov(type = "robust")}.
 }
 \examples{
-set.seed(3)
-d <- data.frame(x = rnorm(80))
-d$y1 <- d$x + rnorm(80)
-d$y2 <- -d$x + rnorm(80)
-fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ 1), d, classes = 1)
+fit <- lcsur(list(w_food ~ log_exp, w_housing ~ log_exp), ce_budget,
+             classes = 1)
 if (requireNamespace("sandwich", quietly = TRUE)) {
   sandwich::sandwich(fit)
 }

@@ -119,6 +119,47 @@ predict(fit, newdata = nd)
 predict(fit, newdata = nd, type = "membership")
 ```
 
+## A real example: daily travel
+
+`nhts_travel` holds the daily distance and travel time (both logged) of
+2,547 adults in 1,500 households of the 2025 National Household Travel
+Survey; `?nhts_travel` gives the source and the selections behind it.
+Each equation has its own regressors: work, driver status and a rural
+home for distance; work and a metropolitan heavy-rail system for time.
+Adults of a household share its travel day, vehicles and income, so the
+household is the unit (`group_var`).
+
+```{r}
+f_nhts <- list(log_miles ~ worker + driver + rural,
+               log_minutes ~ worker + rail)
+sur_nhts <- lcsur(f_nhts, nhts_travel, classes = 1,
+                  group_var = "household")
+sigma(sur_nhts, type = "correlation")
+sur_test(sur_nhts)
+```
+
+Distance and time are strongly correlated given the regressors, and the
+equations have different regressors, so estimating them as a system is
+more efficient than two separate regressions. Two classes of households, with
+membership depending on the number of vehicles and on income (household
+variables, constant within a unit as `group_var` requires):
+
+```{r}
+fit_nhts <- lcsur(f_nhts, nhts_travel, classes = 2,
+                  membership = ~ hh_vehicles + log(income),
+                  group_var = "household", n_starts = 5, seed = 1)
+summary(fit_nhts)
+```
+
+The classes differ in more than their means: compare the size of the
+driver effect on distance and the error covariances, and the membership
+logit, which says which households are likely to belong to each class.
+The posterior class probabilities of the first households:
+
+```{r}
+head(class_probs(fit_nhts, conditioning = "posterior"))
+```
+
 ## Two vocabularies
 
 `mixsur()` is the same engine with the vocabulary of finite mixtures

@@ -472,12 +472,13 @@
 #' @seealso [class_probs()], [unit_coefs()], [residuals.fsur()],
 #'   [simulate.fsur()], [lcsur()]
 #' @examples
-#' fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-#'              classes = 2, membership = ~ z, group_var = "id",
-#'              n_starts = 2, seed = 1)
+#' fit <- lcsur(list(log_miles ~ worker + driver + rural,
+#'                   log_minutes ~ worker + rail),
+#'              nhts_travel, classes = 2, membership = ~ hh_vehicles,
+#'              group_var = "household", n_starts = 2, seed = 1)
 #' head(predict(fit))
 #' head(predict(fit, conditioning = "posterior"))
-#' nd <- lcsur_example[1:4, ]
+#' nd <- nhts_travel[1:4, ]
 #' predict(fit, nd, type = "membership")
 #' predict(fit, nd, se.fit = TRUE)
 #' predict(fit, nd, type = "variance", diag_only = TRUE)
@@ -644,9 +645,10 @@ predict.fsur <- function(object, newdata = NULL,
 #'   with `group_var`) and one column per class.
 #' @seealso [predict.fsur()]
 #' @examples
-#' fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-#'              classes = 2, membership = ~ z, group_var = "id",
-#'              n_starts = 2, seed = 1)
+#' fit <- lcsur(list(log_miles ~ worker + driver + rural,
+#'                   log_minutes ~ worker + rail),
+#'              nhts_travel, classes = 2, membership = ~ hh_vehicles,
+#'              group_var = "household", n_starts = 2, seed = 1)
 #' head(class_probs(fit))
 #' head(class_probs(fit, conditioning = "posterior"))
 #' @export
@@ -706,9 +708,10 @@ component_probs <- function(object, newdata = NULL,
 #' \insertRef{galimberti2020}{flexSUR}
 #' @seealso [predict.fsur()]
 #' @examples
-#' fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-#'              classes = 2, membership = ~ z, group_var = "id",
-#'              n_starts = 2, seed = 1)
+#' fit <- lcsur(list(log_miles ~ worker + driver + rural,
+#'                   log_minutes ~ worker + rail),
+#'              nhts_travel, classes = 2, membership = ~ hh_vehicles,
+#'              group_var = "household", n_starts = 2, seed = 1)
 #' head(fitted(fit))
 #' head(residuals(fit))
 #' head(residuals(fit, type = "quantile"))
@@ -905,12 +908,12 @@ residuals.fsur <- function(object,
 #' \insertRef{train2009}{flexSUR}
 #' @seealso [rpar_summary()], [predict.fsur()]
 #' @examples
-#' d <- sim_lcsur(n = 60, n_per_unit = 4, classes = 1, seed = 3,
-#'                rpar = list(Class1 = list(y1 = c(x1 = 0.5))))
-#' fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), d, classes = 1,
-#'              group_var = "id", rpar_formula = list(y1 = ~ x1))
+#' fit <- lcsur(list(w_food ~ log_exp + log_size,
+#'                   w_housing ~ log_exp + log_size),
+#'              ce_budget, classes = 1, group_var = "cu",
+#'              rpar_formula = list(w_food = ~ log_exp), seed = 1)
 #' uc <- unit_coefs(fit)
-#' head(uc[uc$term == "x1", ])
+#' head(uc[uc$term == "log_exp", ])
 #' @export
 unit_coefs <- function(object, newdata = NULL) {
   m <- object$model
