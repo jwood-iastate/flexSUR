@@ -257,6 +257,69 @@ sqrt(diag(vcov(fit_hv, block = "hetvar")))
 #>           0.1176708
 ```
 
+## A real panel: budget shares
+
+`ce_budget` follows 1,000 consumer units of the 2025 Consumer
+Expenditure Interview Survey over two to four quarterly interviews
+([`?ce_budget`](https://jwood-iastate.github.io/flexSUR/reference/ce_budget.md)).
+Its equations are budget shares (groceries, housing and transportation)
+on log total spending and household size, as in an almost ideal demand
+system. The slope on log total spending says how a share changes as the
+budget grows; letting it vary across consumer units, and correlate
+across the grocery and housing equations, is a natural extension:
+
+``` r
+
+f_ce <- list(w_food ~ log_exp + log_size,
+             w_housing ~ log_exp + log_size + rural,
+             w_transport ~ log_exp + log_size + vehicles)
+ce0 <- lcsur(f_ce, ce_budget, classes = 1, group_var = "cu")
+ce1 <- lcsur(f_ce, ce_budget, classes = 1, group_var = "cu",
+             rpar_formula = list(w_food = ~ log_exp,
+                                 w_housing = ~ log_exp),
+             correlated = TRUE, seed = 1)
+anova(ce0, ce1)
+#> Likelihood ratio tests of nested LC-SUR models
+#> 
+#> A conservative p-value: random-parameter variances on the boundary; see boot_lrt().
+#> 
+#>     df logLik    AIC    BIC     LR Df     p.value reference
+#> ce0 17 6065.7 -12098 -12014                               1
+#> ce1 20 6474.7 -12909 -12811 817.83  3 5.8783e-177         2
+rpar_summary(ce1)$terms[, c("equation", "term", "mean", "sd", "p05",
+                            "p95")]
+#>    equation    term        mean          sd         p05           p95
+#> 1    w_food log_exp -0.05871604 0.006066982 -0.06869534 -0.0487367468
+#> 2 w_housing log_exp -0.01550810 0.009840632 -0.03169450  0.0006782998
+rpar_summary(ce1)$Omega$Component1$cor
+#>                   w_food:log_exp w_housing:log_exp
+#> w_food:log_exp         1.0000000        -0.2531387
+#> w_housing:log_exp     -0.2531387         1.0000000
+```
+
+The unit-level slopes combine the population distribution with each
+unit’s interviews:
+
+``` r
+
+uc <- unit_coefs(ce1)
+summary(uc$estimate[uc$equation == "w_food" & uc$term == "log_exp"])
+#>     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. 
+#> -0.08506 -0.06182 -0.05961 -0.05872 -0.05662 -0.02605
+```
+
+Classes and random slopes combine: the call below (not run here, it
+takes about 15 seconds) fits two classes of consumer units with
+membership depending on age, each with its own distribution of the
+grocery slope.
+
+``` r
+
+ce2 <- lcsur(f_ce, ce_budget, classes = 2, membership = ~ age_first,
+             group_var = "cu", rpar_formula = list(w_food = ~ log_exp),
+             n_starts = 3, seed = 1)
+```
+
 ## Latent classes or random parameters?
 
 Both describe unobserved heterogeneity, and with few observations per

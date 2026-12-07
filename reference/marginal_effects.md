@@ -84,15 +84,20 @@ delta method with the covariance of the fit.
 ## Examples
 
 ``` r
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-             classes = 2, membership = ~ z, group_var = "id",
-             n_starts = 2, seed = 1)
+fit <- lcsur(list(log_miles ~ worker + driver + rural,
+                  log_minutes ~ worker + rail),
+             nhts_travel, classes = 2, membership = ~ hh_vehicles,
+             group_var = "household", n_starts = 2, seed = 1)
 marginal_effects(fit)
-#>   variable equation   estimate  std.error statistic      p.value
-#> 1       x1       y1 -0.1451927 0.06617704 -2.194004 2.823512e-02
-#> 2       x1       y2  0.0000000 0.00000000        NA           NA
-#> 3       x2       y1  0.0000000 0.00000000        NA           NA
-#> 4       x2       y2  0.1252796 0.06389488  1.960715 4.991229e-02
-#> 5        z       y1 -0.5823892 0.12079758 -4.821199 1.426976e-06
-#> 6        z       y2  0.5767054 0.12024628  4.796036 1.618366e-06
+#>       variable    equation   estimate   std.error statistic      p.value
+#> 1       worker   log_miles 0.20921680 0.050747229  4.122724 3.744187e-05
+#> 2       worker log_minutes 0.11363938 0.036986341  3.072469 2.122959e-03
+#> 3       driver   log_miles 0.19984239 0.059897081  3.336429 8.486196e-04
+#> 4       driver log_minutes 0.00000000 0.000000000        NA           NA
+#> 5        rural   log_miles 0.21565009 0.045219161  4.768998 1.851444e-06
+#> 6        rural log_minutes 0.00000000 0.000000000        NA           NA
+#> 7         rail   log_miles 0.00000000 0.000000000        NA           NA
+#> 8         rail log_minutes 0.12246174 0.025367422  4.827520 1.382437e-06
+#> 9  hh_vehicles   log_miles 0.15180039 0.021184622  7.165594 7.745012e-13
+#> 10 hh_vehicles log_minutes 0.05162721 0.008705442  5.930452 3.021011e-09
 ```

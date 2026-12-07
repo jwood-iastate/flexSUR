@@ -105,55 +105,96 @@ the delta method (or directly from the bootstrap replicates with
 ## Examples
 
 ``` r
-set.seed(2)
-d <- data.frame(x = rnorm(100), z = rnorm(100))
-d$y1 <- 1 + d$x + rnorm(100)
-d$y2 <- 2 - d$z + rnorm(100)
-fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ z), d, classes = 1)
+fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+             nhts_travel, classes = 1)
 coef(fit, block = "covariance")
-#> Component1:Sigma:y1:y1 Component1:Sigma:y1:y2 Component1:Sigma:y2:y2 
-#>             1.10331252             0.08370351             0.81526713 
+#>     Component1:Sigma:log_miles:log_miles 
+#>                                1.7184695 
+#>   Component1:Sigma:log_miles:log_minutes 
+#>                                0.8848971 
+#> Component1:Sigma:log_minutes:log_minutes 
+#>                                0.7954784 
 vcov(fit, type = "robust")
-#>                           Component1:y1:(Intercept) Component1:y1:x
-#> Component1:y1:(Intercept)              0.0110158507   -0.0001541861
-#> Component1:y1:x                       -0.0001541861    0.0082855052
-#> Component1:y2:(Intercept)              0.0008048525   -0.0005961429
-#> Component1:y2:z                        0.0004598544   -0.0004990700
-#> Component1:Sigma:y1:y1                 0.0012038868    0.0024214881
-#> Component1:Sigma:y1:y2                -0.0017786987    0.0006539728
-#> Component1:Sigma:y2:y2                 0.0004936767    0.0007900997
-#>                           Component1:y2:(Intercept) Component1:y2:z
-#> Component1:y1:(Intercept)              0.0008048525    0.0004598544
-#> Component1:y1:x                       -0.0005961429   -0.0004990700
-#> Component1:y2:(Intercept)              0.0081734016   -0.0004966392
-#> Component1:y2:z                       -0.0004966392    0.0097107079
-#> Component1:Sigma:y1:y1                -0.0017892309   -0.0008915365
-#> Component1:Sigma:y1:y2                 0.0004428361    0.0006242108
-#> Component1:Sigma:y2:y2                -0.0010525806    0.0007699103
-#>                           Component1:Sigma:y1:y1 Component1:Sigma:y1:y2
-#> Component1:y1:(Intercept)           0.0012038868          -0.0017786987
-#> Component1:y1:x                     0.0024214881           0.0006539728
-#> Component1:y2:(Intercept)          -0.0017892309           0.0004428361
-#> Component1:y2:z                    -0.0008915365           0.0006242108
-#> Component1:Sigma:y1:y1              0.0273298013           0.0008082555
-#> Component1:Sigma:y1:y2              0.0008082555           0.0079298538
-#> Component1:Sigma:y2:y2             -0.0010281452           0.0029182411
-#>                           Component1:Sigma:y2:y2
-#> Component1:y1:(Intercept)           0.0004936767
-#> Component1:y1:x                     0.0007900997
-#> Component1:y2:(Intercept)          -0.0010525806
-#> Component1:y2:z                     0.0007699103
-#> Component1:Sigma:y1:y1             -0.0010281452
-#> Component1:Sigma:y1:y2              0.0029182411
-#> Component1:Sigma:y2:y2              0.0131854810
+#>                                          Component1:log_miles:(Intercept)
+#> Component1:log_miles:(Intercept)                             0.0131020811
+#> Component1:log_miles:worker                                 -0.0016941614
+#> Component1:log_miles:driver                                 -0.0115984891
+#> Component1:log_minutes:(Intercept)                           0.0010365175
+#> Component1:log_minutes:worker                               -0.0011168215
+#> Component1:Sigma:log_miles:log_miles                        -0.0004951178
+#> Component1:Sigma:log_miles:log_minutes                       0.0002543780
+#> Component1:Sigma:log_minutes:log_minutes                    -0.0001599957
+#>                                          Component1:log_miles:worker
+#> Component1:log_miles:(Intercept)                       -1.694161e-03
+#> Component1:log_miles:worker                             3.295374e-03
+#> Component1:log_miles:driver                            -6.657272e-04
+#> Component1:log_minutes:(Intercept)                     -1.165293e-03
+#> Component1:log_minutes:worker                           1.653930e-03
+#> Component1:Sigma:log_miles:log_miles                   -5.152084e-05
+#> Component1:Sigma:log_miles:log_minutes                 -9.757155e-05
+#> Component1:Sigma:log_minutes:log_minutes               -8.445274e-05
+#>                                          Component1:log_miles:driver
+#> Component1:log_miles:(Intercept)                       -1.159849e-02
+#> Component1:log_miles:worker                            -6.657272e-04
+#> Component1:log_miles:driver                             1.246135e-02
+#> Component1:log_minutes:(Intercept)                      1.334327e-04
+#> Component1:log_minutes:worker                          -4.430171e-05
+#> Component1:Sigma:log_miles:log_miles                   -1.110355e-05
+#> Component1:Sigma:log_miles:log_minutes                 -3.269484e-04
+#> Component1:Sigma:log_minutes:log_minutes                8.028708e-05
+#>                                          Component1:log_minutes:(Intercept)
+#> Component1:log_miles:(Intercept)                               1.036517e-03
+#> Component1:log_miles:worker                                   -1.165293e-03
+#> Component1:log_miles:driver                                    1.334327e-04
+#> Component1:log_minutes:(Intercept)                             9.977823e-04
+#> Component1:log_minutes:worker                                 -9.977823e-04
+#> Component1:Sigma:log_miles:log_miles                          -4.892571e-05
+#> Component1:Sigma:log_miles:log_minutes                        -8.940419e-05
+#> Component1:Sigma:log_minutes:log_minutes                      -1.408803e-04
+#>                                          Component1:log_minutes:worker
+#> Component1:log_miles:(Intercept)                         -1.116822e-03
+#> Component1:log_miles:worker                               1.653930e-03
+#> Component1:log_miles:driver                              -4.430171e-05
+#> Component1:log_minutes:(Intercept)                       -9.977823e-04
+#> Component1:log_minutes:worker                             1.451941e-03
+#> Component1:Sigma:log_miles:log_miles                     -1.155059e-04
+#> Component1:Sigma:log_miles:log_minutes                   -7.872477e-05
+#> Component1:Sigma:log_minutes:log_minutes                  2.254743e-05
+#>                                          Component1:Sigma:log_miles:log_miles
+#> Component1:log_miles:(Intercept)                                -4.951178e-04
+#> Component1:log_miles:worker                                     -5.152084e-05
+#> Component1:log_miles:driver                                     -1.110355e-05
+#> Component1:log_minutes:(Intercept)                              -4.892571e-05
+#> Component1:log_minutes:worker                                   -1.155059e-04
+#> Component1:Sigma:log_miles:log_miles                             3.734542e-03
+#> Component1:Sigma:log_miles:log_minutes                           1.397382e-03
+#> Component1:Sigma:log_minutes:log_minutes                         8.293976e-04
+#>                                          Component1:Sigma:log_miles:log_minutes
+#> Component1:log_miles:(Intercept)                                   2.543780e-04
+#> Component1:log_miles:worker                                       -9.757155e-05
+#> Component1:log_miles:driver                                       -3.269484e-04
+#> Component1:log_minutes:(Intercept)                                -8.940419e-05
+#> Component1:log_minutes:worker                                     -7.872477e-05
+#> Component1:Sigma:log_miles:log_miles                               1.397382e-03
+#> Component1:Sigma:log_miles:log_minutes                             1.067426e-03
+#> Component1:Sigma:log_minutes:log_minutes                           6.750768e-04
+#>                                          Component1:Sigma:log_minutes:log_minutes
+#> Component1:log_miles:(Intercept)                                    -1.599957e-04
+#> Component1:log_miles:worker                                         -8.445274e-05
+#> Component1:log_miles:driver                                          8.028708e-05
+#> Component1:log_minutes:(Intercept)                                  -1.408803e-04
+#> Component1:log_minutes:worker                                        2.254743e-05
+#> Component1:Sigma:log_miles:log_miles                                 8.293976e-04
+#> Component1:Sigma:log_miles:log_minutes                               6.750768e-04
+#> Component1:Sigma:log_minutes:log_minutes                             7.554593e-04
 sigma(fit, type = "correlation")
 #> $`Class 1`
-#>            y1         y2
-#> y1 1.00000000 0.08825604
-#> y2 0.08825604 1.00000000
+#>             log_miles log_minutes
+#> log_miles   1.0000000   0.7568463
+#> log_minutes 0.7568463   1.0000000
 #> 
 logLik(fit)
-#> 'log Lik.' -278.1006 (df=7)
+#> 'log Lik.' -6543.033 (df=8)
 AIC(fit)
-#> [1] 570.2012
+#> [1] 13102.07
 ```

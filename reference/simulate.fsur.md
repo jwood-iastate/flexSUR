@@ -50,20 +50,21 @@ column per simulation).
 ## Examples
 
 ``` r
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-             classes = 2, membership = ~ z, group_var = "id",
-             n_starts = 2, seed = 1)
+fit <- lcsur(list(log_miles ~ worker + driver + rural,
+                  log_minutes ~ worker + rail),
+             nhts_travel, classes = 2, membership = ~ hh_vehicles,
+             group_var = "household", n_starts = 2, seed = 1)
 s <- simulate(fit, nsim = 2, seed = 4)
 head(s$sim_1)
-#>           y1       y2
-#> 1 -0.3294882 2.426283
-#> 2 -2.8111962 1.092058
-#> 3 -2.2702449 2.524558
-#> 4 -2.0084205 3.577829
-#> 5 -1.7726503 2.415486
-#> 6 -3.6747073 3.135161
+#>   log_miles log_minutes
+#> 1  2.740735    3.412076
+#> 2  3.725271    4.547340
+#> 3  4.336157    5.899477
+#> 4  4.117767    5.581850
+#> 5  2.284974    4.087997
+#> 6  3.033373    4.186069
 table(attr(s, "classes")[, 1])
 #> 
-#>   1   2 
-#> 113  87 
+#>    1    2 
+#> 1096  404 
 ```

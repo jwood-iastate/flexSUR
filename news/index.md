@@ -19,6 +19,17 @@
   unidentified automated downloads, so the script reads a downloaded
   `intrvw25.zip` (`CE_ZIP`) or downloads with a User-Agent that carries
   the user’s contact details (`BLS_USER_AGENT`).
+- The examples of the main functions now use `nhts_travel` and
+  `ce_budget` instead of simulated data
+  ([`sim_lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/sim_lcsur.md)
+  and `lcsur_example` keep simulated examples), and so does the README.
+  The getting-started, specifying-models, random-parameters and
+  choosing-classes vignettes gain real-data sections (households sharing
+  a class, a contaminated normal error flagging outlying days,
+  correlated random slopes in budget shares, and the choice of the
+  number of classes).
+- The README says that installing from source needs a compiler toolchain
+  (Rtools on Windows, the Xcode Command Line Tools on macOS).
 - The multivariate t family (`family = "t"`) now cites Peel and
   McLachlan (2000).
 

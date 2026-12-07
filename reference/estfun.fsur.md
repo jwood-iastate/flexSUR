@@ -47,33 +47,65 @@ the bread matrix, `n` times the inverse observed information.
 ## Examples
 
 ``` r
-set.seed(3)
-d <- data.frame(x = rnorm(80))
-d$y1 <- d$x + rnorm(80)
-d$y2 <- -d$x + rnorm(80)
-fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ 1), d, classes = 1)
+fit <- lcsur(list(w_food ~ log_exp, w_housing ~ log_exp), ce_budget,
+             classes = 1)
 if (requireNamespace("sandwich", quietly = TRUE)) {
   sandwich::sandwich(fit)
 }
-#>                           Component1:y1:(Intercept) Component1:y1:x
-#> Component1:y1:(Intercept)              0.0127313124    -0.001881607
-#> Component1:y1:x                       -0.0018816066     0.029198688
-#> Component1:y2:(Intercept)             -0.0009672007    -0.001238104
-#> Component1:Sigma:y1:y1                 0.0014140168     0.001105520
-#> Component1:Sigma:y1:y2                -0.0011906584     0.021771075
-#> Component1:Sigma:y2:y2                -0.0012032574     0.002401114
-#>                           Component1:y2:(Intercept) Component1:Sigma:y1:y1
-#> Component1:y1:(Intercept)             -0.0009672007           0.0014140168
-#> Component1:y1:x                       -0.0012381042           0.0011055202
-#> Component1:y2:(Intercept)              0.0253761268           0.0004073488
-#> Component1:Sigma:y1:y1                 0.0004073488           0.0243624668
-#> Component1:Sigma:y1:y2                -0.0022183398           0.0003340967
-#> Component1:Sigma:y2:y2                 0.0113053464          -0.0067582403
-#>                           Component1:Sigma:y1:y2 Component1:Sigma:y2:y2
-#> Component1:y1:(Intercept)          -0.0011906584           -0.001203257
-#> Component1:y1:x                     0.0217710748            0.002401114
-#> Component1:y2:(Intercept)          -0.0022183398            0.011305346
-#> Component1:Sigma:y1:y1              0.0003340967           -0.006758240
-#> Component1:Sigma:y1:y2              0.0353802360           -0.005557317
-#> Component1:Sigma:y2:y2             -0.0055573171            0.087741298
+#>                                      Component1:w_food:(Intercept)
+#> Component1:w_food:(Intercept)                         1.314495e-03
+#> Component1:w_food:log_exp                            -1.323873e-04
+#> Component1:w_housing:(Intercept)                     -3.053598e-04
+#> Component1:w_housing:log_exp                          3.001411e-05
+#> Component1:Sigma:w_food:w_food                        1.503009e-06
+#> Component1:Sigma:w_food:w_housing                    -4.220755e-06
+#> Component1:Sigma:w_housing:w_housing                 -1.503207e-06
+#>                                      Component1:w_food:log_exp
+#> Component1:w_food:(Intercept)                    -1.323873e-04
+#> Component1:w_food:log_exp                         1.335642e-05
+#> Component1:w_housing:(Intercept)                  3.001411e-05
+#> Component1:w_housing:log_exp                     -2.958340e-06
+#> Component1:Sigma:w_food:w_food                   -1.234023e-07
+#> Component1:Sigma:w_food:w_housing                 4.174827e-07
+#> Component1:Sigma:w_housing:w_housing              1.464577e-07
+#>                                      Component1:w_housing:(Intercept)
+#> Component1:w_food:(Intercept)                           -3.053598e-04
+#> Component1:w_food:log_exp                                3.001411e-05
+#> Component1:w_housing:(Intercept)                         2.806234e-03
+#> Component1:w_housing:log_exp                            -2.874395e-04
+#> Component1:Sigma:w_food:w_food                          -4.220755e-06
+#> Component1:Sigma:w_food:w_housing                       -1.503207e-06
+#> Component1:Sigma:w_housing:w_housing                    -8.355574e-06
+#>                                      Component1:w_housing:log_exp
+#> Component1:w_food:(Intercept)                        3.001411e-05
+#> Component1:w_food:log_exp                           -2.958340e-06
+#> Component1:w_housing:(Intercept)                    -2.874395e-04
+#> Component1:w_housing:log_exp                         2.953128e-05
+#> Component1:Sigma:w_food:w_food                       4.174827e-07
+#> Component1:Sigma:w_food:w_housing                    1.464577e-07
+#> Component1:Sigma:w_housing:w_housing                 9.252998e-07
+#>                                      Component1:Sigma:w_food:w_food
+#> Component1:w_food:(Intercept)                          1.503009e-06
+#> Component1:w_food:log_exp                             -1.234023e-07
+#> Component1:w_housing:(Intercept)                      -4.220755e-06
+#> Component1:w_housing:log_exp                           4.174827e-07
+#> Component1:Sigma:w_food:w_food                         1.410848e-07
+#> Component1:Sigma:w_food:w_housing                     -6.890702e-08
+#> Component1:Sigma:w_housing:w_housing                   6.003990e-08
+#>                                      Component1:Sigma:w_food:w_housing
+#> Component1:w_food:(Intercept)                            -4.220755e-06
+#> Component1:w_food:log_exp                                 4.174827e-07
+#> Component1:w_housing:(Intercept)                         -1.503207e-06
+#> Component1:w_housing:log_exp                              1.464577e-07
+#> Component1:Sigma:w_food:w_food                           -6.890702e-08
+#> Component1:Sigma:w_food:w_housing                         1.168398e-07
+#> Component1:Sigma:w_housing:w_housing                     -8.214821e-08
+#>                                      Component1:Sigma:w_housing:w_housing
+#> Component1:w_food:(Intercept)                               -1.503207e-06
+#> Component1:w_food:log_exp                                    1.464577e-07
+#> Component1:w_housing:(Intercept)                            -8.355574e-06
+#> Component1:w_housing:log_exp                                 9.252998e-07
+#> Component1:Sigma:w_food:w_food                               6.003990e-08
+#> Component1:Sigma:w_food:w_housing                           -8.214821e-08
+#> Component1:Sigma:w_housing:w_housing                         4.902211e-07
 ```

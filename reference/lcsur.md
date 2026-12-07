@@ -671,79 +671,60 @@ Statistical Association*, **57**(298), 348–368.
 ## Examples
 
 ``` r
-set.seed(1)
-n <- 200
-d <- data.frame(x1 = rnorm(n), x2 = rnorm(n), x3 = runif(n))
-e <- cbind(rnorm(n), rnorm(n))
-e[, 2] <- 0.6 * e[, 1] + 0.8 * e[, 2]
-d$y1 <- 1 + 0.5 * d$x1 + e[, 1]
-d$y2 <- -1 + 0.3 * d$x2 - 0.7 * d$x3 + 0.5 * e[, 2]
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3), data = d,
-             classes = 1)
+# Daily distance and travel time of adults (2025 NHTS): a SUR system
+# in which each equation has its own regressors
+f <- list(log_miles ~ worker + driver + rural,
+          log_minutes ~ worker + rail)
+fit <- lcsur(f, data = nhts_travel, classes = 1)
 fit
 #> Latent class seemingly unrelated regression
-#> Call: lcsur(formula = list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3), data = d, classes = 1)
-#> 1 class, 2 equations, covariance "unrestricted", 200 units
-#> Log-likelihood: -403.8647 (df = 8)   AIC: 823.7294   BIC: 850.116
+#> Call: lcsur(formula = f, data = nhts_travel, classes = 1)
+#> 1 class, 2 equations, covariance "unrestricted", 2547 units
+#> Log-likelihood: -6492.725 (df = 10)   AIC: 13005.45   BIC: 13063.88
 #> 
 #> Class 1
-#>   Equation y1:
-#> (Intercept)          x1 
-#>      0.8806      0.4251 
-#>   Equation y2:
-#> (Intercept)          x2          x3 
-#>     -0.9890      0.3083     -0.7948 
+#>   Equation log_miles:
+#> (Intercept)      worker      driver       rural 
+#>      2.0670      0.2643      0.5833      0.3469 
+#>   Equation log_minutes:
+#> (Intercept)      worker        rail 
+#>      3.9835      0.1383      0.1282 
 #>   Error covariance:
-#>        y1     y2
-#> y1 1.0381 0.2827
-#> y2 0.2827 0.2644
+#>             log_miles log_minutes
+#> log_miles      1.6831      0.8836
+#> log_minutes    0.8836      0.7973
 #> 
 #> Standard errors: hessian
-coef(fit)
-#> Component1:y1:(Intercept)          Component1:y1:x1 Component1:y2:(Intercept) 
-#>                 0.8806141                 0.4250514                -0.9889825 
-#>          Component1:y2:x2          Component1:y2:x3    Component1:Sigma:y1:y1 
-#>                 0.3082584                -0.7947503                 1.0380839 
-#>    Component1:Sigma:y1:y2    Component1:Sigma:y2:y2 
-#>                 0.2827193                 0.2644028 
-sqrt(diag(vcov(fit)))
-#> Component1:y1:(Intercept)          Component1:y1:x1 Component1:y2:(Intercept) 
-#>                0.07208227                0.06558917                0.06063433 
-#>          Component1:y2:x2          Component1:y2:x3    Component1:Sigma:y1:y1 
-#>                0.03073652                0.09979983                0.10385226 
-#>    Component1:Sigma:y1:y2    Component1:Sigma:y2:y2 
-#>                0.04222445                0.02648980 
+sigma(fit, type = "correlation")
+#> $`Class 1`
+#>             log_miles log_minutes
+#> log_miles   1.0000000   0.7627013
+#> log_minutes 0.7627013   1.0000000
+#> 
 
-# Two classes with constant proportions
-cl <- rbinom(n, 1, 0.4) + 1
-d$y1 <- d$y1 + ifelse(cl == 2, 3, 0)
-fit2 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3), data = d,
-              classes = 2, n_starts = 4, seed = 1)
+# Two classes of households: the adults of a household share a class,
+# whose probabilities depend on the number of household vehicles
+fit2 <- lcsur(f, data = nhts_travel, classes = 2,
+              membership = ~ hh_vehicles, group_var = "household",
+              n_starts = 2, seed = 1)
 fit2$class_sizes
 #>   component   label prior_mean posterior_sum posterior_share modal small
-#> 1         1 Class 1  0.5877221     117.54442       0.5877221   119 FALSE
-#> 2         2 Class 2  0.4122779      82.45558       0.4122779    81 FALSE
+#> 1         1 Class 1  0.7160477     1074.0716       0.7160477  1131 FALSE
+#> 2         2 Class 2  0.2839523      425.9284       0.2839523   369 FALSE
 
-# A panel: 50 units with 4 rows each, one class per unit
-d$id <- rep(1:50, each = 4)
-fit3 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3), data = d,
-              classes = 1, group_var = "id", stderr = "robust")
-nobs(fit3)
-#> [1] 50
-
-# A random intercept in the first equation
-u <- rep(rnorm(50, sd = 0.8), each = 4)
-d$y1 <- d$y1 + u
-fit4 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3), data = d,
-              classes = 1, group_var = "id",
-              rpar_formula = list(y1 = ~ 1))
-rpar_summary(fit4)$terms
-#>   component   label equation        term distribution location location_se
-#> 1         1 Class 1       y1 (Intercept)       normal 2.026888    0.154792
-#>       scale  scale_se     mean  mean_se        sd     sd_se   median median_se
-#> 1 0.6027576 0.1916084 2.026888 0.154792 0.6027576 0.1916084 2.026888  0.154792
-#>       p05    p05_se      p95    p95_se share_positive share_positive_se
-#> 1 1.03544 0.3508588 3.018336 0.3513982      0.9996141       0.001536125
-#>   at_boundary
-#> 1       FALSE
+# Quarterly budget shares of consumer units (2025 CE Interview), with
+# a unit-specific (random) slope on log total spending for groceries
+fit3 <- lcsur(list(w_food ~ log_exp + log_size,
+                   w_housing ~ log_exp + log_size),
+              data = ce_budget, classes = 1, group_var = "cu",
+              rpar_formula = list(w_food = ~ log_exp), seed = 1)
+rpar_summary(fit3)$terms
+#>   component   label equation    term distribution    location location_se
+#> 1         1 Class 1   w_food log_exp       normal -0.06153679 0.002908812
+#>         scale     scale_se        mean     mean_se          sd        sd_se
+#> 1 0.005813758 0.0002119211 -0.06153679 0.002908812 0.005813758 0.0002119211
+#>        median   median_se         p05      p05_se         p95      p95_se
+#> 1 -0.06153679 0.002908812 -0.07109957 0.002880192 -0.05197401 0.002978236
+#>   share_positive share_positive_se at_boundary
+#> 1    1.75482e-26      1.262334e-25       FALSE
 ```

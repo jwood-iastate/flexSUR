@@ -127,18 +127,19 @@ variances where <code><a href="anova.fsur.html">anova.fsur()</a></code> is conse
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># \donttest{</span></span></span>
-<span class="r-in"><span><span class="co"># One versus two classes on the first 60 units; B is far too small</span></span></span>
-<span class="r-in"><span><span class="co"># for practice (use 99 or more)</span></span></span>
-<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">lcsur_example</span><span class="op">[</span><span class="va">lcsur_example</span><span class="op">$</span><span class="va">id</span> <span class="op">&lt;=</span> <span class="fl">60</span>, <span class="op">]</span></span></span>
-<span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">m1</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"id"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>, group_var <span class="op">=</span> <span class="st">"id"</span>, n_starts <span class="op">=</span> <span class="fl">1</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="co"># One versus two classes on the first 300 households; B is far too</span></span></span>
+<span class="r-in"><span><span class="co"># small for practice (use 99 or more)</span></span></span>
+<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">nhts_travel</span><span class="op">[</span><span class="va">nhts_travel</span><span class="op">$</span><span class="va">household</span> <span class="op">&lt;=</span> <span class="fl">300</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span>, <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">m1</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"household"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>, group_var <span class="op">=</span> <span class="st">"household"</span>, n_starts <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>            seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">boot_lrt</span><span class="op">(</span><span class="va">m1</span>, <span class="va">m2</span>, B <span class="op">=</span> <span class="fl">4</span>, n_starts <span class="op">=</span> <span class="fl">1</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 	Parametric bootstrap likelihood ratio test</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> data:  m1 vs m2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> LR = 469.99, B = 4, p-value = 0.2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> LR = 302.83, B = 4, p-value = 0.2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>

@@ -61,17 +61,17 @@ Cambridge University Press, Cambridge.
 ## Examples
 
 ``` r
-d <- sim_lcsur(n = 60, n_per_unit = 4, classes = 1, seed = 3,
-               rpar = list(Class1 = list(y1 = c(x1 = 0.5))))
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), d, classes = 1,
-             group_var = "id", rpar_formula = list(y1 = ~ x1))
+fit <- lcsur(list(w_food ~ log_exp + log_size,
+                  w_housing ~ log_exp + log_size),
+             ce_budget, classes = 1, group_var = "cu",
+             rpar_formula = list(w_food = ~ log_exp), seed = 1)
 uc <- unit_coefs(fit)
-head(uc[uc$term == "x1", ])
-#>    unit   class equation term  estimate   std.dev posterior
-#> 61    1 Overall       y1   x1 0.4836144 0.3455787         1
-#> 62    2 Overall       y1   x1 0.6318283 0.3783426         1
-#> 63    3 Overall       y1   x1 1.0887629 0.2946388         1
-#> 64    4 Overall       y1   x1 0.5238846 0.4003493         1
-#> 65    5 Overall       y1   x1 0.6046650 0.3342621         1
-#> 66    6 Overall       y1   x1 0.8321676 0.3098656         1
+head(uc[uc$term == "log_exp", ])
+#>      unit   class equation    term    estimate     std.dev posterior
+#> 1001    1 Overall   w_food log_exp -0.05651500 0.003522423         1
+#> 1002    2 Overall   w_food log_exp -0.06385380 0.003458627         1
+#> 1003    3 Overall   w_food log_exp -0.06013235 0.003440102         1
+#> 1004    4 Overall   w_food log_exp -0.05308923 0.003740412         1
+#> 1005    5 Overall   w_food log_exp -0.06008538 0.003417183         1
+#> 1006    6 Overall   w_food log_exp -0.06521139 0.003241898         1
 ```

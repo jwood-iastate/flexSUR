@@ -171,6 +171,39 @@ running:</p>
 for the reasons above.</p>
 </div>
 <div class="section level2">
+<h2 id="a-real-example">A real example<a class="anchor" aria-label="anchor" href="#a-real-example"></a>
+</h2>
+<p>The same tools on the travel data (<code><a href="../reference/nhts_travel.html">?nhts_travel</a></code>), with
+households as units and membership depending on the number of
+vehicles:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">f_nhts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span>
+<span>               <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span></span>
+<span><span class="va">sel_nhts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/select_classes.html">select_classes</a></span><span class="op">(</span><span class="va">f_nhts</span>, <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>,</span>
+<span>                           membership <span class="op">=</span> <span class="op">~</span> <span class="va">hh_vehicles</span>,</span>
+<span>                           group_var <span class="op">=</span> <span class="st">"household"</span>, n_starts <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>                           seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">sel_nhts</span></span>
+<span><span class="co">#&gt; Number of classes: fit criteria</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  classes logLik df   AIC   BIC   ICL entropy relative_entropy smallest_share</span></span>
+<span><span class="co">#&gt;        1  -6493 10 13005 13059 13059     0.0               NA          1.000</span></span>
+<span><span class="co">#&gt;        2  -5710 22 11464 11581 12245   331.9           0.6807          0.284</span></span>
+<span><span class="co">#&gt;        3  -5588 34 11245 11425 12544   559.3           0.6606          0.139</span></span>
+<span><span class="co">#&gt;  reached_best n_starts converged</span></span>
+<span><span class="co">#&gt;             1        1      TRUE</span></span>
+<span><span class="co">#&gt;             2        2      TRUE</span></span>
+<span><span class="co">#&gt;             2        2      TRUE</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Smallest BIC: 3 classes</span></span></code></pre></div>
+<p>On real data the criteria need not agree: BIC rewards the better fit
+of more classes, while ICL also penalizes the less certain
+classification that comes with them. Two starts per model are enough for
+a vignette, not for an analysis: check that the best log-likelihood is
+reached by several starts (<code>reached_best</code>) before trusting a
+comparison.</p>
+</div>
+<div class="section level2">
 <h2 id="classes-or-random-parameters">Classes or random parameters<a class="anchor" aria-label="anchor" href="#classes-or-random-parameters"></a>
 </h2>
 <p>With panel data, a model with fewer classes and random parameters is

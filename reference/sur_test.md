@@ -48,17 +48,17 @@ Statistical Association*, **57**(298), 348–368.
 ## Examples
 
 ``` r
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-             classes = 1, group_var = "id")
+fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+             nhts_travel, classes = 1, group_var = "household")
 sur_test(fit)
 #> 
 #>  Likelihood ratio test of diagonal error covariance matrices (diagonal
 #>  vs unrestricted)
 #> 
 #> data:  fit
-#> LR = 432.54, df = 1, p-value < 2.2e-16
+#> LR = 2160.3, df = 1, p-value < 2.2e-16
 #> sample estimates:
 #> logLik_unrestricted     logLik_diagonal 
-#>           -2501.192           -2717.462 
+#>           -6543.033           -7623.165 
 #> 
 ```

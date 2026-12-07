@@ -88,24 +88,25 @@ with columns for the lower and upper limits.
 ## Examples
 
 ``` r
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-             classes = 1, group_var = "id")
+fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+             nhts_travel, classes = 1, group_var = "household")
 formula(fit)
-#> $y1
-#> y1 ~ x1
-#> <environment: 0x58f38a036670>
+#> $log_miles
+#> log_miles ~ worker + driver
+#> <environment: 0x61fad026aef0>
 #> 
-#> $y2
-#> y2 ~ x2
-#> <environment: 0x58f38a036670>
+#> $log_minutes
+#> log_minutes ~ worker
+#> <environment: 0x61fad026aef0>
 #> 
 confint(fit, block = "regression")
-#>                                2.5 %      97.5 %
-#> Component1:y1:(Intercept) -0.3636158  0.01730292
-#> Component1:y1:x1          -0.3335544 -0.07834413
-#> Component1:y2:(Intercept) -0.0568347  0.30885839
-#> Component1:y2:x2           0.1111517  0.37673946
+#>                                         2.5 %    97.5 %
+#> Component1:log_miles:(Intercept)   1.92043582 2.2392795
+#> Component1:log_miles:worker        0.13294737 0.3511343
+#> Component1:log_miles:driver        0.51178512 0.8049601
+#> Component1:log_minutes:(Intercept) 3.94970326 4.0712035
+#> Component1:log_minutes:worker      0.06802815 0.2159232
 fit2 <- update(fit, covariance = "diagonal")
 logLik(fit2)
-#> 'log Lik.' -2717.462 (df=6)
+#> 'log Lik.' -7623.165 (df=7)
 ```

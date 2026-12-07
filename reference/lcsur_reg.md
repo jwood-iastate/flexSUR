@@ -127,17 +127,19 @@ of Count Regression Models*. R package version 1.0.0,
 # \donttest{
 if (requireNamespace("parsnip", quietly = TRUE)) {
   spec <- lcsur_reg(classes = 2) |>
-    parsnip::set_engine("flexSUR", group_var = "id", n_starts = 2,
-                        seed = 1)
-  pf <- parsnip::fit(spec, cbind(y1, y2) ~ x1 + x2 + id,
-                     data = lcsur_example)
-  predict(pf, new_data = lcsur_example[1:3, ])
+    parsnip::set_engine("flexSUR", group_var = "household",
+                        n_starts = 2, seed = 1)
+  pf <- parsnip::fit(
+    spec, cbind(log_miles, log_minutes) ~ worker + driver + household,
+    data = nhts_travel
+  )
+  predict(pf, new_data = nhts_travel[1:3, ])
 }
 #> # A tibble: 3 × 2
-#>   .pred_y1 .pred_y2
-#>      <dbl>    <dbl>
-#> 1  -0.544     0.113
-#> 2  -0.0990    0.128
-#> 3  -0.250     0.220
+#>   .pred_log_miles .pred_log_minutes
+#>             <dbl>             <dbl>
+#> 1            2.92              4.12
+#> 2            2.92              4.12
+#> 3            2.92              4.12
 # }
 ```

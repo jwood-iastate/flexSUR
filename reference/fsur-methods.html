@@ -140,57 +140,98 @@ from the bootstrap replicates with <code>stderr = "boot"</code>).</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span>, z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">y1</span> <span class="op">&lt;-</span> <span class="fl">1</span> <span class="op">+</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">y2</span> <span class="op">&lt;-</span> <span class="fl">2</span> <span class="op">-</span> <span class="va">d</span><span class="op">$</span><span class="va">z</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">100</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">z</span><span class="op">)</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span>, <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>             <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span>, block <span class="op">=</span> <span class="st">"covariance"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y1 Component1:Sigma:y1:y2 Component1:Sigma:y2:y2 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             1.10331252             0.08370351             0.81526713 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Component1:Sigma:log_miles:log_miles </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                1.7184695 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Component1:Sigma:log_miles:log_minutes </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                0.8848971 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                0.7954784 </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"robust"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                           Component1:y1:(Intercept) Component1:y1:x</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:(Intercept)              0.0110158507   -0.0001541861</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:x                       -0.0001541861    0.0082855052</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:(Intercept)              0.0008048525   -0.0005961429</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:z                        0.0004598544   -0.0004990700</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y1                 0.0012038868    0.0024214881</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y2                -0.0017786987    0.0006539728</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y2:y2                 0.0004936767    0.0007900997</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                           Component1:y2:(Intercept) Component1:y2:z</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:(Intercept)              0.0008048525    0.0004598544</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:x                       -0.0005961429   -0.0004990700</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:(Intercept)              0.0081734016   -0.0004966392</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:z                       -0.0004966392    0.0097107079</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y1                -0.0017892309   -0.0008915365</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y2                 0.0004428361    0.0006242108</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y2:y2                -0.0010525806    0.0007699103</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                           Component1:Sigma:y1:y1 Component1:Sigma:y1:y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:(Intercept)           0.0012038868          -0.0017786987</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:x                     0.0024214881           0.0006539728</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:(Intercept)          -0.0017892309           0.0004428361</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:z                    -0.0008915365           0.0006242108</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y1              0.0273298013           0.0008082555</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y2              0.0008082555           0.0079298538</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y2:y2             -0.0010281452           0.0029182411</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                           Component1:Sigma:y2:y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:(Intercept)           0.0004936767</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:x                     0.0007900997</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:(Intercept)          -0.0010525806</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:z                     0.0007699103</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y1             -0.0010281452</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y2              0.0029182411</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y2:y2              0.0131854810</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:log_miles:(Intercept)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:(Intercept)                             0.0131020811</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:worker                                 -0.0016941614</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                                 -0.0115984891</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                           0.0010365175</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                               -0.0011168215</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                        -0.0004951178</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_minutes                       0.0002543780</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes                    -0.0001599957</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:log_miles:worker</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:(Intercept)                       -1.694161e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:worker                             3.295374e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                            -6.657272e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                     -1.165293e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                           1.653930e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                   -5.152084e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_minutes                 -9.757155e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes               -8.445274e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:log_miles:driver</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:(Intercept)                       -1.159849e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:worker                            -6.657272e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                             1.246135e-02</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                      1.334327e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                          -4.430171e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                   -1.110355e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_minutes                 -3.269484e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes                8.028708e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:log_minutes:(Intercept)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:(Intercept)                               1.036517e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:worker                                   -1.165293e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                                    1.334327e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                             9.977823e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                                 -9.977823e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                          -4.892571e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_minutes                        -8.940419e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes                      -1.408803e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:log_minutes:worker</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:(Intercept)                         -1.116822e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:worker                               1.653930e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                              -4.430171e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                       -9.977823e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                             1.451941e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                     -1.155059e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_minutes                   -7.872477e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes                  2.254743e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:Sigma:log_miles:log_miles</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:(Intercept)                                -4.951178e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:worker                                     -5.152084e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                                     -1.110355e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                              -4.892571e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                                   -1.155059e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                             3.734542e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_minutes                           1.397382e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes                         8.293976e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:Sigma:log_miles:log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:(Intercept)                                   2.543780e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:worker                                       -9.757155e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                                       -3.269484e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                                -8.940419e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                                     -7.872477e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                               1.397382e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_minutes                             1.067426e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes                           6.750768e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:Sigma:log_minutes:log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:(Intercept)                                    -1.599957e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:worker                                         -8.445274e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                                          8.028708e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                                  -1.408803e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                                        2.254743e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                                 8.293976e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_minutes                               6.750768e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes                             7.554593e-04</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/sigma.html" class="external-link">sigma</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"correlation"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $`Class 1`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            y1         y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> y1 1.00000000 0.08825604</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> y2 0.08825604 1.00000000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles   1.0000000   0.7568463</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes 0.7568463   1.0000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 'log Lik.' -278.1006 (df=7)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 'log Lik.' -6543.033 (df=8)</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">AIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 570.2012</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1] 13102.07</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

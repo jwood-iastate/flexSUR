@@ -228,53 +228,54 @@ R package version 1.0.0, <a href="https://github.com/jwood-iastate/flexCountReg"
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">lcsur_example</span>,</span></span>
-<span class="r-in"><span>             classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>,</span></span>
-<span class="r-in"><span>             n_starts <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span></span>
+<span class="r-in"><span>                  <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>             <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">hh_vehicles</span>,</span></span>
+<span class="r-in"><span>             group_var <span class="op">=</span> <span class="st">"household"</span>, n_starts <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              y1        y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.5932954 0.5502168</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.6276106 0.5429244</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.6099993 0.5288718</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.2238334 0.0817521</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -0.2420378 0.1149346</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -0.2663069 0.0940860</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  2.907920    4.237930</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  2.907920    4.237930</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  2.741294    4.190233</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  2.505503    4.054944</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  2.697153    3.999994</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  3.122949    4.114896</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, conditioning <span class="op">=</span> <span class="st">"posterior"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             y1       y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -1.099191 1.960852</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -2.681811 1.794400</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -1.869575 1.473641</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -1.889536 2.132603</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [5,] -1.823098 1.997269</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [6,] -1.734526 2.082299</span>
-<span class="r-in"><span><span class="va">nd</span> <span class="op">&lt;-</span> <span class="va">lcsur_example</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  3.264387    4.339969</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  3.264387    4.339969</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  3.215050    4.325846</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  3.050407    4.248521</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [5,]  2.385764    3.874362</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [6,]  3.531994    4.246729</span>
+<span class="r-in"><span><span class="va">nd</span> <span class="op">&lt;-</span> <span class="va">nhts_travel</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">4</span>, <span class="op">]</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">nd</span>, type <span class="op">=</span> <span class="st">"membership"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>        Class 1   Class 2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.6572794 0.3427206</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.6572794 0.3427206</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.6572794 0.3427206</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.5536949 0.4463051</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.7280518 0.2719482</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.7280518 0.2719482</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.6119293 0.3880707</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.6119293 0.3880707</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">nd</span>, se.fit <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $fit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              y1        y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -0.5932954 0.5502168</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] -0.6276106 0.5429244</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] -0.6099993 0.5288718</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] -0.2238334 0.0817521</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  2.907920    4.237930</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  2.907920    4.237930</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  2.741294    4.190233</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  2.505503    4.054944</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> $se.fit</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>              y1        y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.09774886 0.1738080</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.25551208 0.1553265</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.15733812 0.1236844</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.14361050 0.1744132</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 0.03340888  0.02846517</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 0.03340888  0.02846517</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 0.04404702  0.03477280</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 0.05788291  0.04397193</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, <span class="va">nd</span>, type <span class="op">=</span> <span class="st">"variance"</span>, diag_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>            y1       y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] 1.535907 4.692819</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,] 9.137817 3.880234</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [3,] 4.087771 2.588381</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [4,] 4.421292 6.056803</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,]  1.628332   0.7750443</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  1.628332   0.7750443</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [3,]  1.806408   0.8562304</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [4,]  1.964295   0.8977985</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

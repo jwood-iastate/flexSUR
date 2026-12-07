@@ -133,67 +133,70 @@ matrix; SDs at the boundary are flagged and listed in the warnings.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">n</span> <span class="op">&lt;-</span> <span class="fl">200</span></span></span>
-<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span>, z <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="va">n</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">d</span><span class="op">$</span><span class="va">z</span><span class="op">)</span>, <span class="fl">1</span>, <span class="fl">2</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">y1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">cl</span> <span class="op">==</span> <span class="fl">1</span>, <span class="fl">1</span> <span class="op">+</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span>, <span class="op">-</span><span class="fl">2</span> <span class="op">-</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">y2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">cl</span> <span class="op">==</span> <span class="fl">1</span>, <span class="fl">0</span>, <span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="fl">0.5</span> <span class="op">*</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="va">n</span>, sd <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x</span><span class="op">)</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span></span>
-<span class="r-in"><span>             membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, n_starts <span class="op">=</span> <span class="fl">4</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span></span>
+<span class="r-in"><span>                  <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>             <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">hh_vehicles</span>,</span></span>
+<span class="r-in"><span>             group_var <span class="op">=</span> <span class="st">"household"</span>, n_starts <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Latent class seemingly unrelated regression</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Call: lcsur(formula = list(y1 = y1 ~ x, y2 = y2 ~ x), data = d, classes = 2, </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       membership = ~z, n_starts = 4, seed = 1)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 classes, 2 equations, covariance "unrestricted", 200 units</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Call: lcsur(formula = list(log_miles ~ worker + driver + rural, log_minutes ~ </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       worker + rail), data = nhts_travel, classes = 2, membership = ~hh_vehicles, </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       group_var = "household", n_starts = 2, seed = 1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 classes, 2 equations, covariance "unrestricted", 1500 units (2547 rows)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Standard errors: hessian</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> == Class 1 (prior share 0.526, posterior share 0.526) ==</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Equation y1:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> == Class 1 (prior share 0.716, posterior share 0.716) ==</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation log_miles:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  0.99459    0.04494   22.13   &lt;2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x            1.11323    0.04314   25.80   &lt;2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Equation y2:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  3.09387    0.07476  41.383  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> worker       0.15216    0.05492   2.771  0.00559 ** </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> driver       0.05211    0.06027   0.865  0.38727    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rural        0.23852    0.02576   9.260  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation log_minutes:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) -0.07266    0.04732  -1.536    0.125    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x            0.55655    0.04548  12.236   &lt;2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  4.18108    0.03647 114.640  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> worker       0.06716    0.04133   1.625    0.104    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rail         0.10140    0.02033   4.988 6.09e-07 ***</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error covariance:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         y1      y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> y1 0.20700 0.04854</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> y2 0.04854 0.23060</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles      0.9940      0.6841</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes    0.6841      0.5671</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error correlation:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       y1    y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> y1 1.000 0.222</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> y2 0.222 1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles       1.000       0.911</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes     0.911       1.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> == Class 2 (prior share 0.474, posterior share 0.474) ==</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Equation y1:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> == Class 2 (prior share 0.284, posterior share 0.284) ==</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation log_miles:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) -2.02248    0.05004  -40.42   &lt;2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x           -1.00154    0.05712  -17.54   &lt;2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Equation y2:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)   0.8855     0.1539   5.753 8.78e-09 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> worker        0.3677     0.1206   3.048   0.0023 ** </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> driver        0.6101     0.1492   4.089 4.33e-05 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rural         0.1521     0.1556   0.978   0.3282    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation log_minutes:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  2.02062    0.05290  38.201   &lt;2e-16 ***</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> x            0.57144    0.06038   9.465   &lt;2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  3.51521    0.07833  44.878   &lt;2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> worker       0.24272    0.09398   2.583   0.0098 ** </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rail         0.18096    0.08303   2.179   0.0293 *  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error covariance:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          y1       y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> y1  0.23180 -0.04817</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> y2 -0.04817  0.25800</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles      1.8280      0.8412</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes    0.8412      1.2090</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Error correlation:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        y1     y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> y1  1.000 -0.197</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> y2 -0.197  1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles       1.000       0.566</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes     0.566       1.000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> == Class membership (log-odds against Class 2) ==</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Class 1:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)   0.1820     0.1574   1.157    0.247    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> z             1.0572     0.1947   5.430 5.65e-08 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) -0.07390    0.16453  -0.449    0.653    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> hh_vehicles  0.52933    0.07913   6.689 2.24e-11 ***</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: -387.9578 (df = 16)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: 807.9157   BIC: 860.6887   ICL: 862.0121</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Entropy: 0.6617   relative entropy: 0.9952</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Best log-likelihood reached by 4 of 4 starts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: -5710.199 (df = 22)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: 11464.4   BIC: 11581.29   ICL: 12245.17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Entropy: 331.9   relative entropy: 0.6807</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Best log-likelihood reached by 2 of 2 starts</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
 </code></pre></div>

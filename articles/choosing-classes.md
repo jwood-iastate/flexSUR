@@ -98,6 +98,42 @@ boot_lrt(sel$fits$K1, sel$fits$K2, B = 99, seed = 1)
 [`anova()`](https://rdrr.io/r/stats/anova.html) refuses models with
 different numbers of classes for the reasons above.
 
+## A real example
+
+The same tools on the travel data
+([`?nhts_travel`](https://jwood-iastate.github.io/flexSUR/reference/nhts_travel.md)),
+with households as units and membership depending on the number of
+vehicles:
+
+``` r
+
+f_nhts <- list(log_miles ~ worker + driver + rural,
+               log_minutes ~ worker + rail)
+sel_nhts <- select_classes(f_nhts, nhts_travel, classes = 1:3,
+                           membership = ~ hh_vehicles,
+                           group_var = "household", n_starts = 2,
+                           seed = 1)
+sel_nhts
+#> Number of classes: fit criteria
+#> 
+#>  classes logLik df   AIC   BIC   ICL entropy relative_entropy smallest_share
+#>        1  -6493 10 13005 13059 13059     0.0               NA          1.000
+#>        2  -5710 22 11464 11581 12245   331.9           0.6807          0.284
+#>        3  -5588 34 11245 11425 12544   559.3           0.6606          0.139
+#>  reached_best n_starts converged
+#>             1        1      TRUE
+#>             2        2      TRUE
+#>             2        2      TRUE
+#> 
+#> Smallest BIC: 3 classes
+```
+
+On real data the criteria need not agree: BIC rewards the better fit of
+more classes, while ICL also penalizes the less certain classification
+that comes with them. Two starts per model are enough for a vignette,
+not for an analysis: check that the best log-likelihood is reached by
+several starts (`reached_best`) before trusting a comparison.
+
 ## Classes or random parameters
 
 With panel data, a model with fewer classes and random parameters is

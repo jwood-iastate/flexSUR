@@ -63,15 +63,15 @@ longitudinal mixed effects model.” *Biometrics*, **50**(4), 1171–1177.
 ## Examples
 
 ``` r
-f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2)
-m1 <- lcsur(f, lcsur_example, classes = 2, group_var = "id",
-            n_starts = 2, seed = 1)
-m2 <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
-            group_var = "id", n_starts = 2, seed = 1)
+# Does driver status add to the distance equation?
+m1 <- lcsur(list(log_miles ~ worker, log_minutes ~ worker),
+            nhts_travel, classes = 1)
+m2 <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+            nhts_travel, classes = 1)
 anova(m1, m2)
 #> Likelihood ratio tests of nested LC-SUR models
 #> 
-#>    df  logLik    AIC    BIC     LR Df    p.value reference
-#> m1 15 -1733.3 3496.5 3546.0                              1
-#> m2 16 -1724.0 3480.0 3532.8 18.533  1 1.6703e-05         2
+#>    df  logLik   AIC   BIC     LR Df    p.value reference
+#> m1  7 -6581.2 13176 13217                              1
+#> m2  8 -6543.0 13102 13149 76.335  1 2.3945e-18         2
 ```

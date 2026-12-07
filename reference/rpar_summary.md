@@ -97,20 +97,17 @@ of Count Regression Models*. R package version 1.0.0,
 ## Examples
 
 ``` r
-set.seed(5)
-id <- rep(1:60, each = 4)
-d <- data.frame(id = id, x = rnorm(240))
-d$y1 <- 1 + rep(rnorm(60, sd = 0.7), each = 4) + 0.5 * d$x + rnorm(240)
-d$y2 <- -1 + 0.3 * d$x + rnorm(240)
-fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ x), d, classes = 1,
-             group_var = "id", rpar_formula = list(y1 = ~ 1))
+fit <- lcsur(list(w_food ~ log_exp + log_size,
+                  w_housing ~ log_exp + log_size),
+             ce_budget, classes = 1, group_var = "cu",
+             rpar_formula = list(w_food = ~ log_exp), seed = 1)
 rpar_summary(fit)$terms
-#>   component   label equation        term distribution  location location_se
-#> 1         1 Class 1       y1 (Intercept)       normal 0.9779234   0.1025803
-#>       scale   scale_se      mean   mean_se        sd      sd_se    median
-#> 1 0.5992912 0.09946052 0.9779234 0.1025803 0.5992912 0.09946052 0.9779234
-#>   median_se          p05    p05_se     p95    p95_se share_positive
-#> 1 0.1025803 -0.007822827 0.1932977 1.96367 0.1928991      0.9486392
-#>   share_positive_se at_boundary
-#> 1         0.0337916       FALSE
+#>   component   label equation    term distribution    location location_se
+#> 1         1 Class 1   w_food log_exp       normal -0.06153679 0.002908812
+#>         scale     scale_se        mean     mean_se          sd        sd_se
+#> 1 0.005813758 0.0002119211 -0.06153679 0.002908812 0.005813758 0.0002119211
+#>        median   median_se         p05      p05_se         p95      p95_se
+#> 1 -0.06153679 0.002908812 -0.07109957 0.002880192 -0.05197401 0.002978236
+#>   share_positive share_positive_se at_boundary
+#> 1    1.75482e-26      1.262334e-25       FALSE
 ```

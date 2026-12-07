@@ -95,47 +95,47 @@ of Count Regression Models*. R package version 1.0.0,
 ## Examples
 
 ``` r
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-             classes = 2, membership = ~ z, group_var = "id",
-             n_starts = 2, seed = 1)
+fit <- lcsur(list(log_miles ~ worker + driver + rural,
+                  log_minutes ~ worker + rail),
+             nhts_travel, classes = 2, membership = ~ hh_vehicles,
+             group_var = "household", n_starts = 2, seed = 1)
 tidy(fit, conf.int = TRUE)
-#> # A tibble: 16 × 10
-#>    term     block class equation estimate std.error statistic   p.value conf.low
-#>    <chr>    <chr> <chr> <chr>       <dbl>     <dbl>     <dbl>     <dbl>    <dbl>
-#>  1 Compone… regr… Clas… y1         -2.01     0.0615    -32.6  2.71e-233  -2.13  
-#>  2 Compone… regr… Clas… y1          0.567    0.0587      9.66 4.53e- 22   0.452 
-#>  3 Compone… regr… Clas… y2          1.87     0.0546     34.2  7.49e-257   1.76  
-#>  4 Compone… regr… Clas… y2         -0.550    0.0559     -9.84 7.46e- 23  -0.660 
-#>  5 Compone… regr… Clas… y1          2.06     0.0487     42.3  0           1.96  
-#>  6 Compone… regr… Clas… y1         -1.05     0.0430    -24.5  4.94e-132  -1.14  
-#>  7 Compone… regr… Clas… y2         -1.99     0.0496    -40.2  0          -2.09  
-#>  8 Compone… regr… Clas… y2          0.985    0.0485     20.3  1.34e- 91   0.890 
-#>  9 Members… memb… Clas… NA          0.278    0.150       1.86 6.32e-  2  -0.0153
-#> 10 Members… memb… Clas… NA          0.647    0.160       4.05 5.10e-  5   0.334 
-#> 11 Compone… cova… Clas… NA          1.26     0.0975     13.0  2.02e- 38   1.07  
-#> 12 Compone… cova… Clas… NA          0.295    0.0639      4.62 3.87e-  6   0.170 
-#> 13 Compone… cova… Clas… NA          1.00     0.0773     12.9  2.38e- 38   0.850 
-#> 14 Compone… cova… Clas… NA          0.627    0.0545     11.5  1.52e- 30   0.520 
-#> 15 Compone… cova… Clas… NA         -0.193    0.0407     -4.74 2.18e-  6  -0.273 
-#> 16 Compone… cova… Clas… NA          0.637    0.0554     11.5  1.56e- 30   0.528 
+#> # A tibble: 22 × 10
+#>    term      block class equation estimate std.error statistic  p.value conf.low
+#>    <chr>     <chr> <chr> <chr>       <dbl>     <dbl>     <dbl>    <dbl>    <dbl>
+#>  1 Componen… regr… Clas… log_mil…   3.09      0.0748    41.4   0          2.95  
+#>  2 Componen… regr… Clas… log_mil…   0.152     0.0549     2.77  5.59e- 3   0.0445
+#>  3 Componen… regr… Clas… log_mil…   0.0521    0.0603     0.865 3.87e- 1  -0.0660
+#>  4 Componen… regr… Clas… log_mil…   0.239     0.0258     9.26  2.04e-20   0.188 
+#>  5 Componen… regr… Clas… log_min…   4.18      0.0365   115.    0          4.11  
+#>  6 Componen… regr… Clas… log_min…   0.0672    0.0413     1.63  1.04e- 1  -0.0138
+#>  7 Componen… regr… Clas… log_min…   0.101     0.0203     4.99  6.09e- 7   0.0616
+#>  8 Componen… regr… Clas… log_mil…   0.885     0.154      5.75  8.78e- 9   0.584 
+#>  9 Componen… regr… Clas… log_mil…   0.368     0.121      3.05  2.30e- 3   0.131 
+#> 10 Componen… regr… Clas… log_mil…   0.610     0.149      4.09  4.33e- 5   0.318 
+#> # ℹ 12 more rows
 #> # ℹ 1 more variable: conf.high <dbl>
 glance(fit)
 #> # A tibble: 1 × 15
-#>   classes equations logLik   AIC   BIC   ICL    df  nobs n_units     entropy
-#>     <int>     <int>  <dbl> <dbl> <dbl> <dbl> <int> <int>   <int>       <dbl>
-#> 1       2         2 -1724. 3480. 3533. 3533.    16   600     200 0.000000284
+#>   classes equations logLik    AIC    BIC    ICL    df  nobs n_units entropy
+#>     <int>     <int>  <dbl>  <dbl>  <dbl>  <dbl> <int> <int>   <int>   <dbl>
+#> 1       2         2 -5710. 11464. 11581. 12245.    22  2547    1500    332.
 #> # ℹ 5 more variables: relative_entropy <dbl>, converged <lgl>, n_starts <int>,
 #> #   starts_reached_best <int>, vcov_type <chr>
 head(augment(fit))
-#> # A tibble: 6 × 13
-#>      id       z     x1     x2    y1    y2 .fitted_y1 .fitted_y2 .resid_y1
-#>   <int>   <dbl>  <dbl>  <dbl> <dbl> <dbl>      <dbl>      <dbl>     <dbl>
-#> 1     1  0.576   1.60  -0.167 -3.44 2.51       -1.10       1.96   -2.35  
-#> 2     1  0.576  -1.19   0.136 -2.66 0.368      -2.68       1.79    0.0249
-#> 3     1  0.576   0.242  0.718 -1.49 2.70       -1.87       1.47    0.381 
-#> 4     2 -0.0969  0.207 -0.479 -3.58 2.29       -1.89       2.13   -1.69  
-#> 5     2 -0.0969  0.324 -0.233 -2.89 1.28       -1.82       2.00   -1.07  
-#> 6     2 -0.0969  0.480 -0.387 -1.58 0.993      -1.73       2.08    0.151 
-#> # ℹ 4 more variables: .resid_y2 <dbl>, .prob_Class1 <dbl>, .prob_Class2 <dbl>,
+#> # A tibble: 6 × 27
+#>   household person log_miles log_minutes trips   age female worker driver
+#>       <int>  <int>     <dbl>       <dbl> <int> <int>  <int>  <int>  <int>
+#> 1         1      1      2.48        4.13     6    78      0      1      1
+#> 2         1      2      3.68        4.66     3    77      1      1      1
+#> 3         2      1      2.21        3.40     3    24      1      1      1
+#> 4         2      2      3.65        5.11     3    26      0      0      1
+#> 5         3      1      1.57        3.53     4    85      0      0      1
+#> 6         4      1      4.38        4.98     4    42      1      1      1
+#> # ℹ 18 more variables: college <int>, weekend <int>, hh_size <int>,
+#> #   hh_vehicles <int>, hh_drivers <int>, income <dbl>, rural <int>, rail <int>,
+#> #   region <fct>, weight <dbl>, hh_weight <dbl>, .fitted_log_miles <dbl>,
+#> #   .fitted_log_minutes <dbl>, .resid_log_miles <dbl>,
+#> #   .resid_log_minutes <dbl>, .prob_Class1 <dbl>, .prob_Class2 <dbl>,
 #> #   .class <fct>
 ```

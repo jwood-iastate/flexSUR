@@ -80,67 +80,70 @@ boundary are flagged and listed in the warnings.
 ## Examples
 
 ``` r
-set.seed(4)
-n <- 200
-d <- data.frame(x = rnorm(n), z = rnorm(n))
-cl <- ifelse(runif(n) < plogis(d$z), 1, 2)
-d$y1 <- ifelse(cl == 1, 1 + d$x, -2 - d$x) + rnorm(n, sd = 0.5)
-d$y2 <- ifelse(cl == 1, 0, 2) + 0.5 * d$x + rnorm(n, sd = 0.5)
-fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ x), d, classes = 2,
-             membership = ~ z, n_starts = 4, seed = 1)
+fit <- lcsur(list(log_miles ~ worker + driver + rural,
+                  log_minutes ~ worker + rail),
+             nhts_travel, classes = 2, membership = ~ hh_vehicles,
+             group_var = "household", n_starts = 2, seed = 1)
 summary(fit)
 #> Latent class seemingly unrelated regression
-#> Call: lcsur(formula = list(y1 = y1 ~ x, y2 = y2 ~ x), data = d, classes = 2, 
-#>       membership = ~z, n_starts = 4, seed = 1)
-#> 2 classes, 2 equations, covariance "unrestricted", 200 units
+#> Call: lcsur(formula = list(log_miles ~ worker + driver + rural, log_minutes ~ 
+#>       worker + rail), data = nhts_travel, classes = 2, membership = ~hh_vehicles, 
+#>       group_var = "household", n_starts = 2, seed = 1)
+#> 2 classes, 2 equations, covariance "unrestricted", 1500 units (2547 rows)
 #> Standard errors: hessian
 #> 
-#> == Class 1 (prior share 0.526, posterior share 0.526) ==
-#> Equation y1:
+#> == Class 1 (prior share 0.716, posterior share 0.716) ==
+#> Equation log_miles:
 #>             Estimate Std. Error z value Pr(>|z|)    
-#> (Intercept)  0.99459    0.04494   22.13   <2e-16 ***
-#> x            1.11323    0.04314   25.80   <2e-16 ***
-#> Equation y2:
+#> (Intercept)  3.09387    0.07476  41.383  < 2e-16 ***
+#> worker       0.15216    0.05492   2.771  0.00559 ** 
+#> driver       0.05211    0.06027   0.865  0.38727    
+#> rural        0.23852    0.02576   9.260  < 2e-16 ***
+#> Equation log_minutes:
 #>             Estimate Std. Error z value Pr(>|z|)    
-#> (Intercept) -0.07266    0.04732  -1.536    0.125    
-#> x            0.55655    0.04548  12.236   <2e-16 ***
+#> (Intercept)  4.18108    0.03647 114.640  < 2e-16 ***
+#> worker       0.06716    0.04133   1.625    0.104    
+#> rail         0.10140    0.02033   4.988 6.09e-07 ***
 #> Error covariance:
-#>         y1      y2
-#> y1 0.20700 0.04854
-#> y2 0.04854 0.23060
+#>             log_miles log_minutes
+#> log_miles      0.9940      0.6841
+#> log_minutes    0.6841      0.5671
 #> Error correlation:
-#>       y1    y2
-#> y1 1.000 0.222
-#> y2 0.222 1.000
+#>             log_miles log_minutes
+#> log_miles       1.000       0.911
+#> log_minutes     0.911       1.000
 #> 
-#> == Class 2 (prior share 0.474, posterior share 0.474) ==
-#> Equation y1:
+#> == Class 2 (prior share 0.284, posterior share 0.284) ==
+#> Equation log_miles:
 #>             Estimate Std. Error z value Pr(>|z|)    
-#> (Intercept) -2.02248    0.05004  -40.42   <2e-16 ***
-#> x           -1.00154    0.05712  -17.54   <2e-16 ***
-#> Equation y2:
+#> (Intercept)   0.8855     0.1539   5.753 8.78e-09 ***
+#> worker        0.3677     0.1206   3.048   0.0023 ** 
+#> driver        0.6101     0.1492   4.089 4.33e-05 ***
+#> rural         0.1521     0.1556   0.978   0.3282    
+#> Equation log_minutes:
 #>             Estimate Std. Error z value Pr(>|z|)    
-#> (Intercept)  2.02062    0.05290  38.201   <2e-16 ***
-#> x            0.57144    0.06038   9.465   <2e-16 ***
+#> (Intercept)  3.51521    0.07833  44.878   <2e-16 ***
+#> worker       0.24272    0.09398   2.583   0.0098 ** 
+#> rail         0.18096    0.08303   2.179   0.0293 *  
 #> Error covariance:
-#>          y1       y2
-#> y1  0.23180 -0.04817
-#> y2 -0.04817  0.25800
+#>             log_miles log_minutes
+#> log_miles      1.8280      0.8412
+#> log_minutes    0.8412      1.2090
 #> Error correlation:
-#>        y1     y2
-#> y1  1.000 -0.197
-#> y2 -0.197  1.000
+#>             log_miles log_minutes
+#> log_miles       1.000       0.566
+#> log_minutes     0.566       1.000
 #> 
 #> == Class membership (log-odds against Class 2) ==
 #> Class 1:
 #>             Estimate Std. Error z value Pr(>|z|)    
-#> (Intercept)   0.1820     0.1574   1.157    0.247    
-#> z             1.0572     0.1947   5.430 5.65e-08 ***
+#> (Intercept) -0.07390    0.16453  -0.449    0.653    
+#> hh_vehicles  0.52933    0.07913   6.689 2.24e-11 ***
 #> 
-#> Log-likelihood: -387.9578 (df = 16)
-#> AIC: 807.9157   BIC: 860.6887   ICL: 862.0121
-#> Entropy: 0.6617   relative entropy: 0.9952
-#> Best log-likelihood reached by 4 of 4 starts
+#> Log-likelihood: -5710.199 (df = 22)
+#> AIC: 11464.4   BIC: 11581.29   ICL: 12245.17
+#> Entropy: 331.9   relative entropy: 0.6807
+#> Best log-likelihood reached by 2 of 2 starts
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```

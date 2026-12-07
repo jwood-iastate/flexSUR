@@ -99,64 +99,76 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"jwood-iastate/flexSUR"</span><span class="op">)</span></span></code></pre></div>
+<p>The package contains C++ code, so installing it from source needs a compiler toolchain:</p>
+<ul>
+<li>
+<strong>Windows</strong>: <a href="https://cran.r-project.org/bin/windows/Rtools/" class="external-link">Rtools</a>, the version that matches your version of R.</li>
+<li>
+<strong>macOS</strong>: the Xcode Command Line Tools, installed with <code>xcode-select --install</code> in a terminal.</li>
+<li>
+<strong>Linux</strong>: a C++ compiler, usually there already (on Debian and Ubuntu, the <code>r-base-dev</code> package provides it).</li>
+</ul>
+<p><code>pkgbuild::check_build_tools(debug = TRUE)</code> checks that R can find the tools.</p>
 <p>The documentation is at <a href="https://jwood-iastate.github.io/flexSUR/" class="uri">https://jwood-iastate.github.io/flexSUR/</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="example">Example<a class="anchor" aria-label="anchor" href="#example"></a>
 </h2>
-<p><code>lcsur_example</code> is a simulated panel of 200 units observed three times, with two outcomes, from a two-class model whose class membership depends on <code>z</code>.</p>
+<p><code>nhts_travel</code> holds the daily distance and travel time (both logged) of 2,547 adults in 1,500 households of the 2025 National Household Travel Survey. Each equation has its own regressors, the adults of a household share a class, and class membership depends on the number of household vehicles:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/jwood-iastate/flexSUR" class="external-link">flexSUR</a></span><span class="op">)</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">lcsur_example</span>,</span>
-<span>             classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>,</span>
-<span>             n_starts <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span>
+<span>                  <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span>,</span>
+<span>             data <span class="op">=</span> <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">hh_vehicles</span>,</span>
+<span>             group_var <span class="op">=</span> <span class="st">"household"</span>, n_starts <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">fit</span></span>
 <span><span class="co">#&gt; Latent class seemingly unrelated regression</span></span>
-<span><span class="co">#&gt; Call: lcsur(formula = list(y1 = y1 ~ x1, y2 = y2 ~ x2), data = lcsur_example, </span></span>
-<span><span class="co">#&gt;       classes = 2, membership = ~z, group_var = "id", n_starts = 5, seed = 1)</span></span>
-<span><span class="co">#&gt; 2 classes, 2 equations, covariance "unrestricted", 200 units (600 rows)</span></span>
-<span><span class="co">#&gt; Log-likelihood: -1723.997 (df = 16)   AIC: 3479.995   BIC: 3532.768</span></span>
+<span><span class="co">#&gt; Call: lcsur(formula = list(log_miles ~ worker + driver + rural, log_minutes ~ </span></span>
+<span><span class="co">#&gt;       worker + rail), data = nhts_travel, classes = 2, membership = ~hh_vehicles, </span></span>
+<span><span class="co">#&gt;       group_var = "household", n_starts = 5, seed = 1)</span></span>
+<span><span class="co">#&gt; 2 classes, 2 equations, covariance "unrestricted", 1500 units (2547 rows)</span></span>
+<span><span class="co">#&gt; Log-likelihood: -5710.199 (df = 22)   AIC: 11464.4   BIC: 11581.29</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Class 1 (share 0.56)</span></span>
-<span><span class="co">#&gt;   Equation y1:</span></span>
-<span><span class="co">#&gt; (Intercept)          x1 </span></span>
-<span><span class="co">#&gt;     -2.0069      0.5671 </span></span>
-<span><span class="co">#&gt;   Equation y2:</span></span>
-<span><span class="co">#&gt; (Intercept)          x2 </span></span>
-<span><span class="co">#&gt;      1.8691     -0.5504 </span></span>
+<span><span class="co">#&gt; Class 1 (share 0.716)</span></span>
+<span><span class="co">#&gt;   Equation log_miles:</span></span>
+<span><span class="co">#&gt; (Intercept)      worker      driver       rural </span></span>
+<span><span class="co">#&gt;      3.0939      0.1522      0.0521      0.2385 </span></span>
+<span><span class="co">#&gt;   Equation log_minutes:</span></span>
+<span><span class="co">#&gt; (Intercept)      worker        rail </span></span>
+<span><span class="co">#&gt;      4.1811      0.0672      0.1014 </span></span>
 <span><span class="co">#&gt;   Error covariance:</span></span>
-<span><span class="co">#&gt;        y1     y2</span></span>
-<span><span class="co">#&gt; y1 1.2633 0.2949</span></span>
-<span><span class="co">#&gt; y2 0.2949 1.0015</span></span>
+<span><span class="co">#&gt;             log_miles log_minutes</span></span>
+<span><span class="co">#&gt; log_miles      0.9940      0.6841</span></span>
+<span><span class="co">#&gt; log_minutes    0.6841      0.5671</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Class 2 (share 0.44)</span></span>
-<span><span class="co">#&gt;   Equation y1:</span></span>
-<span><span class="co">#&gt; (Intercept)          x1 </span></span>
-<span><span class="co">#&gt;      2.0604     -1.0518 </span></span>
-<span><span class="co">#&gt;   Equation y2:</span></span>
-<span><span class="co">#&gt; (Intercept)          x2 </span></span>
-<span><span class="co">#&gt;     -1.9908      0.9853 </span></span>
+<span><span class="co">#&gt; Class 2 (share 0.284)</span></span>
+<span><span class="co">#&gt;   Equation log_miles:</span></span>
+<span><span class="co">#&gt; (Intercept)      worker      driver       rural </span></span>
+<span><span class="co">#&gt;      0.8855      0.3677      0.6101      0.1521 </span></span>
+<span><span class="co">#&gt;   Equation log_minutes:</span></span>
+<span><span class="co">#&gt; (Intercept)      worker        rail </span></span>
+<span><span class="co">#&gt;      3.5152      0.2427      0.1810 </span></span>
 <span><span class="co">#&gt;   Error covariance:</span></span>
-<span><span class="co">#&gt;         y1      y2</span></span>
-<span><span class="co">#&gt; y1  0.6265 -0.1929</span></span>
-<span><span class="co">#&gt; y2 -0.1929  0.6368</span></span>
+<span><span class="co">#&gt;             log_miles log_minutes</span></span>
+<span><span class="co">#&gt; log_miles      1.8275      0.8412</span></span>
+<span><span class="co">#&gt; log_minutes    0.8412      1.2089</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Standard errors: hessian</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="reference/class_probs.html">class_probs</a></span><span class="op">(</span><span class="va">fit</span>, conditioning <span class="op">=</span> <span class="st">"posterior"</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;        Class 1      Class 2</span></span>
-<span><span class="co">#&gt; 1 1.000000e+00 2.512699e-27</span></span>
-<span><span class="co">#&gt; 2 1.000000e+00 2.746458e-27</span></span>
-<span><span class="co">#&gt; 3 1.829669e-48 1.000000e+00</span></span>
-<span><span class="co">#&gt; 4 2.776939e-35 1.000000e+00</span></span>
-<span><span class="co">#&gt; 5 1.000000e+00 7.743163e-40</span></span>
-<span><span class="co">#&gt; 6 8.881684e-23 1.000000e+00</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">lcsur_example</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt;              y1        y2</span></span>
-<span><span class="co">#&gt; [1,] -0.5932954 0.5502168</span></span>
-<span><span class="co">#&gt; [2,] -0.6276106 0.5429244</span></span>
-<span><span class="co">#&gt; [3,] -0.6099993 0.5288718</span></span></code></pre></div>
-<p>Two real datasets come with the package: <code>nhts_travel</code> (daily distance and travel time of adults within households, 2025 National Household Travel Survey) and <code>ce_budget</code> (budget shares over up to four quarterly interviews, 2025 Consumer Expenditure Survey). Their help pages show example fits.</p>
+<span><span class="co">#&gt;     Class 1     Class 2</span></span>
+<span><span class="co">#&gt; 1 0.9764747 0.023525258</span></span>
+<span><span class="co">#&gt; 2 0.9420919 0.057908120</span></span>
+<span><span class="co">#&gt; 3 0.5393782 0.460621817</span></span>
+<span><span class="co">#&gt; 4 0.9969300 0.003069967</span></span>
+<span><span class="co">#&gt; 5 0.9221355 0.077864469</span></span>
+<span><span class="co">#&gt; 6 0.8515757 0.148424274</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">fit</span>, newdata <span class="op">=</span> <span class="va">nhts_travel</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      log_miles log_minutes</span></span>
+<span><span class="co">#&gt; [1,]  2.907920    4.237930</span></span>
+<span><span class="co">#&gt; [2,]  2.907920    4.237930</span></span>
+<span><span class="co">#&gt; [3,]  2.741294    4.190233</span></span></code></pre></div>
+<p>A second real dataset, <code>ce_budget</code> (budget shares of consumer units over up to four quarterly interviews, 2025 Consumer Expenditure Survey), suits random parameters, and <code>lcsur_example</code> is a simulated panel with a known truth. Their help pages show example fits.</p>
 </div>
 <div class="section level2">
 <h2 id="learning-more">Learning more<a class="anchor" aria-label="anchor" href="#learning-more"></a>

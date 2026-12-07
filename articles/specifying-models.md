@@ -275,6 +275,28 @@ round(predict(m7, type = "outlier")[bad], 3)
 #> [1] 1 1 1 1 1
 ```
 
+On the travel data
+([`?nhts_travel`](https://jwood-iastate.github.io/flexSUR/reference/nhts_travel.md)),
+a contaminated normal error flags adults whose distance or time is
+unusual given the regressors, for example a day with one very long trip:
+
+``` r
+
+f_nhts <- list(log_miles ~ worker + driver + rural,
+               log_minutes ~ worker + rail)
+m_n <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household")
+m_cn <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household",
+              family = "cn")
+coef(m_cn, block = "tail")
+#> Component1:alpha   Component1:eta 
+#>        0.1158089        8.2850602
+c(normal = logLik(m_n), cn = logLik(m_cn))
+#>    normal        cn 
+#> -6492.725 -6084.722
+sum(predict(m_cn, type = "outlier") > 0.5)
+#> [1] 189
+```
+
 ## Covariance families
 
 Besides `"unrestricted"`, `"equal"`, `"diagonal"` and

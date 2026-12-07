@@ -323,6 +323,23 @@ of being contaminated.</p>
 <span><span class="co">#&gt;      0.016066664     18.524111457      0.004355883     55.920157864</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m7</span>, type <span class="op">=</span> <span class="st">"outlier"</span><span class="op">)</span><span class="op">[</span><span class="va">bad</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1 1 1 1 1</span></span></code></pre></div>
+<p>On the travel data (<code><a href="../reference/nhts_travel.html">?nhts_travel</a></code>), a contaminated normal
+error flags adults whose distance or time is unusual given the
+regressors, for example a day with one very long trip:</p>
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">f_nhts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span>
+<span>               <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span></span>
+<span><span class="va">m_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f_nhts</span>, <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"household"</span><span class="op">)</span></span>
+<span><span class="va">m_cn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f_nhts</span>, <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"household"</span>,</span>
+<span>              family <span class="op">=</span> <span class="st">"cn"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m_cn</span>, block <span class="op">=</span> <span class="st">"tail"</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Component1:alpha   Component1:eta </span></span>
+<span><span class="co">#&gt;        0.1158089        8.2850602</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>normal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">m_n</span><span class="op">)</span>, cn <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">m_cn</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    normal        cn </span></span>
+<span><span class="co">#&gt; -6492.725 -6084.722</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m_cn</span>, type <span class="op">=</span> <span class="st">"outlier"</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fl">0.5</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 189</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="covariance-families">Covariance families<a class="anchor" aria-label="anchor" href="#covariance-families"></a>
@@ -338,7 +355,7 @@ class’s error covariance (equal, variable or the identity): for example
 those with a common shape but variable orientation depend on the units
 of the responses, so rescale equations measured in different units
 first.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m9</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">lcsur_example</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>            membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>, covariance <span class="op">=</span> <span class="st">"VEV"</span>,</span>
 <span>            n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -355,7 +372,7 @@ distribution in each class, so they inform membership along with the
 responses <span class="citation">(Diani et al. 2022; Perrone and
 Soffritti 2024)</span>. Predictions for units without responses then use
 the class probabilities given these covariates.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m8</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">lcsur_example</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>            membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>, cw_formula <span class="op">=</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>,</span>
 <span>            n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>

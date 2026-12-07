@@ -64,23 +64,24 @@ matched by `group_var`).
 ## Examples
 
 ``` r
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-             classes = 2, membership = ~ z, group_var = "id",
-             n_starts = 2, seed = 1)
+fit <- lcsur(list(log_miles ~ worker + driver + rural,
+                  log_minutes ~ worker + rail),
+             nhts_travel, classes = 2, membership = ~ hh_vehicles,
+             group_var = "household", n_starts = 2, seed = 1)
 head(class_probs(fit))
 #>     Class 1   Class 2
-#> 1 0.6572794 0.3427206
-#> 2 0.5536949 0.4463051
-#> 3 0.6628427 0.3371573
-#> 4 0.6159383 0.3840617
-#> 5 0.5560742 0.4439258
-#> 6 0.6141240 0.3858760
+#> 1 0.7280518 0.2719482
+#> 2 0.6119293 0.3880707
+#> 3 0.7280518 0.2719482
+#> 4 0.7280518 0.2719482
+#> 5 0.7280518 0.2719482
+#> 6 0.6119293 0.3880707
 head(class_probs(fit, conditioning = "posterior"))
-#>        Class 1      Class 2
-#> 1 1.000000e+00 2.512699e-27
-#> 2 1.000000e+00 2.746458e-27
-#> 3 1.829669e-48 1.000000e+00
-#> 4 2.776939e-35 1.000000e+00
-#> 5 1.000000e+00 7.743163e-40
-#> 6 8.881684e-23 1.000000e+00
+#>     Class 1     Class 2
+#> 1 0.9764747 0.023525259
+#> 2 0.9420919 0.057908120
+#> 3 0.5393782 0.460621820
+#> 4 0.9969300 0.003069967
+#> 5 0.9221355 0.077864470
+#> 6 0.8515757 0.148424274
 ```

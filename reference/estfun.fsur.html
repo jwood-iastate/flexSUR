@@ -103,35 +103,67 @@ information.</p>
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">80</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">y1</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">80</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">d</span><span class="op">$</span><span class="va">y2</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="va">d</span><span class="op">$</span><span class="va">x</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">80</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="fl">1</span><span class="op">)</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">w_food</span> <span class="op">~</span> <span class="va">log_exp</span>, <span class="va">w_housing</span> <span class="op">~</span> <span class="va">log_exp</span><span class="op">)</span>, <span class="va">ce_budget</span>,</span></span>
+<span class="r-in"><span>             classes <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"sandwich"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu">sandwich</span><span class="fu">::</span><span class="fu"><a href="https://zeileis.codeberg.page/sandwich/reference/sandwich.html" class="external-link">sandwich</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                           Component1:y1:(Intercept) Component1:y1:x</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:(Intercept)              0.0127313124    -0.001881607</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:x                       -0.0018816066     0.029198688</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:(Intercept)             -0.0009672007    -0.001238104</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y1                 0.0014140168     0.001105520</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y2                -0.0011906584     0.021771075</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y2:y2                -0.0012032574     0.002401114</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                           Component1:y2:(Intercept) Component1:Sigma:y1:y1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:(Intercept)             -0.0009672007           0.0014140168</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:x                       -0.0012381042           0.0011055202</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:(Intercept)              0.0253761268           0.0004073488</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y1                 0.0004073488           0.0243624668</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y2                -0.0022183398           0.0003340967</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y2:y2                 0.0113053464          -0.0067582403</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                           Component1:Sigma:y1:y2 Component1:Sigma:y2:y2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:(Intercept)          -0.0011906584           -0.001203257</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y1:x                     0.0217710748            0.002401114</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:y2:(Intercept)          -0.0022183398            0.011305346</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y1              0.0003340967           -0.006758240</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y1:y2              0.0353802360           -0.005557317</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:y2:y2             -0.0055573171            0.087741298</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      Component1:w_food:(Intercept)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:(Intercept)                         1.314495e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:log_exp                            -1.323873e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:(Intercept)                     -3.053598e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:log_exp                          3.001411e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_food                        1.503009e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_housing                    -4.220755e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_housing:w_housing                 -1.503207e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      Component1:w_food:log_exp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:(Intercept)                    -1.323873e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:log_exp                         1.335642e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:(Intercept)                  3.001411e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:log_exp                     -2.958340e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_food                   -1.234023e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_housing                 4.174827e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_housing:w_housing              1.464577e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      Component1:w_housing:(Intercept)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:(Intercept)                           -3.053598e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:log_exp                                3.001411e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:(Intercept)                         2.806234e-03</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:log_exp                            -2.874395e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_food                          -4.220755e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_housing                       -1.503207e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_housing:w_housing                    -8.355574e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      Component1:w_housing:log_exp</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:(Intercept)                        3.001411e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:log_exp                           -2.958340e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:(Intercept)                    -2.874395e-04</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:log_exp                         2.953128e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_food                       4.174827e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_housing                    1.464577e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_housing:w_housing                 9.252998e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      Component1:Sigma:w_food:w_food</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:(Intercept)                          1.503009e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:log_exp                             -1.234023e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:(Intercept)                      -4.220755e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:log_exp                           4.174827e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_food                         1.410848e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_housing                     -6.890702e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_housing:w_housing                   6.003990e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      Component1:Sigma:w_food:w_housing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:(Intercept)                            -4.220755e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:log_exp                                 4.174827e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:(Intercept)                         -1.503207e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:log_exp                              1.464577e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_food                           -6.890702e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_housing                         1.168398e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_housing:w_housing                     -8.214821e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                      Component1:Sigma:w_housing:w_housing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:(Intercept)                               -1.503207e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_food:log_exp                                    1.464577e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:(Intercept)                            -8.355574e-06</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:w_housing:log_exp                                 9.252998e-07</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_food                               6.003990e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_food:w_housing                           -8.214821e-08</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:w_housing:w_housing                         4.902211e-07</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

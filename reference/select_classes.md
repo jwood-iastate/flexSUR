@@ -69,21 +69,22 @@ McLachlan GJ, Peel D (2000). *Finite Mixture Models*. Wiley, New York.
 
 ``` r
 # \donttest{
-sel <- select_classes(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-                      classes = 1:3, group_var = "id", n_starts = 3,
-                      seed = 1)
+sel <- select_classes(list(log_miles ~ worker + driver + rural,
+                           log_minutes ~ worker + rail),
+                      nhts_travel, classes = 1:3,
+                      group_var = "household", n_starts = 2, seed = 1)
 sel
 #> Number of classes: fit criteria
 #> 
-#>  classes logLik df  AIC  BIC  ICL   entropy relative_entropy smallest_share
-#>        1  -2501  7 5016 5039 5039 0.000e+00               NA         1.0000
-#>        2  -1733 15 3497 3546 3546 1.868e-06           1.0000         0.4400
-#>        3  -1720 23 3486 3562 3628 3.337e+01           0.8481         0.1565
+#>  classes logLik df   AIC   BIC   ICL entropy relative_entropy smallest_share
+#>        1  -6493 10 13005 13059 13059     0.0               NA         1.0000
+#>        2  -5738 21 11518 11630 12295   332.8           0.6799         0.2772
+#>        3  -5617 32 11298 11468 12589   560.2           0.6601         0.1388
 #>  reached_best n_starts converged
 #>             1        1      TRUE
-#>             3        3      TRUE
-#>             1        3      TRUE
+#>             2        2      TRUE
+#>             2        2      TRUE
 #> 
-#> Smallest BIC: 2 classes
+#> Smallest BIC: 3 classes
 # }
 ```

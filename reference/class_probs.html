@@ -120,25 +120,26 @@ or in <code>history</code> (rows of the same units, matched by <code>group_var</
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">lcsur_example</span>,</span></span>
-<span class="r-in"><span>             classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>,</span></span>
-<span class="r-in"><span>             n_starts <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span></span>
+<span class="r-in"><span>                  <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>             <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">hh_vehicles</span>,</span></span>
+<span class="r-in"><span>             group_var <span class="op">=</span> <span class="st">"household"</span>, n_starts <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">class_probs</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     Class 1   Class 2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.6572794 0.3427206</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.5536949 0.4463051</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.6628427 0.3371573</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.6159383 0.3840617</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.5560742 0.4439258</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.6141240 0.3858760</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.7280518 0.2719482</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.6119293 0.3880707</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.7280518 0.2719482</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.7280518 0.2719482</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.7280518 0.2719482</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.6119293 0.3880707</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu">class_probs</span><span class="op">(</span><span class="va">fit</span>, conditioning <span class="op">=</span> <span class="st">"posterior"</span><span class="op">)</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        Class 1      Class 2</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 1.000000e+00 2.512699e-27</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 1.000000e+00 2.746458e-27</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 1.829669e-48 1.000000e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2.776939e-35 1.000000e+00</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5 1.000000e+00 7.743163e-40</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 8.881684e-23 1.000000e+00</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     Class 1     Class 2</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.9764747 0.023525259</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 0.9420919 0.057908120</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3 0.5393782 0.460621820</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 0.9969300 0.003069967</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 0.9221355 0.077864470</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 0.8515757 0.148424274</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

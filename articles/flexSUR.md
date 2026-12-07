@@ -262,6 +262,133 @@ predict(fit, newdata = nd, type = "membership")
 #> [2,] 0.7162345 0.2837655
 ```
 
+## A real example: daily travel
+
+`nhts_travel` holds the daily distance and travel time (both logged) of
+2,547 adults in 1,500 households of the 2025 National Household Travel
+Survey;
+[`?nhts_travel`](https://jwood-iastate.github.io/flexSUR/reference/nhts_travel.md)
+gives the source and the selections behind it. Each equation has its own
+regressors: work, driver status and a rural home for distance; work and
+a metropolitan heavy-rail system for time. Adults of a household share
+its travel day, vehicles and income, so the household is the unit
+(`group_var`).
+
+``` r
+
+f_nhts <- list(log_miles ~ worker + driver + rural,
+               log_minutes ~ worker + rail)
+sur_nhts <- lcsur(f_nhts, nhts_travel, classes = 1,
+                  group_var = "household")
+sigma(sur_nhts, type = "correlation")
+#> $`Class 1`
+#>             log_miles log_minutes
+#> log_miles   1.0000000   0.7627013
+#> log_minutes 0.7627013   1.0000000
+sur_test(sur_nhts)
+#> 
+#>  Likelihood ratio test of diagonal error covariance matrices (diagonal
+#>  vs unrestricted)
+#> 
+#> data:  sur_nhts
+#> LR = 2200.4, df = 1, p-value < 2.2e-16
+#> sample estimates:
+#> logLik_unrestricted     logLik_diagonal 
+#>           -6492.725           -7592.914
+```
+
+Distance and time are strongly correlated given the regressors, and the
+equations have different regressors, so estimating them as a system is
+more efficient than two separate regressions. Two classes of households,
+with membership depending on the number of vehicles and on income
+(household variables, constant within a unit as `group_var` requires):
+
+``` r
+
+fit_nhts <- lcsur(f_nhts, nhts_travel, classes = 2,
+                  membership = ~ hh_vehicles + log(income),
+                  group_var = "household", n_starts = 5, seed = 1)
+summary(fit_nhts)
+#> Latent class seemingly unrelated regression
+#> Call: lcsur(formula = f_nhts, data = nhts_travel, classes = 2, membership = ~hh_vehicles + 
+#>       log(income), group_var = "household", n_starts = 5, seed = 1)
+#> 2 classes, 2 equations, covariance "unrestricted", 1500 units (2547 rows)
+#> Standard errors: hessian
+#> 
+#> == Class 1 (prior share 0.712, posterior share 0.712) ==
+#> Equation log_miles:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  3.10680    0.07513  41.355   <2e-16 ***
+#> worker       0.14059    0.05541   2.537   0.0112 *  
+#> driver       0.05151    0.05999   0.859   0.3905    
+#> rural        0.23897    0.02581   9.258   <2e-16 ***
+#> Equation log_minutes:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  4.18965    0.03698 113.284  < 2e-16 ***
+#> worker       0.05843    0.04172   1.400    0.161    
+#> rail         0.10248    0.02024   5.062 4.15e-07 ***
+#> Error covariance:
+#>             log_miles log_minutes
+#> log_miles      0.9916      0.6825
+#> log_minutes    0.6825      0.5656
+#> Error correlation:
+#>             log_miles log_minutes
+#> log_miles       1.000       0.911
+#> log_minutes     0.911       1.000
+#> 
+#> == Class 2 (prior share 0.288, posterior share 0.288) ==
+#> Equation log_miles:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)   0.9057     0.1520   5.960 2.52e-09 ***
+#> worker        0.3429     0.1193   2.876  0.00403 ** 
+#> driver        0.6132     0.1471   4.168 3.07e-05 ***
+#> rural         0.1718     0.1505   1.142  0.25356    
+#> Equation log_minutes:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  3.51518    0.07686  45.734  < 2e-16 ***
+#> worker       0.24247    0.09276   2.614  0.00895 ** 
+#> rail         0.18526    0.08270   2.240  0.02507 *  
+#> Error covariance:
+#>             log_miles log_minutes
+#> log_miles      1.8200      0.8373
+#> log_minutes    0.8373      1.2010
+#> Error correlation:
+#>             log_miles log_minutes
+#> log_miles       1.000       0.567
+#> log_minutes     0.567       1.000
+#> 
+#> == Class membership (log-odds against Class 2) ==
+#> Class 1:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept) -1.21507    0.35152  -3.457 0.000547 ***
+#> hh_vehicles  0.45036    0.07962   5.656 1.55e-08 ***
+#> log(income)  0.29226    0.07863   3.717 0.000202 ***
+#> 
+#> Log-likelihood: -5703.212 (df = 23)
+#> AIC: 11452.42   BIC: 11574.63   ICL: 12243.87
+#> Entropy: 334.6   relative entropy: 0.6782
+#> Best log-likelihood reached by 5 of 5 starts
+#> ---
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+The classes differ in more than their means: compare the size of the
+driver effect on distance and the error covariances, and the membership
+logit, which says which households are likely to belong to each class.
+The posterior class probabilities of the first households:
+
+``` r
+
+head(class_probs(fit_nhts, conditioning = "posterior"))
+#>     Class 1     Class 2
+#> 1 0.9766469 0.023353078
+#> 2 0.9340906 0.065909392
+#> 3 0.5089649 0.491035105
+#> 4 0.9970602 0.002939805
+#> 5 0.9418123 0.058187741
+#> 6 0.8502495 0.149750453
+```
+
 ## Two vocabularies
 
 [`mixsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
