@@ -1,7 +1,5 @@
 # flexSUR
 
-[![R-CMD-check](https://github.com/jwood-iastate/flexSUR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jwood-iastate/flexSUR/actions/workflows/R-CMD-check.yaml)
-
 flexSUR estimates latent class (finite mixture) seemingly unrelated
 regression models: several continuous outcomes, each with its own
 regression equation and regressors, whose errors are correlated within
