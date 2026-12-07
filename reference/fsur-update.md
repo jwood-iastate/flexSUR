@@ -93,11 +93,11 @@ fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
 formula(fit)
 #> $y1
 #> y1 ~ x1
-#> <environment: 0x5b7fd1858cd0>
+#> <environment: 0x58f38a036670>
 #> 
 #> $y2
 #> y2 ~ x2
-#> <environment: 0x5b7fd1858cd0>
+#> <environment: 0x58f38a036670>
 #> 
 confint(fit, block = "regression")
 #>                                2.5 %      97.5 %

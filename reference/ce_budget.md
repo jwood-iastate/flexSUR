@@ -130,7 +130,7 @@ transportation (`TRANS`) by total spending (`TOTEXP`); everything else
 is the omitted "other" share, so the three equations do not sum to one
 and none has to be dropped. Interviews with non-positive total spending
 or a missing value were dropped, and so were CUs with fewer than two
-usable interviews, a selection that favours CUs that stayed in the
+usable interviews, a selection that favors CUs that stayed in the
 survey; say so when using the data. A share can be zero (89 interviews
 report no transportation spending, 20 no grocery and 7 no housing
 spending). The 2025 files hold interviews from February 2025 to March

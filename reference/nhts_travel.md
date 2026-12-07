@@ -129,7 +129,7 @@ Distance and time come from the trip file: `log_miles` and `log_minutes`
 are the logs of the sums of `TRPMILES` and `TRVLCMIN` over the person's
 trips. Two selections apply and should be mentioned when the data are
 used: adults with no trip on the travel day are dropped (the outcomes
-are conditional on travelling), and so are adults with an airplane trip
+are conditional on traveling), and so are adults with an airplane trip
 or a trip of unknown duration. Rows with a missing covariate are
 dropped. The two outcomes are strongly correlated (about 0.76), which is
 what SUR exploits.
