@@ -24,11 +24,13 @@ regression equation and regressors, whose errors are correlated within
 each latent class. Specifically:
 
 * **Equations** can differ by outcome and by class, with coefficients
-  shared across classes and linear restrictions.
+  shared across classes, linear restrictions, and smooth terms (`s()`,
+  `te()`) as in generalized additive models.
 * **Error covariances** can be unrestricted, equal across classes,
-  diagonal, or any of the eigen-decomposition families (as `"VEV"`); the
-  errors can be normal, contaminated normal or multivariate t within each
-  class, with per-row outlier probabilities.
+  diagonal, or any of the 14 eigen-decomposition families (as `"VEV"`);
+  the errors can be normal, contaminated normal or multivariate t within
+  each class, with per-row outlier probabilities for contaminated normal
+  classes.
 * **Class membership** follows a multinomial logit on concomitant
   variables, which can differ by class; cluster-weighted covariates can
   also inform it through their own distribution in each class.
@@ -52,7 +54,7 @@ each latent class. Specifically:
   parsnip model (`lcsur_reg()`) for tidymodels.
 
 Estimation is by maximum likelihood with an ECM algorithm from many
-starts, followed by direct maximization. The model extends the seemingly
+starts (optionally on several cores), followed by direct maximization. The model extends the seemingly
 unrelated clusterwise linear regression of Galimberti and Soffritti
 (2020, <https://doi.org/10.1007/s11634-019-00369-4>).
 

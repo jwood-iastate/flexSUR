@@ -30,6 +30,7 @@ lcsur(
   het_var_formula = NULL,
   rpar_engine = c("auto", "analytic", "simulation"),
   rpar_draws = 500L,
+  sp = NULL,
   n_starts = 20L,
   start = NULL,
   seed = NULL,
@@ -49,7 +50,10 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
 The list names (or else the responses) are the equation labels. A
 single two-sided formula fits a system of one equation. Factors,
 interactions, \code{poly()}, \code{I()}, \code{offset()}, \code{.} and \code{-1} are allowed; \code{.}
-never includes the responses of the other equations.}
+never includes the responses of the other equations. Smooth terms
+\code{s()}, \code{te()}, \code{ti()} and \code{t2()} of the mgcv package (which must be
+installed) give penalized smooth functions, as in generalized additive
+models (see Details and \code{sp}).}
 
 \item{data}{a data frame.}
 
@@ -94,7 +98,8 @@ and \code{"diagonal_equal"} equals \code{"diagonal"} (only the parameter names
 differ). Also a three-letter code of the eigen-decomposition families
 (see Details): \code{"VVV"}, \code{"EEE"}, \code{"VVI"} and \code{"EEI"} are the four
 structures above, and \code{"EII"}, \code{"VII"}, \code{"VEI"}, \code{"EVI"}, \code{"VEE"},
-\code{"EEV"}, \code{"VEV"} and \code{"EVV"} add constrained structures.}
+\code{"EVE"}, \code{"VVE"}, \code{"EEV"}, \code{"VEV"} and \code{"EVV"} add constrained
+structures.}
 
 \item{reference}{the reference class of the membership logit, whose
 coefficients are zero: \code{NULL} (the last class) or a number in 1..K.}
@@ -221,6 +226,12 @@ terms only) or \code{"simulation"} force one engine.}
 (not used by the analytic engine). The draw type is \code{draw_type} in
 \code{\link[=lcsur_control]{lcsur_control()}}; see \code{\link[=check_draws]{check_draws()}} for the simulation error.}
 
+\item{sp}{smoothing parameters of the smooth terms: \code{NULL} (default)
+estimates them by the Fellner-Schall method; one non-negative value,
+or one per penalty (named as in \code{summary()}), fixes them. Each class's
+copy of a smooth has its own smoothing parameter; \code{te()} and \code{t2()}
+terms have one per margin.}
+
 \item{n_starts}{number of starts (used with more than one class). The
 starts cycle through \code{start_strategies} in \code{\link[=lcsur_control]{lcsur_control()}}; a user
 \code{start} counts as the first one.}
@@ -248,8 +259,10 @@ standard errors are robust to dependence within units), \code{"cluster"}
 (cluster-robust with the clusters in \code{cluster}, which must contain
 whole units;
 \code{"clustered"} is accepted as an alias), \code{"boot"} (nonparametric
-bootstrap of units) or \code{"none"}. Giving \code{cluster} without \code{stderr}
-selects \code{"cluster"}.}
+bootstrap of units; not available with smooth terms) or \code{"none"}.
+Giving \code{cluster} without \code{stderr} selects \code{"cluster"}. With smooth
+terms, \code{"normal"}, \code{"robust"} and \code{"cluster"} use the Bayesian
+covariance of the penalized fit (see Details).}
 
 \item{cluster}{for \code{stderr = "cluster"}: a one-sided formula of the
 clustering variable(s) in \code{data} (\code{~ site}; two or more variables, as
@@ -439,9 +452,9 @@ parameters are unconstrained (\verb{Component<k>:logitAlpha}, the logit of
 \verb{Component<k>:alpha}, \verb{Component<k>:eta} and \verb{Component<k>:df}, without
 z tests (their normal limits are on the boundary). Predictive
 covariances are \eqn{(1 - \alpha_k + \alpha_k \eta_k) \Sigma_k} or
-\eqn{\nu_k / (\nu_k - 2) \Sigma_k} (infinite for \eqn{\nu_k \le 2}),
-and \code{predict(type = "outlier")} gives each row's posterior probability
-of contamination.
+\eqn{\nu_k / (\nu_k - 2) \Sigma_k} (infinite for \eqn{\nu_k \le 2}).
+With contaminated normal classes, \code{predict(type = "outlier")} gives
+each row's posterior probability of contamination.
 
 The eigen-decomposition families
 \insertCite{celeux1995}{flexSUR} write each error covariance as
@@ -451,8 +464,12 @@ and shape \eqn{A_k} (diagonal with determinant one); the code gives
 each as equal across classes (E), variable (V) or the identity (I).
 The covariance CM-step is the family's closed form (EII, VII, EVI,
 EEV, EVV) or a short alternating iteration (VEI, VEE, VEV) applied to
-the weighted residual scatter matrices; EVE and VVE are not available
-yet. The parameters are the log volumes, log shapes
+the weighted residual scatter matrices. EVE and VVE (a common
+orientation with variable shapes) alternate closed-form volumes and
+shapes with the majorization-minimization step for the common
+orientation of \insertCite{browne2014;textual}{flexSUR}, started from
+the current covariances so that each ECM iteration still increases
+the likelihood. The parameters are the log volumes, log shapes
 (\verb{<pre>:logShape:<eq>}, all but the last equation) and the Cayley
 transform of the orientations (\verb{<pre>:Rot:<eq_i>:<eq_j>}), with
 \verb{<pre>} \code{Common} for an equal part and \verb{Component<k>} for a variable
@@ -460,11 +477,42 @@ one; \code{\link[=coef]{coef()}} reports the implied variances and covariances u
 usual names, whose delta-method covariance is then singular. A
 covariance with an eigenvalue below the lower bound ends an ECM run as
 degenerate instead of being clipped (clipping would leave the family).
-The spherical families and those with a common shape but variable
-orientation (EII, VII, EEV, VEV) depend on the units of the
-responses, so equations in different units should be rescaled; a
-warning is given when the response standard deviations differ by more
-than a factor of 10.
+The spherical families and those that share only one of the shape
+and the orientation (EII, VII, EVE, VVE, EEV, VEV) depend on the
+units of the responses, so equations in different units should be
+rescaled; a warning is given when the response standard deviations
+differ by more than a factor of 10.
+
+Smooth terms (\code{s()}, \code{te()}, \code{ti()}, \code{t2()} in the equation formulas
+or \code{class_formula}) add penalized regression splines, as in
+generalized additive models. Their bases and penalties are built by
+the mgcv package (with identifiability constraints absorbed, so each
+smooth is centered, and scaled penalties), and each class's copy of a
+smooth has its own smoothing parameter (one per margin for \code{te()} and
+\code{t2()}; one for a smooth shared by the classes through \code{shared}). The
+estimates maximize the penalized log-likelihood
+\eqn{\ell(\theta) - \sum_j \lambda_j \beta' S_j \beta / 2}: the
+generalized least squares step of ECM solves the penalized normal
+equations, and polishing maximizes the penalized log-likelihood. The
+start search uses smoothing parameters of 1 (or \code{sp}); then, unless
+\code{sp} is given, the smoothing parameters are updated by the
+generalized Fellner-Schall method of
+\insertCite{wood2017fs;textual}{flexSUR}, alternated with refits, until
+they or the Laplace approximation of the marginal likelihood settle.
+The covariance of the estimates is the Bayesian covariance
+\eqn{(H + S_\lambda)^{-1}} (\eqn{H} the observed information), which
+is also the bread of robust and cluster-robust covariances; bootstrap
+standard errors are not available. The effective degrees of freedom,
+\eqn{\mathrm{tr}\{(H + S_\lambda)^{-1} H\}}, replace the number of
+parameters in \code{df}, AIC, BIC and ICL; the reported log-likelihood is
+not penalized. \code{summary()} shows a table per smooth (EDF, basis
+dimension, smoothing parameters and a Wald test that the smooth is
+zero, with the rank-\eqn{r} pseudo-inverse of the covariance of its
+coefficients, \eqn{r} the rounded EDF, the integer-rank case of
+\insertCite{wood2013p;textual}{flexSUR}) instead of the basis
+coefficients, and \code{\link[=smooth_estimates]{smooth_estimates()}} evaluates the smooths with
+confidence bands. Smooth terms are not available in the membership,
+\code{cw_formula}, \code{rpar_formula} or \code{het_var_formula} formulas.
 
 Cluster-weighted covariates (\code{cw_formula}) get a normal distribution
 in each class, \eqn{x_i \sim N(\mu_k, \Psi_k)}, so the likelihood is

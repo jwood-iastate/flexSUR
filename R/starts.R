@@ -245,7 +245,7 @@
     th <- tryCatch(.fsur_theta_from_tau(prob, tau[, P[r, ], drop = FALSE],
                                         base), error = function(e) NULL)
     if (is.null(th)) next
-    ll <- .fsur_loglik(th, prob)
+    ll <- .fsur_objective(th, prob)
     if (ll > best$ll) best <- list(ll = ll, theta = th, perm = P[r, ])
   }
   if (is.null(best$theta)) {
@@ -260,15 +260,41 @@
 # the best n_polish distinct ones are run to convergence and polished, and
 # the best polished solution is selected. Every start is recorded in the
 # start table.
-.fsur_search <- function(prob, st, base, seed) {
-  control <- st$control
+# The runs of the search: closures over the problem, the control and the
+# starts only, so that tasks sent to parallel workers do not carry the
+# settings (whose formulas hold the user's environments).
+.fsur_search_tasks <- function(prob, control, starts = NULL) {
   ecm <- control$algorithm == "ecm"
   run_full <- function(theta, maxit, cache = NULL) {
     if (ecm) return(.fsur_ecm(theta, prob, control, maxit, cache))
-    list(theta = theta, loglik = .fsur_loglik(theta, prob),
+    list(theta = theta, loglik = .fsur_objective(theta, prob),
          iterations = 0L, status = "direct", trace = numeric(0),
          eig_active = FALSE)
   }
+  list(
+    run_full = run_full,
+    # Screening run of start s
+    screen = function(s) {
+      th <- starts[[s]]$theta
+      if (is.null(th)) {
+        return(list(theta = NULL, loglik = -Inf, iterations = 0L,
+                    status = "error"))
+      }
+      run_full(th, control$short_em_iter)
+    },
+    # Run to convergence and polish a screened solution r0
+    finish = function(r0) {
+      r <- if (ecm) run_full(r0$theta, control$em_maxit) else r0
+      pol <- if (!r$status %in% c("degenerate", "error"))
+        .fsur_polish(r$theta, prob, control)
+      list(run = r, pol = pol)
+    })
+}
+
+.fsur_search <- function(prob, st, base, seed) {
+  control <- st$control
+  ecm <- control$algorithm == "ecm"
+  run_full <- .fsur_search_tasks(prob, control)$run_full
   if (prob$K == 1L) {
     theta0 <- .fsur_start_theta(st$start, list(base$beta0), prob)
     run <- run_full(theta0, control$em_maxit, base$cache)
@@ -287,19 +313,19 @@
 
   starts <- .fsur_make_starts(prob, st, base, seed)
   n_s <- length(starts)
-  screen <- lapply(seq_len(n_s), function(s) {
-    th <- starts[[s]]$theta
-    r <- if (is.null(th)) {
-      list(theta = NULL, loglik = -Inf, iterations = 0L, status = "error")
-    } else {
-      run_full(th, control$short_em_iter)
-    }
-    if (st$verbose) {
+  # The starts and their seeds are fixed above, so the runs below may go to
+  # parallel workers (lcsur_control(cores = )) without changing results
+  pool <- .fsur_pool_open(control$cores, n_s)
+  on.exit(.fsur_pool_close(pool), add = TRUE)
+  tasks <- .fsur_search_tasks(prob, control, starts)
+  screen <- .fsur_lapply(seq_len(n_s), tasks$screen, pool = pool)
+  if (st$verbose) {
+    for (s in seq_len(n_s)) {
       message(sprintf("Start %d/%d (%s): log-likelihood %.4f, %s", s, n_s,
-                      starts[[s]]$strategy, r$loglik, r$status))
+                      starts[[s]]$strategy, screen[[s]]$loglik,
+                      screen[[s]]$status))
     }
-    r
-  })
+  }
   ll_s <- vapply(screen, `[[`, numeric(1), "loglik")
   status_s <- vapply(screen, `[[`, character(1), "status")
   usable <- is.finite(ll_s) & !status_s %in% c("degenerate", "error")
@@ -321,14 +347,15 @@
   final_ll <- rep(NA_real_, n_s)
   iters <- vapply(screen, function(r) as.integer(r$iterations), integer(1))
   status <- status_s
-  for (s in chosen) {
-    r <- if (ecm) run_full(screen[[s]]$theta, control$em_maxit) else
-      screen[[s]]
+  done <- .fsur_lapply(screen[chosen], tasks$finish, pool = pool)
+  for (j in seq_along(chosen)) {
+    s <- chosen[j]
+    r <- done[[j]]$run
     iters[s] <- iters[s] + if (ecm) r$iterations else 0L
     status[s] <- r$status
     full[[s]] <- r
-    if (r$status %in% c("degenerate", "error")) next
-    pols[[s]] <- .fsur_polish(r$theta, prob, control)
+    if (is.null(done[[j]]$pol)) next
+    pols[[s]] <- done[[j]]$pol
     final_ll[s] <- pols[[s]]$loglik
     if (st$verbose) {
       message(sprintf("Start %d run and polished: log-likelihood %.6f", s,

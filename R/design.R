@@ -61,6 +61,7 @@
   keep <- rep(TRUE, nrow(data))
   mar <- identical(st$missing, "mar")
   for (f in unique(unlist(forms, recursive = FALSE))) {
+    f <- .fsur_plain_formula(f)
     keep <- keep & .fsur_complete_rows(if (mar) f[-2L] else f, data)
   }
   if (mar) {
@@ -104,8 +105,12 @@
     X[[k]] <- offset[[k]] <- info[[k]] <- vector("list", M)
     for (m in seq_len(M)) {
       f <- forms[[k]][[m]]
-      mf <- stats::model.frame(f, dk, drop.unused.levels = TRUE,
-                               na.action = stats::na.pass)
+      # Smooth terms: the parametric columns and the smooths' bases
+      smd <- if (.fsur_has_smooth(f)) .fsur_smooth_design(f, dk)
+      mf <- if (is.null(smd)) {
+        stats::model.frame(f, dk, drop.unused.levels = TRUE,
+                           na.action = stats::na.pass)
+      } else smd$mf
       tt <- attr(mf, "terms")
       y <- stats::model.response(mf)
       if (!is.numeric(y) || !is.null(dim(y)) && NCOL(y) != 1L) {
@@ -113,7 +118,7 @@
              "numeric vector.", call. = FALSE)
       }
       if (k == 1L) Y[, m] <- as.numeric(y)
-      Xm <- stats::model.matrix(tt, mf)
+      Xm <- if (is.null(smd)) stats::model.matrix(tt, mf) else smd$X
       if (!ncol(Xm)) {
         stop("Equation `", st$eq_names[m], "` has no regressors. Give it at ",
              "least an intercept.", call. = FALSE)
@@ -125,9 +130,10 @@
         terms = tt, xlevels = stats::.getXlevels(tt, mf),
         contrasts = attr(Xm, "contrasts"), columns = colnames(Xm),
         # The term of each column (factors are shared as whole terms)
-        column_terms = c("(Intercept)", attr(tt, "term.labels"))[
-          attr(Xm, "assign") + 1L],
-        formula = f)
+        column_terms = if (is.null(smd)) c("(Intercept)",
+          attr(tt, "term.labels"))[attr(Xm, "assign") + 1L] else
+            smd$column_terms,
+        smooths = smd$smooths, formula = f)
     }
   }
   if (any(!is.finite(Y) & !is.na(Y))) {
@@ -331,6 +337,9 @@
                call. = FALSE)
         })
       Xm <- stats::model.matrix(tt, mf, contrasts.arg = inf$contrasts)
+      for (si in inf$smooths) {
+        Xm <- cbind(Xm, .fsur_smooth_basis(si, newdata))
+      }
       if (!identical(colnames(Xm), inf$columns)) {
         stop("The design of equation `", eq_names[m], "` from `newdata` ",
              "does not have the columns of the fit.", call. = FALSE)

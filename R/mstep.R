@@ -89,7 +89,11 @@
 .fsur_cm_beta <- function(prob, caches, Sigma) {
   K <- prob$K
   map <- prob$map
-  if (map$simple) {
+  # Smooth terms: the penalty is added to the normal equations, which
+  # then maximize the expected complete-data log-likelihood minus the
+  # penalty (penalized conditional maximization)
+  Sp <- prob$pen$Sfull
+  if (map$simple && is.null(Sp)) {
     return(lapply(seq_len(K), function(k)
       .fsur_gls_solve(caches[[k]], Sigma[[k]])))
   }
@@ -99,6 +103,13 @@
   # stacked systems
   P <- vapply(sys, function(s) length(s$b), integer(1))
   start <- cumsum(c(0L, P))
+  if (map$simple) {
+    return(lapply(seq_len(K), function(k) {
+      i <- start[k] + seq_len(P[k])
+      .fsur_split_beta(.fsur_spd_solve(sys[[k]]$A + Sp[i, i, drop = FALSE],
+                                       sys[[k]]$b), caches[[k]])
+    }))
+  }
   BAB <- 0
   rhs <- 0
   for (k in seq_len(K)) {
@@ -107,6 +118,10 @@
     AB <- sys[[k]]$A %*% Bk
     BAB <- BAB + crossprod(Bk, AB)
     rhs <- rhs + crossprod(Bk, sys[[k]]$b - sys[[k]]$A %*% map$c_full[i])
+  }
+  if (!is.null(Sp)) {
+    BAB <- BAB + crossprod(map$B, Sp %*% map$B)
+    rhs <- rhs - crossprod(map$B, Sp %*% map$c_full)
   }
   th <- .fsur_spd_solve(BAB, drop(rhs))
   bf <- drop(map$B %*% th) + map$c_full
@@ -141,10 +156,11 @@
 # and the extra expected cross-products of the missing ones. With
 # heavy-tailed classes, `rw` (n x K) multiplies the weights of the
 # residuals' cross-products (the latent precisions of the E-step), not
-# those of the denominators or of the extra cross-products.
+# those of the denominators or of the extra cross-products. `Sigma0`, the
+# current covariances, warm-starts the iterative steps of EVE and VVE.
 .fsur_sigma_update <- function(prob, beta, V, structure, lo, hi,
                                rpm = NULL, Vu = NULL, imp = NULL,
-                               rw = NULL) {
+                               rw = NULL, Sigma0 = NULL) {
   K <- prob$K
   M <- prob$M
   cp <- lapply(seq_len(K), function(k) {
@@ -164,7 +180,7 @@
   # a covariance with an eigenvalue below the bound ends the run as
   # degenerate (clipping would leave the family)
   if (.fsur_is_eig(structure)) {
-    S <- .fsur_eig_cm(cp, wk, structure)
+    S <- .fsur_eig_cm(cp, wk, structure, Sigma0 = Sigma0)
     bad <- vapply(S, function(s) {
       ev <- eigen(s, symmetric = TRUE, only.values = TRUE)$values
       !all(is.finite(ev)) || min(ev) < lo

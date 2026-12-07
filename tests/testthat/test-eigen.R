@@ -6,7 +6,8 @@
 # log-likelihood, the ECM is monotone, mclust as an oracle for the
 # intercept-only case, and the methods.
 
-eg_codes <- c("EII", "VII", "VEI", "EVI", "VEE", "EEV", "VEV", "EVV")
+eg_codes <- c("EII", "VII", "VEI", "EVI", "VEE", "EVE", "VVE", "EEV", "VEV",
+              "EVV")
 
 eg_forms <- function() {
   list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3, y3 = y3 ~ x1)
@@ -40,7 +41,8 @@ test_that("covariance codes are validated and aliased", {
   expect_identical(.fsur_check_covariance("vev"), "VEV")
   expect_identical(.fsur_check_covariance("unr"), "unrestricted")
   expect_identical(.fsur_check_covariance(NULL), "unrestricted")
-  expect_error(.fsur_check_covariance("EVE"), "not available yet")
+  expect_identical(.fsur_check_covariance("eve"), "EVE")
+  expect_identical(.fsur_check_covariance("VVE"), "VVE")
   expect_error(.fsur_check_covariance("XYZ"), "must be one of")
   expect_error(.fsur_check_covariance(c("VEV", "EEV")), "must be one of")
 })
@@ -161,6 +163,37 @@ test_that("the covariance CM-steps maximize the expected log-likelihood", {
     opt <- stats::optim(th[ci], obj, method = "BFGS",
                         control = list(reltol = 1e-14, maxit = 1000))
     expect_gt(Qf(S), -opt$value - 1e-6 * abs(opt$value))
+  }
+})
+
+test_that("the EVE and VVE steps share one orientation and improve on a
+          warm start", {
+  W <- withr::with_seed(3, lapply(1:3, function(k) {
+    X <- matrix(stats::rnorm(50 * 3), 50) %*%
+      matrix(stats::runif(9, -1, 1), 3)
+    crossprod(X)
+  }))
+  nk <- c(50, 30, 20)
+  Qf <- function(S) sum(vapply(1:3, function(k) {
+    -0.5 * nk[k] * .fsur_logdet(S[[k]]) -
+      0.5 * sum(diag(solve(S[[k]], W[[k]])))
+  }, numeric(1)))
+  for (code in c("EVE", "VVE")) {
+    S <- .fsur_eig_cm(W, nk, code)
+    # One set of eigenvectors diagonalizes every class's covariance
+    D <- eigen(S[[1]], symmetric = TRUE)$vectors
+    for (k in 2:3) {
+      B <- crossprod(D, S[[k]] %*% D)
+      expect_lt(max(abs(B[upper.tri(B)])), 1e-6 * max(abs(diag(B))))
+    }
+    dets <- vapply(S, det, numeric(1))
+    if (code == "EVE") {
+      expect_equal(dets, rep(dets[1], 3), tolerance = 1e-8)
+    }
+    # A warm start from a member of the family is never made worse
+    S0 <- .fsur_eig_cm(W, nk, code, maxit = 2L)
+    S1 <- .fsur_eig_cm(W, nk, code, Sigma0 = S0)
+    expect_gte(Qf(S1), Qf(S0) - 1e-8 * abs(Qf(S0)))
   }
 })
 
