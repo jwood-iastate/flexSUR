@@ -1,5 +1,11 @@
 # flexSUR 0.0.0.9000
 
+## Portability
+
+* The compiled simulation kernel now builds under C++14, the default
+  standard of R 4.1 (an ambiguous `Rcpp::RObject` conversion stopped the
+  build on R < 4.3). Results are unchanged.
+
 ## Real example data
 
 * New dataset `nhts_travel`: daily distance and travel time (logs) of
