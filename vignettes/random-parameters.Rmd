@@ -182,7 +182,7 @@ variables. With `het_var_formula = ~ w`, the scales (SDs or Cholesky
 factors) of all random terms of class $k$ are multiplied by
 $\exp(s_u'\phi_k)$, so that $\Omega_{uk} = \exp(2 s_u'\phi_k)\,\Omega_k$
 (the `het_var_formula` of flexCountReg). The reported scales are those of
-a unit with $s_u = 0$, so centring the variables makes them those of an
+a unit with $s_u = 0$, so centering the variables makes them those of an
 average unit. The coefficients `Component<k>:HetVar:<w>` are ordinary
 parameters with Wald tests; `phi = 0` is the homogeneous model. In the
 example data the spread of the `x1` slope does not depend on `z`:

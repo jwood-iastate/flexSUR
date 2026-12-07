@@ -39,7 +39,7 @@
 #' `log_minutes` are the logs of the sums of `TRPMILES` and `TRVLCMIN`
 #' over the person's trips. Two selections apply and should be mentioned
 #' when the data are used: adults with no trip on the travel day are
-#' dropped (the outcomes are conditional on travelling), and so are
+#' dropped (the outcomes are conditional on traveling), and so are
 #' adults with an airplane trip or a trip of unknown duration. Rows with
 #' a missing covariate are dropped. The two outcomes are strongly
 #' correlated (about 0.76), which is what SUR exploits.
@@ -131,7 +131,7 @@
 #' is the omitted "other" share, so the three equations do not sum to one
 #' and none has to be dropped. Interviews with non-positive total spending
 #' or a missing value were dropped, and so were CUs with fewer than two
-#' usable interviews, a selection that favours CUs that stayed in the
+#' usable interviews, a selection that favors CUs that stayed in the
 #' survey; say so when using the data. A share can be zero (89 interviews
 #' report no transportation spending, 20 no grocery and 7 no housing
 #' spending). The 2025 files hold interviews from February 2025 to March
