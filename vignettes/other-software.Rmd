@@ -48,10 +48,11 @@ specification written by hand (OpenMx):
   classes, general linear restrictions across classes and equations, and
   class-specific membership formulas.
 * **Robust classes.** Contaminated normal [@mazza2020; @perrone2023] or
-  multivariate t [@peel2000] errors in each class, with each row's
-  posterior probability of being an outlier, combined with regressors,
-  concomitant variables, panels, restrictions and the eigen-decomposition
-  covariance families [@celeux1995].
+  multivariate t [@peel2000] errors in each class, combined with
+  regressors, concomitant variables, panels, restrictions and the
+  eigen-decomposition covariance families [@celeux1995]. With contaminated
+  normal classes, each row also gets its posterior probability of being
+  an outlier.
 * **Cluster-weighted covariates with a membership model.** Covariates
   whose class-specific distribution informs membership [@diani2022;
   @perrone2024], alongside a multinomial logit on other variables.
