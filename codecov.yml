@@ -12,3 +12,6 @@ coverage:
         target: auto
         threshold: 1%
         informational: true
+
+codecov: 
+ token: 5156ee58-0295-4ff9-a37d-a88cc2b1630c
