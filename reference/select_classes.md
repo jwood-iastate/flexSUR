@@ -71,7 +71,7 @@ McLachlan GJ, Peel D (2000). *Finite Mixture Models*. Wiley, New York.
 # \donttest{
 sel <- select_classes(list(log_miles ~ worker + driver + rural,
                            log_minutes ~ worker + rail),
-                      nhts_travel, classes = 1:3,
+                      nhts_travel, classes = 1:2,
                       group_var = "household", n_starts = 2, seed = 1)
 sel
 #> Number of classes: fit criteria
@@ -79,12 +79,10 @@ sel
 #>  classes logLik df   AIC   BIC   ICL entropy relative_entropy smallest_share
 #>        1  -6493 10 13005 13059 13059     0.0               NA         1.0000
 #>        2  -5738 21 11518 11630 12295   332.8           0.6799         0.2772
-#>        3  -5617 32 11298 11468 12589   560.2           0.6601         0.1388
 #>  reached_best n_starts converged
 #>             1        1      TRUE
 #>             2        2      TRUE
-#>             2        2      TRUE
 #> 
-#> Smallest BIC: 3 classes
+#> Smallest BIC: 2 classes
 # }
 ```

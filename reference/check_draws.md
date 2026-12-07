@@ -72,10 +72,10 @@ fit <- lcsur(list(w_food ~ log_exp + log_size,
                   w_housing ~ log_exp + log_size),
              ce_budget, classes = 1, group_var = "cu",
              rpar_formula = list(w_food = ~ log_exp), rpardists = "t",
-             rpar_draws = 100, seed = 1)
+             rpar_draws = 50, seed = 1)
 check_draws(fit)
-#> Simulation check: 100 -> 200 draws (new draw seed)
-#> Log-likelihood: 4152.887228 -> 4154.280207 (change 1.393)
-#> Largest relative change: estimates 0.003406, standard errors 5.419e-05
+#> Simulation check: 50 -> 100 draws (new draw seed)
+#> Log-likelihood: 4146.485692 -> 4152.595126 (change 6.109)
+#> Largest relative change: estimates 0.0002355, standard errors 7.227e-05
 # }
 ```

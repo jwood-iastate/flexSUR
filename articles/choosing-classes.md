@@ -111,7 +111,7 @@ f_nhts <- list(log_miles ~ worker + driver + rural,
                log_minutes ~ worker + rail)
 sel_nhts <- select_classes(f_nhts, nhts_travel, classes = 1:3,
                            membership = ~ hh_vehicles,
-                           group_var = "household", n_starts = 2,
+                           group_var = "household", n_starts = 1,
                            seed = 1)
 sel_nhts
 #> Number of classes: fit criteria
@@ -122,17 +122,18 @@ sel_nhts
 #>        3  -5588 34 11245 11425 12544   559.3           0.6606          0.139
 #>  reached_best n_starts converged
 #>             1        1      TRUE
-#>             2        2      TRUE
-#>             2        2      TRUE
+#>             1        1      TRUE
+#>             1        1      TRUE
 #> 
 #> Smallest BIC: 3 classes
 ```
 
 On real data the criteria need not agree: BIC rewards the better fit of
 more classes, while ICL also penalizes the less certain classification
-that comes with them. Two starts per model are enough for a vignette,
-not for an analysis: check that the best log-likelihood is reached by
-several starts (`reached_best`) before trusting a comparison.
+that comes with them. One start per model keeps this vignette fast; an
+analysis needs several (`n_starts`), and the best log-likelihood should
+be reached by more than one of them (`reached_best`) before a comparison
+is trusted.
 
 ## Classes or random parameters
 

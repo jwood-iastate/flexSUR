@@ -114,10 +114,10 @@ class 2. <code>class_rpar</code> sets class-specific random terms;
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span></span>
 <span><span class="va">fit0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">lcsur_example</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>,</span>
-<span>              group_var <span class="op">=</span> <span class="st">"id"</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>              group_var <span class="op">=</span> <span class="st">"id"</span>, n_starts <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">fit_rp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">lcsur_example</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>,</span>
 <span>                group_var <span class="op">=</span> <span class="st">"id"</span>, rpar_formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="op">~</span> <span class="va">x1</span><span class="op">)</span>,</span>
-<span>                class_rpar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Class2 <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span>                class_rpar <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Class2 <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span>, n_starts <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_rp</span>, <span class="st">"rpar"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Component1:SD:y1:x1 </span></span>
 <span><span class="co">#&gt;           0.4229535</span></span></code></pre></div>
@@ -334,8 +334,66 @@ equations, is a natural extension:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     df logLik    AIC    BIC     LR Df     p.value reference</span></span>
 <span><span class="co">#&gt; ce0 17 6065.7 -12098 -12014                               1</span></span>
-<span><span class="co">#&gt; ce1 20 6474.7 -12909 -12811 817.83  3 5.8783e-177         2</span></span>
-<span><span class="fu"><a href="../reference/rpar_summary.html">rpar_summary</a></span><span class="op">(</span><span class="va">ce1</span><span class="op">)</span><span class="op">$</span><span class="va">terms</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"equation"</span>, <span class="st">"term"</span>, <span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"p05"</span>,</span>
+<span><span class="co">#&gt; ce1 20 6474.7 -12909 -12811 817.83  3 5.8783e-177         2</span></span></code></pre></div>
+<p>With one class, <code>ce0</code> is an ordinary SUR system and
+<code>ce1</code> a random-parameters SUR. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> shows
+the means of the random slopes among the coefficients, then their SDs
+and correlation:</p>
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">ce1</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Latent class seemingly unrelated regression</span></span>
+<span><span class="co">#&gt; Call: lcsur(formula = f_ce, data = ce_budget, classes = 1, group_var = "cu", </span></span>
+<span><span class="co">#&gt;       rpar_formula = list(w_food = ~log_exp, w_housing = ~log_exp), correlated = TRUE, </span></span>
+<span><span class="co">#&gt;       seed = 1)</span></span>
+<span><span class="co">#&gt; 1 class, 3 equations, covariance "unrestricted", 1000 units (2451 rows)</span></span>
+<span><span class="co">#&gt; Standard errors: hessian</span></span>
+<span><span class="co">#&gt; Random parameters: normal, correlated; analytic engine (exact likelihood)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; == Class 1 ==</span></span>
+<span><span class="co">#&gt; Equation w_food:</span></span>
+<span><span class="co">#&gt;              Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  0.687079   0.027837   24.68   &lt;2e-16 ***</span></span>
+<span><span class="co">#&gt; log_exp     -0.058716   0.003001  -19.56   &lt;2e-16 ***</span></span>
+<span><span class="co">#&gt; log_size     0.039656   0.004353    9.11   &lt;2e-16 ***</span></span>
+<span><span class="co">#&gt; Equation w_housing:</span></span>
+<span><span class="co">#&gt;              Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  0.544459   0.045695  11.915  &lt; 2e-16 ***</span></span>
+<span><span class="co">#&gt; log_exp     -0.015508   0.004921  -3.151  0.00162 ** </span></span>
+<span><span class="co">#&gt; log_size    -0.061713   0.007193  -8.580  &lt; 2e-16 ***</span></span>
+<span><span class="co">#&gt; rural       -0.033532   0.017583  -1.907  0.05652 .  </span></span>
+<span><span class="co">#&gt; Equation w_transport:</span></span>
+<span><span class="co">#&gt;              Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept) -0.209795   0.033747  -6.217 5.08e-10 ***</span></span>
+<span><span class="co">#&gt; log_exp      0.032771   0.003669   8.931  &lt; 2e-16 ***</span></span>
+<span><span class="co">#&gt; log_size    -0.005319   0.004818  -1.104     0.27    </span></span>
+<span><span class="co">#&gt; vehicles     0.009307   0.001786   5.210 1.89e-07 ***</span></span>
+<span><span class="co">#&gt; Random parameters:</span></span>
+<span><span class="co">#&gt;                       Mean Std. Error       SD Std. Error</span></span>
+<span><span class="co">#&gt; w_food:log_exp    -0.05872   0.003001 0.006067  0.0002213</span></span>
+<span><span class="co">#&gt; w_housing:log_exp -0.01551   0.004921 0.009841  0.0003289</span></span>
+<span><span class="co">#&gt; Random-parameter correlation:</span></span>
+<span><span class="co">#&gt;                   w_food:log_exp w_housing:log_exp</span></span>
+<span><span class="co">#&gt; w_food:log_exp             1.000            -0.253</span></span>
+<span><span class="co">#&gt; w_housing:log_exp         -0.253             1.000</span></span>
+<span><span class="co">#&gt; Error covariance:</span></span>
+<span><span class="co">#&gt;                w_food w_housing w_transport</span></span>
+<span><span class="co">#&gt; w_food       0.003650 -0.001617   -0.000839</span></span>
+<span><span class="co">#&gt; w_housing   -0.001617  0.010980   -0.005336</span></span>
+<span><span class="co">#&gt; w_transport -0.000839 -0.005336    0.013240</span></span>
+<span><span class="co">#&gt; Error correlation:</span></span>
+<span><span class="co">#&gt;             w_food w_housing w_transport</span></span>
+<span><span class="co">#&gt; w_food       1.000    -0.255      -0.121</span></span>
+<span><span class="co">#&gt; w_housing   -0.255     1.000      -0.443</span></span>
+<span><span class="co">#&gt; w_transport -0.121    -0.443       1.000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Log-likelihood: 6474.66 (df = 20)</span></span>
+<span><span class="co">#&gt; AIC: -12909.32   BIC: -12811.17   ICL: -12811.17</span></span>
+<span><span class="co">#&gt; ---</span></span>
+<span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
+<p><code><a href="../reference/rpar_summary.html">rpar_summary()</a></code> gives the distribution of each random
+term:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/rpar_summary.html">rpar_summary</a></span><span class="op">(</span><span class="va">ce1</span><span class="op">)</span><span class="op">$</span><span class="va">terms</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"equation"</span>, <span class="st">"term"</span>, <span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"p05"</span>,</span>
 <span>                            <span class="st">"p95"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    equation    term        mean          sd         p05           p95</span></span>
 <span><span class="co">#&gt; 1    w_food log_exp -0.05871604 0.006066982 -0.06869534 -0.0487367468</span></span>
@@ -346,7 +404,7 @@ equations, is a natural extension:</p>
 <span><span class="co">#&gt; w_housing:log_exp     -0.2531387         1.0000000</span></span></code></pre></div>
 <p>The unit-level slopes combine the population distribution with each
 unit’s interviews:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">uc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/unit_coefs.html">unit_coefs</a></span><span class="op">(</span><span class="va">ce1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">uc</span><span class="op">$</span><span class="va">estimate</span><span class="op">[</span><span class="va">uc</span><span class="op">$</span><span class="va">equation</span> <span class="op">==</span> <span class="st">"w_food"</span> <span class="op">&amp;</span> <span class="va">uc</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"log_exp"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. </span></span>
@@ -355,7 +413,7 @@ unit’s interviews:</p>
 takes about 15 seconds) fits two classes of consumer units with
 membership depending on age, each with its own distribution of the
 grocery slope.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ce2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f_ce</span>, <span class="va">ce_budget</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">age_first</span>,</span>
 <span>             group_var <span class="op">=</span> <span class="st">"cu"</span>, rpar_formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>w_food <span class="op">=</span> <span class="op">~</span> <span class="va">log_exp</span><span class="op">)</span>,</span>
 <span>             n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
@@ -374,7 +432,7 @@ S10 of the validation study
 (<code><a href="../articles/numerical-reliability.html">vignette("numerical-reliability")</a></code>) reports how often BIC
 and ICL pick the true model when the data come from one structure and
 the other is also fitted.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>K2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit0</span><span class="op">)</span>, K2_random_x1 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit_rp</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;           K2 K2_random_x1 </span></span>
 <span><span class="co">#&gt;     3532.768     3526.058</span></span></code></pre></div>

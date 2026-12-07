@@ -177,13 +177,13 @@ fit <- lcsur(
        log_minutes ~ worker + age + rail + weekend),
   data = nhts_travel, classes = 2,
   membership = ~ log(income) + hh_vehicles,
-  group_var = "household", n_starts = 5, seed = 1
+  group_var = "household", n_starts = 2, seed = 1
 )
 summary(fit)
 #> Latent class seemingly unrelated regression
 #> Call: lcsur(formula = list(log_miles ~ worker + age + rural + weekend + driver, 
 #>       log_minutes ~ worker + age + rail + weekend), data = nhts_travel, classes = 2, 
-#>       membership = ~log(income) + hh_vehicles, group_var = "household", n_starts = 5, 
+#>       membership = ~log(income) + hh_vehicles, group_var = "household", n_starts = 2, 
 #>       seed = 1)
 #> 2 classes, 2 equations, covariance "unrestricted", 1500 units (2547 rows)
 #> Standard errors: hessian
@@ -248,7 +248,7 @@ summary(fit)
 #> Log-likelihood: -5690.996 (df = 31)
 #> AIC: 11443.99   BIC: 11608.7   ICL: 12275.46
 #> Entropy: 333.4   relative entropy: 0.6794
-#> Best log-likelihood reached by 5 of 5 starts
+#> Best log-likelihood reached by 2 of 2 starts
 #> ---
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 # }

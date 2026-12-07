@@ -38,10 +38,10 @@ random terms; `list(Class2 = NULL)` removes them from class 2.
 
 f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2)
 fit0 <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
-              group_var = "id", n_starts = 3, seed = 1)
+              group_var = "id", n_starts = 2, seed = 1)
 fit_rp <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
                 group_var = "id", rpar_formula = list(y1 = ~ x1),
-                class_rpar = list(Class2 = NULL), n_starts = 3, seed = 1)
+                class_rpar = list(Class2 = NULL), n_starts = 2, seed = 1)
 coef(fit_rp, "rpar")
 #> Component1:SD:y1:x1 
 #>           0.4229535
@@ -286,6 +286,73 @@ anova(ce0, ce1)
 #>     df logLik    AIC    BIC     LR Df     p.value reference
 #> ce0 17 6065.7 -12098 -12014                               1
 #> ce1 20 6474.7 -12909 -12811 817.83  3 5.8783e-177         2
+```
+
+With one class, `ce0` is an ordinary SUR system and `ce1` a
+random-parameters SUR.
+[`summary()`](https://rdrr.io/r/base/summary.html) shows the means of
+the random slopes among the coefficients, then their SDs and
+correlation:
+
+``` r
+
+summary(ce1)
+#> Latent class seemingly unrelated regression
+#> Call: lcsur(formula = f_ce, data = ce_budget, classes = 1, group_var = "cu", 
+#>       rpar_formula = list(w_food = ~log_exp, w_housing = ~log_exp), correlated = TRUE, 
+#>       seed = 1)
+#> 1 class, 3 equations, covariance "unrestricted", 1000 units (2451 rows)
+#> Standard errors: hessian
+#> Random parameters: normal, correlated; analytic engine (exact likelihood)
+#> 
+#> == Class 1 ==
+#> Equation w_food:
+#>              Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  0.687079   0.027837   24.68   <2e-16 ***
+#> log_exp     -0.058716   0.003001  -19.56   <2e-16 ***
+#> log_size     0.039656   0.004353    9.11   <2e-16 ***
+#> Equation w_housing:
+#>              Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  0.544459   0.045695  11.915  < 2e-16 ***
+#> log_exp     -0.015508   0.004921  -3.151  0.00162 ** 
+#> log_size    -0.061713   0.007193  -8.580  < 2e-16 ***
+#> rural       -0.033532   0.017583  -1.907  0.05652 .  
+#> Equation w_transport:
+#>              Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept) -0.209795   0.033747  -6.217 5.08e-10 ***
+#> log_exp      0.032771   0.003669   8.931  < 2e-16 ***
+#> log_size    -0.005319   0.004818  -1.104     0.27    
+#> vehicles     0.009307   0.001786   5.210 1.89e-07 ***
+#> Random parameters:
+#>                       Mean Std. Error       SD Std. Error
+#> w_food:log_exp    -0.05872   0.003001 0.006067  0.0002213
+#> w_housing:log_exp -0.01551   0.004921 0.009841  0.0003289
+#> Random-parameter correlation:
+#>                   w_food:log_exp w_housing:log_exp
+#> w_food:log_exp             1.000            -0.253
+#> w_housing:log_exp         -0.253             1.000
+#> Error covariance:
+#>                w_food w_housing w_transport
+#> w_food       0.003650 -0.001617   -0.000839
+#> w_housing   -0.001617  0.010980   -0.005336
+#> w_transport -0.000839 -0.005336    0.013240
+#> Error correlation:
+#>             w_food w_housing w_transport
+#> w_food       1.000    -0.255      -0.121
+#> w_housing   -0.255     1.000      -0.443
+#> w_transport -0.121    -0.443       1.000
+#> 
+#> Log-likelihood: 6474.66 (df = 20)
+#> AIC: -12909.32   BIC: -12811.17   ICL: -12811.17
+#> ---
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+[`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+gives the distribution of each random term:
+
+``` r
+
 rpar_summary(ce1)$terms[, c("equation", "term", "mean", "sd", "p05",
                             "p95")]
 #>    equation    term        mean          sd         p05           p95

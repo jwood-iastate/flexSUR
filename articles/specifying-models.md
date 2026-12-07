@@ -8,6 +8,9 @@ An LC-SUR model has three parts, and flexSUR lets each differ:
 3.  the **class-membership model**: a multinomial logit on concomitant
     variables, which need not appear in the equations.
 
+With one class only the first two parts remain, and the model is an
+ordinary SUR system (see below).
+
 ``` r
 
 library(flexSUR)
@@ -48,15 +51,115 @@ includes the responses of the other equations) and `-1`.
 
 f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3)
 m0 <- lcsur(f, d, classes = 2, membership = ~ z, n_starts = 3, seed = 1)
-coef(m0, "regression")
-#> Component1:y1:(Intercept)          Component1:y1:x1 Component1:y2:(Intercept) 
-#>               -0.91607456                0.54827930                1.09234991 
-#>          Component1:y2:x2          Component1:y2:x3 Component2:y1:(Intercept) 
-#>                0.99207989                0.86112397                1.58187428 
-#>          Component2:y1:x1 Component2:y2:(Intercept)          Component2:y2:x2 
-#>                0.45381539               -0.89566107               -0.51949458 
-#>          Component2:y2:x3 
-#>               -0.02911338
+summary(m0)
+#> Latent class seemingly unrelated regression
+#> Call: lcsur(formula = f, data = d, classes = 2, membership = ~z, n_starts = 3, 
+#>       seed = 1)
+#> 2 classes, 2 equations, covariance "unrestricted", 400 units
+#> Standard errors: hessian
+#> 
+#> == Class 1 (prior share 0.551, posterior share 0.551) ==
+#> Equation y1:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept) -0.91607    0.07659 -11.961  < 2e-16 ***
+#> x1           0.54828    0.07436   7.373 1.66e-13 ***
+#> Equation y2:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  1.09235    0.06752   16.18   <2e-16 ***
+#> x2           0.99208    0.06769   14.66   <2e-16 ***
+#> x3           0.86112    0.06909   12.46   <2e-16 ***
+#> Error covariance:
+#>        y1     y2
+#> y1 1.0660 0.1831
+#> y2 0.1831 0.9406
+#> Error correlation:
+#>       y1    y2
+#> y1 1.000 0.183
+#> y2 0.183 1.000
+#> 
+#> == Class 2 (prior share 0.449, posterior share 0.449) ==
+#> Equation y1:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  1.58187    0.06708  23.583  < 2e-16 ***
+#> x1           0.45382    0.05895   7.698 1.38e-14 ***
+#> Equation y2:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept) -0.89566    0.06489 -13.804   <2e-16 ***
+#> x2          -0.51949    0.05792  -8.970   <2e-16 ***
+#> x3          -0.02911    0.06042  -0.482     0.63    
+#> Error covariance:
+#>         y1      y2
+#> y1  0.6312 -0.2248
+#> y2 -0.2248  0.6173
+#> Error correlation:
+#>       y1    y2
+#> y1  1.00 -0.36
+#> y2 -0.36  1.00
+#> 
+#> == Class membership (log-odds against Class 2) ==
+#> Class 1:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)   0.1303     0.1305   0.999    0.318    
+#> z             1.2002     0.1491   8.050 8.31e-16 ***
+#> 
+#> Log-likelihood: -1222.247 (df = 18)
+#> AIC: 2480.493   BIC: 2552.339   ICL: 2622.845
+#> Entropy: 35.25   relative entropy: 0.8729
+#> Best log-likelihood reached by 3 of 3 starts
+#> ---
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+```
+
+## One class: SUR and random-parameters SUR
+
+With `classes = 1` the third part disappears: there are no latent
+classes and no membership model, and the model is an ordinary SUR
+system, estimated by maximum likelihood (iterated feasible GLS).
+Everything else in this vignette still applies to it: equation-specific
+regressors, restrictions, covariance structures, weights, missing
+responses and heavy-tailed errors. Adding `rpar_formula` gives a
+random-parameters SUR (see
+[`vignette("random-parameters")`](https://jwood-iastate.github.io/flexSUR/articles/random-parameters.md)).
+
+The one-class model is the baseline for a latent class model. Here it
+pools the two classes, and the information criteria prefer two classes
+by a wide margin:
+
+``` r
+
+m_sur <- lcsur(f, d, classes = 1)
+summary(m_sur)
+#> Latent class seemingly unrelated regression
+#> Call: lcsur(formula = f, data = d, classes = 1)
+#> 1 class, 2 equations, covariance "unrestricted", 400 units
+#> Standard errors: hessian
+#> 
+#> == Class 1 ==
+#> Equation y1:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  0.20032    0.07757   2.583   0.0098 ** 
+#> x1           0.56867    0.06673   8.521   <2e-16 ***
+#> Equation y2:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  0.22375    0.07929   2.822 0.004772 ** 
+#> x2           0.25237    0.06907   3.654 0.000258 ***
+#> x3           0.35758    0.07019   5.095 3.49e-07 ***
+#> Error covariance:
+#>        y1     y2
+#> y1  2.403 -1.270
+#> y2 -1.270  2.513
+#> Error correlation:
+#>        y1     y2
+#> y1  1.000 -0.517
+#> y2 -0.517  1.000
+#> 
+#> Log-likelihood: -1432.649 (df = 8)
+#> AIC: 2881.298   BIC: 2913.23   ICL: 2913.23
+#> ---
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+c(SUR = BIC(m_sur), "LC-SUR" = BIC(m0))
+#>      SUR   LC-SUR 
+#> 2913.230 2552.339
 ```
 
 ## Equations that differ between classes

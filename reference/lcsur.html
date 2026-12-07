@@ -723,62 +723,158 @@ R package version 1.0.0, <a href="https://github.com/jwood-iastate/flexCountReg"
 
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Daily distance and travel time of adults (2025 NHTS): a SUR system</span></span></span>
-<span class="r-in"><span><span class="co"># in which each equation has its own regressors</span></span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># Daily distance and travel time of adults (2025 NHTS). With one class</span></span></span>
+<span class="r-in"><span><span class="co"># there are no latent classes: an ordinary SUR system, in which each</span></span></span>
+<span class="r-in"><span><span class="co"># equation has its own regressors</span></span></span>
 <span class="r-in"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span></span>
 <span class="r-in"><span>          <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lcsur</span><span class="op">(</span><span class="va">f</span>, data <span class="op">=</span> <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit</span></span></span>
+<span class="r-in"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu">lcsur</span><span class="op">(</span><span class="va">f</span>, data <span class="op">=</span> <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">1</span>,</span></span>
+<span class="r-in"><span>             group_var <span class="op">=</span> <span class="st">"household"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Latent class seemingly unrelated regression</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Call: lcsur(formula = f, data = nhts_travel, classes = 1)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 class, 2 equations, covariance "unrestricted", 2547 units</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: -6492.725 (df = 10)   AIC: 13005.45   BIC: 13063.88</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Class 1</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Equation log_miles:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)      worker      driver       rural </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      2.0670      0.2643      0.5833      0.3469 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Equation log_minutes:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)      worker        rail </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      3.9835      0.1383      0.1282 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Error covariance:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles      1.6831      0.8836</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes    0.8836      0.7973</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Call: lcsur(formula = f, data = nhts_travel, classes = 1, group_var = "household")</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 class, 2 equations, covariance "unrestricted", 1500 units (2547 rows)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Standard errors: hessian</span>
-<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/stats/sigma.html" class="external-link">sigma</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"correlation"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> $`Class 1`</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles   1.0000000   0.7627013</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes 0.7627013   1.0000000</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> == Class 1 ==</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation log_miles:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  2.06704    0.08029  25.745  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> worker       0.26433    0.05514   4.794 1.63e-06 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> driver       0.58332    0.07365   7.920 2.37e-15 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rural        0.34690    0.04259   8.145 3.78e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation log_minutes:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  3.98350    0.03157 126.163  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> worker       0.13834    0.03778   3.662 0.000251 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rail         0.12824    0.02773   4.624 3.77e-06 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error covariance:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles      1.6830      0.8836</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes    0.8836      0.7973</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error correlation:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles       1.000       0.763</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes     0.763       1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: -6492.725 (df = 10)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: 13005.45   BIC: 13058.58   ICL: 13058.58</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Two classes of households: the adults of a household share a class,</span></span></span>
 <span class="r-in"><span><span class="co"># whose probabilities depend on the number of household vehicles</span></span></span>
 <span class="r-in"><span><span class="va">fit2</span> <span class="op">&lt;-</span> <span class="fu">lcsur</span><span class="op">(</span><span class="va">f</span>, data <span class="op">=</span> <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span></span>
 <span class="r-in"><span>              membership <span class="op">=</span> <span class="op">~</span> <span class="va">hh_vehicles</span>, group_var <span class="op">=</span> <span class="st">"household"</span>,</span></span>
 <span class="r-in"><span>              n_starts <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">fit2</span><span class="op">$</span><span class="va">class_sizes</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   component   label prior_mean posterior_sum posterior_share modal small</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1 Class 1  0.7160477     1074.0716       0.7160477  1131 FALSE</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2         2 Class 2  0.2839523      425.9284       0.2839523   369 FALSE</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Latent class seemingly unrelated regression</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Call: lcsur(formula = f, data = nhts_travel, classes = 2, membership = ~hh_vehicles, </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       group_var = "household", n_starts = 2, seed = 1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 classes, 2 equations, covariance "unrestricted", 1500 units (2547 rows)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Standard errors: hessian</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> == Class 1 (prior share 0.716, posterior share 0.716) ==</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation log_miles:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  3.09387    0.07476  41.383  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> worker       0.15216    0.05492   2.771  0.00559 ** </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> driver       0.05211    0.06027   0.865  0.38727    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rural        0.23852    0.02576   9.260  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation log_minutes:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  4.18108    0.03647 114.640  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> worker       0.06716    0.04133   1.625    0.104    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rail         0.10140    0.02033   4.988 6.09e-07 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error covariance:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles      0.9940      0.6841</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes    0.6841      0.5671</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error correlation:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles       1.000       0.911</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes     0.911       1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> == Class 2 (prior share 0.284, posterior share 0.284) ==</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation log_miles:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)   0.8855     0.1539   5.753 8.78e-09 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> worker        0.3677     0.1206   3.048   0.0023 ** </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> driver        0.6101     0.1492   4.089 4.33e-05 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rural         0.1521     0.1556   0.978   0.3282    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation log_minutes:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  3.51521    0.07833  44.878   &lt;2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> worker       0.24272    0.09398   2.583   0.0098 ** </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> rail         0.18096    0.08303   2.179   0.0293 *  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error covariance:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles      1.8280      0.8412</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes    0.8412      1.2090</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error correlation:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             log_miles log_minutes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_miles       1.000       0.566</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_minutes     0.566       1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> == Class membership (log-odds against Class 2) ==</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Class 1:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>             Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept) -0.07390    0.16453  -0.449    0.653    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> hh_vehicles  0.52933    0.07913   6.689 2.24e-11 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: -5710.199 (df = 22)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: 11464.4   BIC: 11581.29   ICL: 12245.17</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Entropy: 331.9   relative entropy: 0.6807</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Best log-likelihood reached by 2 of 2 starts</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>SUR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>, <span class="st">"LC-SUR"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit2</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      SUR   LC-SUR </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13058.58 11581.29 </span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># Quarterly budget shares of consumer units (2025 CE Interview), with</span></span></span>
-<span class="r-in"><span><span class="co"># a unit-specific (random) slope on log total spending for groceries</span></span></span>
+<span class="r-in"><span><span class="co"># Quarterly budget shares of consumer units (2025 CE Interview). One</span></span></span>
+<span class="r-in"><span><span class="co"># class with a unit-specific (random) slope on log total spending for</span></span></span>
+<span class="r-in"><span><span class="co"># groceries: a random-parameters SUR</span></span></span>
 <span class="r-in"><span><span class="va">fit3</span> <span class="op">&lt;-</span> <span class="fu">lcsur</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">w_food</span> <span class="op">~</span> <span class="va">log_exp</span> <span class="op">+</span> <span class="va">log_size</span>,</span></span>
 <span class="r-in"><span>                   <span class="va">w_housing</span> <span class="op">~</span> <span class="va">log_exp</span> <span class="op">+</span> <span class="va">log_size</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>              data <span class="op">=</span> <span class="va">ce_budget</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"cu"</span>,</span></span>
 <span class="r-in"><span>              rpar_formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>w_food <span class="op">=</span> <span class="op">~</span> <span class="va">log_exp</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="fu"><a href="rpar_summary.html">rpar_summary</a></span><span class="op">(</span><span class="va">fit3</span><span class="op">)</span><span class="op">$</span><span class="va">terms</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   component   label equation    term distribution    location location_se</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1         1 Class 1   w_food log_exp       normal -0.06153679 0.002908812</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         scale     scale_se        mean     mean_se          sd        sd_se</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 0.005813758 0.0002119211 -0.06153679 0.002908812 0.005813758 0.0002119211</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>        median   median_se         p05      p05_se         p95      p95_se</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 -0.06153679 0.002908812 -0.07109957 0.002880192 -0.05197401 0.002978236</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   share_positive share_positive_se at_boundary</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1    1.75482e-26      1.262334e-25       FALSE</span>
+<span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit3</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Latent class seemingly unrelated regression</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Call: lcsur(formula = list(w_food ~ log_exp + log_size, w_housing ~ log_exp + </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       log_size), data = ce_budget, classes = 1, group_var = "cu", rpar_formula = list(w_food = ~log_exp), </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       seed = 1)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1 class, 2 equations, covariance "unrestricted", 1000 units (2451 rows)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Standard errors: hessian</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Random parameters: normal, uncorrelated; analytic engine (exact likelihood)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> == Class 1 ==</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation w_food:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  0.713178   0.027000  26.414   &lt;2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_exp     -0.061537   0.002909 -21.155   &lt;2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_size     0.041161   0.004267   9.647   &lt;2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Equation w_housing:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              Estimate Std. Error z value Pr(&gt;|z|)    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (Intercept)  0.614682   0.040634  15.127  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_exp     -0.023364   0.004345  -5.378 7.54e-08 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> log_size    -0.056476   0.005775  -9.779  &lt; 2e-16 ***</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Random parameters:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                    Mean Std. Error       SD Std. Error</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> w_food:log_exp -0.06154   0.002909 0.005814  0.0002119</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error covariance:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>              w_food w_housing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> w_food     0.003898 -0.003135</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> w_housing -0.003135  0.020140</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Error correlation:</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           w_food w_housing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> w_food     1.000    -0.354</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> w_housing -0.354     1.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 4205.716 (df = 10)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> AIC: -8391.433   BIC: -8342.355   ICL: -8342.355</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> ---</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -13,6 +13,17 @@ by direct maximization of the log-likelihood.
 
 ## Details
 
+With one class (`classes = 1`) there are no latent classes and no
+membership model:
+[`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
+then fits an ordinary SUR system by maximum likelihood (iterated
+feasible GLS) or, with `rpar_formula`, a random-parameters SUR. These
+one-class fits are the natural baselines for latent class models,
+compared with the same tools
+([`select_classes()`](https://jwood-iastate.github.io/flexSUR/reference/select_classes.md),
+[`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md),
+[`stats::BIC()`](https://rdrr.io/r/stats/AIC.html)).
+
 The package is under development. Its estimation functions are added in
 phases; see `NEWS.md` for what is available.
 

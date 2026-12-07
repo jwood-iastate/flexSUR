@@ -133,11 +133,11 @@ Cambridge University Press, Cambridge.
 <span class="r-in"><span>                  <span class="va">w_housing</span> <span class="op">~</span> <span class="va">log_exp</span> <span class="op">+</span> <span class="va">log_size</span><span class="op">)</span>,</span></span>
 <span class="r-in"><span>             <span class="va">ce_budget</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"cu"</span>,</span></span>
 <span class="r-in"><span>             rpar_formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>w_food <span class="op">=</span> <span class="op">~</span> <span class="va">log_exp</span><span class="op">)</span>, rpardists <span class="op">=</span> <span class="st">"t"</span>,</span></span>
-<span class="r-in"><span>             rpar_draws <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
+<span class="r-in"><span>             rpar_draws <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">check_draws</span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Simulation check: 100 -&gt; 200 draws (new draw seed)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 4152.887228 -&gt; 4154.280207 (change 1.393)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Largest relative change: estimates 0.003406, standard errors 5.419e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Simulation check: 50 -&gt; 100 draws (new draw seed)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Log-likelihood: 4146.485692 -&gt; 4152.595126 (change 6.109)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Largest relative change: estimates 0.0002355, standard errors 7.227e-05</span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

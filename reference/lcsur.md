@@ -671,60 +671,156 @@ Statistical Association*, **57**(298), 348–368.
 ## Examples
 
 ``` r
-# Daily distance and travel time of adults (2025 NHTS): a SUR system
-# in which each equation has its own regressors
+# Daily distance and travel time of adults (2025 NHTS). With one class
+# there are no latent classes: an ordinary SUR system, in which each
+# equation has its own regressors
 f <- list(log_miles ~ worker + driver + rural,
           log_minutes ~ worker + rail)
-fit <- lcsur(f, data = nhts_travel, classes = 1)
-fit
+fit <- lcsur(f, data = nhts_travel, classes = 1,
+             group_var = "household")
+summary(fit)
 #> Latent class seemingly unrelated regression
-#> Call: lcsur(formula = f, data = nhts_travel, classes = 1)
-#> 1 class, 2 equations, covariance "unrestricted", 2547 units
-#> Log-likelihood: -6492.725 (df = 10)   AIC: 13005.45   BIC: 13063.88
-#> 
-#> Class 1
-#>   Equation log_miles:
-#> (Intercept)      worker      driver       rural 
-#>      2.0670      0.2643      0.5833      0.3469 
-#>   Equation log_minutes:
-#> (Intercept)      worker        rail 
-#>      3.9835      0.1383      0.1282 
-#>   Error covariance:
-#>             log_miles log_minutes
-#> log_miles      1.6831      0.8836
-#> log_minutes    0.8836      0.7973
-#> 
+#> Call: lcsur(formula = f, data = nhts_travel, classes = 1, group_var = "household")
+#> 1 class, 2 equations, covariance "unrestricted", 1500 units (2547 rows)
 #> Standard errors: hessian
-sigma(fit, type = "correlation")
-#> $`Class 1`
-#>             log_miles log_minutes
-#> log_miles   1.0000000   0.7627013
-#> log_minutes 0.7627013   1.0000000
 #> 
+#> == Class 1 ==
+#> Equation log_miles:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  2.06704    0.08029  25.745  < 2e-16 ***
+#> worker       0.26433    0.05514   4.794 1.63e-06 ***
+#> driver       0.58332    0.07365   7.920 2.37e-15 ***
+#> rural        0.34690    0.04259   8.145 3.78e-16 ***
+#> Equation log_minutes:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  3.98350    0.03157 126.163  < 2e-16 ***
+#> worker       0.13834    0.03778   3.662 0.000251 ***
+#> rail         0.12824    0.02773   4.624 3.77e-06 ***
+#> Error covariance:
+#>             log_miles log_minutes
+#> log_miles      1.6830      0.8836
+#> log_minutes    0.8836      0.7973
+#> Error correlation:
+#>             log_miles log_minutes
+#> log_miles       1.000       0.763
+#> log_minutes     0.763       1.000
+#> 
+#> Log-likelihood: -6492.725 (df = 10)
+#> AIC: 13005.45   BIC: 13058.58   ICL: 13058.58
+#> ---
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 
 # Two classes of households: the adults of a household share a class,
 # whose probabilities depend on the number of household vehicles
 fit2 <- lcsur(f, data = nhts_travel, classes = 2,
               membership = ~ hh_vehicles, group_var = "household",
               n_starts = 2, seed = 1)
-fit2$class_sizes
-#>   component   label prior_mean posterior_sum posterior_share modal small
-#> 1         1 Class 1  0.7160477     1074.0716       0.7160477  1131 FALSE
-#> 2         2 Class 2  0.2839523      425.9284       0.2839523   369 FALSE
+summary(fit2)
+#> Latent class seemingly unrelated regression
+#> Call: lcsur(formula = f, data = nhts_travel, classes = 2, membership = ~hh_vehicles, 
+#>       group_var = "household", n_starts = 2, seed = 1)
+#> 2 classes, 2 equations, covariance "unrestricted", 1500 units (2547 rows)
+#> Standard errors: hessian
+#> 
+#> == Class 1 (prior share 0.716, posterior share 0.716) ==
+#> Equation log_miles:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  3.09387    0.07476  41.383  < 2e-16 ***
+#> worker       0.15216    0.05492   2.771  0.00559 ** 
+#> driver       0.05211    0.06027   0.865  0.38727    
+#> rural        0.23852    0.02576   9.260  < 2e-16 ***
+#> Equation log_minutes:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  4.18108    0.03647 114.640  < 2e-16 ***
+#> worker       0.06716    0.04133   1.625    0.104    
+#> rail         0.10140    0.02033   4.988 6.09e-07 ***
+#> Error covariance:
+#>             log_miles log_minutes
+#> log_miles      0.9940      0.6841
+#> log_minutes    0.6841      0.5671
+#> Error correlation:
+#>             log_miles log_minutes
+#> log_miles       1.000       0.911
+#> log_minutes     0.911       1.000
+#> 
+#> == Class 2 (prior share 0.284, posterior share 0.284) ==
+#> Equation log_miles:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)   0.8855     0.1539   5.753 8.78e-09 ***
+#> worker        0.3677     0.1206   3.048   0.0023 ** 
+#> driver        0.6101     0.1492   4.089 4.33e-05 ***
+#> rural         0.1521     0.1556   0.978   0.3282    
+#> Equation log_minutes:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  3.51521    0.07833  44.878   <2e-16 ***
+#> worker       0.24272    0.09398   2.583   0.0098 ** 
+#> rail         0.18096    0.08303   2.179   0.0293 *  
+#> Error covariance:
+#>             log_miles log_minutes
+#> log_miles      1.8280      0.8412
+#> log_minutes    0.8412      1.2090
+#> Error correlation:
+#>             log_miles log_minutes
+#> log_miles       1.000       0.566
+#> log_minutes     0.566       1.000
+#> 
+#> == Class membership (log-odds against Class 2) ==
+#> Class 1:
+#>             Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept) -0.07390    0.16453  -0.449    0.653    
+#> hh_vehicles  0.52933    0.07913   6.689 2.24e-11 ***
+#> 
+#> Log-likelihood: -5710.199 (df = 22)
+#> AIC: 11464.4   BIC: 11581.29   ICL: 12245.17
+#> Entropy: 331.9   relative entropy: 0.6807
+#> Best log-likelihood reached by 2 of 2 starts
+#> ---
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+c(SUR = BIC(fit), "LC-SUR" = BIC(fit2))
+#>      SUR   LC-SUR 
+#> 13058.58 11581.29 
 
-# Quarterly budget shares of consumer units (2025 CE Interview), with
-# a unit-specific (random) slope on log total spending for groceries
+# Quarterly budget shares of consumer units (2025 CE Interview). One
+# class with a unit-specific (random) slope on log total spending for
+# groceries: a random-parameters SUR
 fit3 <- lcsur(list(w_food ~ log_exp + log_size,
                    w_housing ~ log_exp + log_size),
               data = ce_budget, classes = 1, group_var = "cu",
               rpar_formula = list(w_food = ~ log_exp), seed = 1)
-rpar_summary(fit3)$terms
-#>   component   label equation    term distribution    location location_se
-#> 1         1 Class 1   w_food log_exp       normal -0.06153679 0.002908812
-#>         scale     scale_se        mean     mean_se          sd        sd_se
-#> 1 0.005813758 0.0002119211 -0.06153679 0.002908812 0.005813758 0.0002119211
-#>        median   median_se         p05      p05_se         p95      p95_se
-#> 1 -0.06153679 0.002908812 -0.07109957 0.002880192 -0.05197401 0.002978236
-#>   share_positive share_positive_se at_boundary
-#> 1    1.75482e-26      1.262334e-25       FALSE
+summary(fit3)
+#> Latent class seemingly unrelated regression
+#> Call: lcsur(formula = list(w_food ~ log_exp + log_size, w_housing ~ log_exp + 
+#>       log_size), data = ce_budget, classes = 1, group_var = "cu", rpar_formula = list(w_food = ~log_exp), 
+#>       seed = 1)
+#> 1 class, 2 equations, covariance "unrestricted", 1000 units (2451 rows)
+#> Standard errors: hessian
+#> Random parameters: normal, uncorrelated; analytic engine (exact likelihood)
+#> 
+#> == Class 1 ==
+#> Equation w_food:
+#>              Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  0.713178   0.027000  26.414   <2e-16 ***
+#> log_exp     -0.061537   0.002909 -21.155   <2e-16 ***
+#> log_size     0.041161   0.004267   9.647   <2e-16 ***
+#> Equation w_housing:
+#>              Estimate Std. Error z value Pr(>|z|)    
+#> (Intercept)  0.614682   0.040634  15.127  < 2e-16 ***
+#> log_exp     -0.023364   0.004345  -5.378 7.54e-08 ***
+#> log_size    -0.056476   0.005775  -9.779  < 2e-16 ***
+#> Random parameters:
+#>                    Mean Std. Error       SD Std. Error
+#> w_food:log_exp -0.06154   0.002909 0.005814  0.0002119
+#> Error covariance:
+#>              w_food w_housing
+#> w_food     0.003898 -0.003135
+#> w_housing -0.003135  0.020140
+#> Error correlation:
+#>           w_food w_housing
+#> w_food     1.000    -0.354
+#> w_housing -0.354     1.000
+#> 
+#> Log-likelihood: 4205.716 (df = 10)
+#> AIC: -8391.433   BIC: -8342.355   ICL: -8342.355
+#> ---
+#> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```

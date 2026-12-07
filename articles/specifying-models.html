@@ -89,6 +89,8 @@ class;</li>
 <li>the <strong>class-membership model</strong>: a multinomial logit on
 concomitant variables, which need not appear in the equations.</li>
 </ol>
+<p>With one class only the first two parts remain, and the model is an
+ordinary SUR system (see below).</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/jwood-iastate/flexSUR" class="external-link">flexSUR</a></span><span class="op">)</span></span></code></pre></div>
 <p>We simulate data where the classes share the slope of <code>x1</code>
@@ -121,15 +123,112 @@ responses of the other equations) and <code>-1</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span> <span class="op">+</span> <span class="va">x3</span><span class="op">)</span></span>
 <span><span class="va">m0</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m0</span>, <span class="st">"regression"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; Component1:y1:(Intercept)          Component1:y1:x1 Component1:y2:(Intercept) </span></span>
-<span><span class="co">#&gt;               -0.91607456                0.54827930                1.09234991 </span></span>
-<span><span class="co">#&gt;          Component1:y2:x2          Component1:y2:x3 Component2:y1:(Intercept) </span></span>
-<span><span class="co">#&gt;                0.99207989                0.86112397                1.58187428 </span></span>
-<span><span class="co">#&gt;          Component2:y1:x1 Component2:y2:(Intercept)          Component2:y2:x2 </span></span>
-<span><span class="co">#&gt;                0.45381539               -0.89566107               -0.51949458 </span></span>
-<span><span class="co">#&gt;          Component2:y2:x3 </span></span>
-<span><span class="co">#&gt;               -0.02911338</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">m0</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Latent class seemingly unrelated regression</span></span>
+<span><span class="co">#&gt; Call: lcsur(formula = f, data = d, classes = 2, membership = ~z, n_starts = 3, </span></span>
+<span><span class="co">#&gt;       seed = 1)</span></span>
+<span><span class="co">#&gt; 2 classes, 2 equations, covariance "unrestricted", 400 units</span></span>
+<span><span class="co">#&gt; Standard errors: hessian</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; == Class 1 (prior share 0.551, posterior share 0.551) ==</span></span>
+<span><span class="co">#&gt; Equation y1:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept) -0.91607    0.07659 -11.961  &lt; 2e-16 ***</span></span>
+<span><span class="co">#&gt; x1           0.54828    0.07436   7.373 1.66e-13 ***</span></span>
+<span><span class="co">#&gt; Equation y2:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  1.09235    0.06752   16.18   &lt;2e-16 ***</span></span>
+<span><span class="co">#&gt; x2           0.99208    0.06769   14.66   &lt;2e-16 ***</span></span>
+<span><span class="co">#&gt; x3           0.86112    0.06909   12.46   &lt;2e-16 ***</span></span>
+<span><span class="co">#&gt; Error covariance:</span></span>
+<span><span class="co">#&gt;        y1     y2</span></span>
+<span><span class="co">#&gt; y1 1.0660 0.1831</span></span>
+<span><span class="co">#&gt; y2 0.1831 0.9406</span></span>
+<span><span class="co">#&gt; Error correlation:</span></span>
+<span><span class="co">#&gt;       y1    y2</span></span>
+<span><span class="co">#&gt; y1 1.000 0.183</span></span>
+<span><span class="co">#&gt; y2 0.183 1.000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; == Class 2 (prior share 0.449, posterior share 0.449) ==</span></span>
+<span><span class="co">#&gt; Equation y1:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  1.58187    0.06708  23.583  &lt; 2e-16 ***</span></span>
+<span><span class="co">#&gt; x1           0.45382    0.05895   7.698 1.38e-14 ***</span></span>
+<span><span class="co">#&gt; Equation y2:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept) -0.89566    0.06489 -13.804   &lt;2e-16 ***</span></span>
+<span><span class="co">#&gt; x2          -0.51949    0.05792  -8.970   &lt;2e-16 ***</span></span>
+<span><span class="co">#&gt; x3          -0.02911    0.06042  -0.482     0.63    </span></span>
+<span><span class="co">#&gt; Error covariance:</span></span>
+<span><span class="co">#&gt;         y1      y2</span></span>
+<span><span class="co">#&gt; y1  0.6312 -0.2248</span></span>
+<span><span class="co">#&gt; y2 -0.2248  0.6173</span></span>
+<span><span class="co">#&gt; Error correlation:</span></span>
+<span><span class="co">#&gt;       y1    y2</span></span>
+<span><span class="co">#&gt; y1  1.00 -0.36</span></span>
+<span><span class="co">#&gt; y2 -0.36  1.00</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; == Class membership (log-odds against Class 2) ==</span></span>
+<span><span class="co">#&gt; Class 1:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)   0.1303     0.1305   0.999    0.318    </span></span>
+<span><span class="co">#&gt; z             1.2002     0.1491   8.050 8.31e-16 ***</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Log-likelihood: -1222.247 (df = 18)</span></span>
+<span><span class="co">#&gt; AIC: 2480.493   BIC: 2552.339   ICL: 2622.845</span></span>
+<span><span class="co">#&gt; Entropy: 35.25   relative entropy: 0.8729</span></span>
+<span><span class="co">#&gt; Best log-likelihood reached by 3 of 3 starts</span></span>
+<span><span class="co">#&gt; ---</span></span>
+<span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="one-class-sur-and-random-parameters-sur">One class: SUR and random-parameters SUR<a class="anchor" aria-label="anchor" href="#one-class-sur-and-random-parameters-sur"></a>
+</h2>
+<p>With <code>classes = 1</code> the third part disappears: there are no
+latent classes and no membership model, and the model is an ordinary SUR
+system, estimated by maximum likelihood (iterated feasible GLS).
+Everything else in this vignette still applies to it: equation-specific
+regressors, restrictions, covariance structures, weights, missing
+responses and heavy-tailed errors. Adding <code>rpar_formula</code>
+gives a random-parameters SUR (see
+<code><a href="../articles/random-parameters.html">vignette("random-parameters")</a></code>).</p>
+<p>The one-class model is the baseline for a latent class model. Here it
+pools the two classes, and the information criteria prefer two classes
+by a wide margin:</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">m_sur</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">m_sur</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Latent class seemingly unrelated regression</span></span>
+<span><span class="co">#&gt; Call: lcsur(formula = f, data = d, classes = 1)</span></span>
+<span><span class="co">#&gt; 1 class, 2 equations, covariance "unrestricted", 400 units</span></span>
+<span><span class="co">#&gt; Standard errors: hessian</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; == Class 1 ==</span></span>
+<span><span class="co">#&gt; Equation y1:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  0.20032    0.07757   2.583   0.0098 ** </span></span>
+<span><span class="co">#&gt; x1           0.56867    0.06673   8.521   &lt;2e-16 ***</span></span>
+<span><span class="co">#&gt; Equation y2:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  0.22375    0.07929   2.822 0.004772 ** </span></span>
+<span><span class="co">#&gt; x2           0.25237    0.06907   3.654 0.000258 ***</span></span>
+<span><span class="co">#&gt; x3           0.35758    0.07019   5.095 3.49e-07 ***</span></span>
+<span><span class="co">#&gt; Error covariance:</span></span>
+<span><span class="co">#&gt;        y1     y2</span></span>
+<span><span class="co">#&gt; y1  2.403 -1.270</span></span>
+<span><span class="co">#&gt; y2 -1.270  2.513</span></span>
+<span><span class="co">#&gt; Error correlation:</span></span>
+<span><span class="co">#&gt;        y1     y2</span></span>
+<span><span class="co">#&gt; y1  1.000 -0.517</span></span>
+<span><span class="co">#&gt; y2 -0.517  1.000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Log-likelihood: -1432.649 (df = 8)</span></span>
+<span><span class="co">#&gt; AIC: 2881.298   BIC: 2913.23   ICL: 2913.23</span></span>
+<span><span class="co">#&gt; ---</span></span>
+<span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>SUR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">m_sur</span><span class="op">)</span>, <span class="st">"LC-SUR"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">m0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      SUR   LC-SUR </span></span>
+<span><span class="co">#&gt; 2913.230 2552.339</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="equations-that-differ-between-classes">Equations that differ between classes<a class="anchor" aria-label="anchor" href="#equations-that-differ-between-classes"></a>
@@ -137,7 +236,7 @@ responses of the other equations) and <code>-1</code>.</p>
 <p><code>class_formula</code> replaces the right-hand side of some
 equations in some classes. Here class 2 drops <code>x3</code> from
 <code>y2</code>:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m1</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>            class_formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Class2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y2 <span class="op">=</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m1</span>, <span class="st">"regression"</span><span class="op">)</span></span>
@@ -159,7 +258,7 @@ decreasing size.)</p>
 <p><code>shared</code> names terms whose coefficients are equal in every
 class; they are reported once, as
 <code>Shared:&lt;equation&gt;:&lt;term&gt;</code>.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>            class_formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Class2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y2 <span class="op">=</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>            shared <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="st">"x1"</span><span class="op">)</span><span class="op">)</span></span>
@@ -178,7 +277,7 @@ class; they are reported once, as
 <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code> (<code>Class&lt;k&gt;</code> and
 <code>Component&lt;k&gt;</code> are interchangeable). Sharing
 <code>x1</code> is the restriction below, and gives the same fit:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m3</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>            class_formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Class2 <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y2 <span class="op">=</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>            restrictions <span class="op">=</span> <span class="st">"Class1:y1:x1 = Class2:y1:x1"</span><span class="op">)</span></span>
@@ -191,7 +290,7 @@ or relate coefficients of different equations;
 coefficients stay in <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>, with their delta-method
 standard errors.</p>
 <p>The nested models can be compared by likelihood ratio tests:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">m2</span>, <span class="va">m1</span>, <span class="va">m0</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Likelihood ratio tests of nested LC-SUR models</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -209,7 +308,7 @@ default), <code>"equal"</code> (one full matrix for all classes),
 <code>"diagonal"</code> (no correlation between the equations within a
 class: separate clusterwise regressions; <span class="citation">DeSarbo
 and Cron (1988)</span>) or <code>"diagonal_equal"</code>.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">covs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"unrestricted"</span>, <span class="st">"equal"</span>, <span class="st">"diagonal"</span>, <span class="st">"diagonal_equal"</span><span class="op">)</span></span>
 <span><span class="va">fits</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/lapply.html" class="external-link">lapply</a></span><span class="op">(</span><span class="va">covs</span>, <span class="kw">function</span><span class="op">(</span><span class="va">cv</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, covariance <span class="op">=</span> <span class="va">cv</span>,</span>
@@ -225,7 +324,7 @@ and Cron (1988)</span>) or <code>"diagonal_equal"</code>.</p>
 <p><code><a href="../reference/sur_test.html">sur_test()</a></code> is the likelihood ratio test of diagonal
 covariance matrices (seemingly unrelated equations versus separate
 regressions):</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/sur_test.html">sur_test</a></span><span class="op">(</span><span class="va">m2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Likelihood ratio test of diagonal error covariance matrices (diagonal</span></span>
@@ -244,13 +343,13 @@ regressions):</p>
 non-reference class, or a list with one formula per non-reference class.
 The reference class (coefficients zero) is the last one unless
 <code>reference</code> says otherwise.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m4</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">m2</span>, reference <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m4</span>, <span class="st">"membership"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Membership:Component2:(Intercept)           Membership:Component2:z </span></span>
 <span><span class="co">#&gt;                        -0.1348844                        -1.2028977</span></span></code></pre></div>
 <p>With three classes, each logit can have its own covariates:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">3</span>, n_starts <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>      membership <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Class1 <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, Class2 <span class="op">=</span> <span class="op">~</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>The membership variables define which rows are complete even with one
@@ -265,7 +364,7 @@ must then be constant within units. <code>weights</code> are frequency
 weights by default; for survey (sampling) weights use
 <code>weight_type = "sampling"</code>, which gives a pseudo-likelihood
 with robust standard errors.</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m5</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">lcsur_example</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>            membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">nobs</a></span><span class="op">(</span><span class="va">m5</span><span class="op">)</span></span>
@@ -286,7 +385,7 @@ with a missing regressor or membership variable are still dropped.
 <code>predict(type = "impute")</code> returns the conditional means of
 the missing responses given the observed ones, averaged over the class
 posteriors.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="va">lcsur_example</span></span>
 <span><span class="va">dm</span><span class="op">$</span><span class="va">y2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">9</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span><span class="va">m6</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">dm</span>, classes <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -311,7 +410,7 @@ McLachlan 2000)</span>. Both are estimated for each class, and
 <code>predict(type = "outlier")</code> (or the <code>.outlier</code>
 column of <code><a href="https://generics.r-lib.org/reference/augment.html" class="external-link">augment()</a></code>) gives each row’s posterior probability
 of being contaminated.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dc</span> <span class="op">&lt;-</span> <span class="va">lcsur_example</span></span>
 <span><span class="va">bad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">50</span>, <span class="fl">101</span>, <span class="fl">140</span>, <span class="fl">175</span><span class="op">)</span></span>
 <span><span class="va">dc</span><span class="op">$</span><span class="va">y1</span><span class="op">[</span><span class="va">bad</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">dc</span><span class="op">$</span><span class="va">y1</span><span class="op">[</span><span class="va">bad</span><span class="op">]</span> <span class="op">+</span> <span class="fl">8</span></span>
@@ -326,7 +425,7 @@ of being contaminated.</p>
 <p>On the travel data (<code><a href="../reference/nhts_travel.html">?nhts_travel</a></code>), a contaminated normal
 error flags adults whose distance or time is unusual given the
 regressors, for example a day with one very long trip:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f_nhts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span>
 <span>               <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span></span>
 <span><span class="va">m_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f_nhts</span>, <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"household"</span><span class="op">)</span></span>
@@ -355,7 +454,7 @@ class’s error covariance (equal, variable or the identity): for example
 those with a common shape but variable orientation depend on the units
 of the responses, so rescale equations measured in different units
 first.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m9</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">lcsur_example</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>            membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>, covariance <span class="op">=</span> <span class="st">"VEV"</span>,</span>
 <span>            n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -372,7 +471,7 @@ distribution in each class, so they inform membership along with the
 responses <span class="citation">(Diani et al. 2022; Perrone and
 Soffritti 2024)</span>. Predictions for units without responses then use
 the class probabilities given these covariates.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m8</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">lcsur_example</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>            membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>, cw_formula <span class="op">=</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>,</span>
 <span>            n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>

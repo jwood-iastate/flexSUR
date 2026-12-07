@@ -83,6 +83,8 @@
 <li>
 <strong>Random parameters</strong>: coefficients can also vary randomly across units within classes. Normal ones are integrated out exactly; lognormal, triangular, uniform and gamma ones use maximum simulated likelihood with Halton draws.</li>
 <li>
+<strong>Special cases</strong>: with one class there are no latent classes, and the model is an ordinary SUR system or, with random parameters, a random-parameters SUR: the natural baselines for a latent class model.</li>
+<li>
 <strong>Panels, weights and missing responses</strong>: units with several rows (a unit’s rows share its class), frequency or sampling weights, and responses missing at random within a row.</li>
 <li>
 <strong>Inference</strong>: observed-information, robust, cluster-robust and bootstrap standard errors; likelihood ratio tests (including boundary cases); a parametric bootstrap test for the number of classes.</li>
@@ -121,39 +123,69 @@
 <span>                  <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span>,</span>
 <span>             data <span class="op">=</span> <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">hh_vehicles</span>,</span>
 <span>             group_var <span class="op">=</span> <span class="st">"household"</span>, n_starts <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">fit</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Latent class seemingly unrelated regression</span></span>
 <span><span class="co">#&gt; Call: lcsur(formula = list(log_miles ~ worker + driver + rural, log_minutes ~ </span></span>
 <span><span class="co">#&gt;       worker + rail), data = nhts_travel, classes = 2, membership = ~hh_vehicles, </span></span>
 <span><span class="co">#&gt;       group_var = "household", n_starts = 5, seed = 1)</span></span>
 <span><span class="co">#&gt; 2 classes, 2 equations, covariance "unrestricted", 1500 units (2547 rows)</span></span>
-<span><span class="co">#&gt; Log-likelihood: -5710.199 (df = 22)   AIC: 11464.4   BIC: 11581.29</span></span>
+<span><span class="co">#&gt; Standard errors: hessian</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Class 1 (share 0.716)</span></span>
-<span><span class="co">#&gt;   Equation log_miles:</span></span>
-<span><span class="co">#&gt; (Intercept)      worker      driver       rural </span></span>
-<span><span class="co">#&gt;      3.0939      0.1522      0.0521      0.2385 </span></span>
-<span><span class="co">#&gt;   Equation log_minutes:</span></span>
-<span><span class="co">#&gt; (Intercept)      worker        rail </span></span>
-<span><span class="co">#&gt;      4.1811      0.0672      0.1014 </span></span>
-<span><span class="co">#&gt;   Error covariance:</span></span>
+<span><span class="co">#&gt; == Class 1 (prior share 0.716, posterior share 0.716) ==</span></span>
+<span><span class="co">#&gt; Equation log_miles:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  3.09387    0.07476  41.383  &lt; 2e-16 ***</span></span>
+<span><span class="co">#&gt; worker       0.15216    0.05492   2.771  0.00559 ** </span></span>
+<span><span class="co">#&gt; driver       0.05211    0.06027   0.865  0.38727    </span></span>
+<span><span class="co">#&gt; rural        0.23852    0.02576   9.260  &lt; 2e-16 ***</span></span>
+<span><span class="co">#&gt; Equation log_minutes:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  4.18108    0.03647 114.640  &lt; 2e-16 ***</span></span>
+<span><span class="co">#&gt; worker       0.06716    0.04133   1.625    0.104    </span></span>
+<span><span class="co">#&gt; rail         0.10140    0.02033   4.988 6.09e-07 ***</span></span>
+<span><span class="co">#&gt; Error covariance:</span></span>
 <span><span class="co">#&gt;             log_miles log_minutes</span></span>
 <span><span class="co">#&gt; log_miles      0.9940      0.6841</span></span>
 <span><span class="co">#&gt; log_minutes    0.6841      0.5671</span></span>
-<span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Class 2 (share 0.284)</span></span>
-<span><span class="co">#&gt;   Equation log_miles:</span></span>
-<span><span class="co">#&gt; (Intercept)      worker      driver       rural </span></span>
-<span><span class="co">#&gt;      0.8855      0.3677      0.6101      0.1521 </span></span>
-<span><span class="co">#&gt;   Equation log_minutes:</span></span>
-<span><span class="co">#&gt; (Intercept)      worker        rail </span></span>
-<span><span class="co">#&gt;      3.5152      0.2427      0.1810 </span></span>
-<span><span class="co">#&gt;   Error covariance:</span></span>
+<span><span class="co">#&gt; Error correlation:</span></span>
 <span><span class="co">#&gt;             log_miles log_minutes</span></span>
-<span><span class="co">#&gt; log_miles      1.8275      0.8412</span></span>
-<span><span class="co">#&gt; log_minutes    0.8412      1.2089</span></span>
+<span><span class="co">#&gt; log_miles       1.000       0.911</span></span>
+<span><span class="co">#&gt; log_minutes     0.911       1.000</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Standard errors: hessian</span></span></code></pre></div>
+<span><span class="co">#&gt; == Class 2 (prior share 0.284, posterior share 0.284) ==</span></span>
+<span><span class="co">#&gt; Equation log_miles:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)   0.8855     0.1539   5.753 8.78e-09 ***</span></span>
+<span><span class="co">#&gt; worker        0.3677     0.1206   3.048   0.0023 ** </span></span>
+<span><span class="co">#&gt; driver        0.6101     0.1492   4.089 4.33e-05 ***</span></span>
+<span><span class="co">#&gt; rural         0.1521     0.1556   0.978   0.3282    </span></span>
+<span><span class="co">#&gt; Equation log_minutes:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  3.51521    0.07833  44.878   &lt;2e-16 ***</span></span>
+<span><span class="co">#&gt; worker       0.24272    0.09398   2.583   0.0098 ** </span></span>
+<span><span class="co">#&gt; rail         0.18096    0.08303   2.179   0.0293 *  </span></span>
+<span><span class="co">#&gt; Error covariance:</span></span>
+<span><span class="co">#&gt;             log_miles log_minutes</span></span>
+<span><span class="co">#&gt; log_miles      1.8280      0.8412</span></span>
+<span><span class="co">#&gt; log_minutes    0.8412      1.2090</span></span>
+<span><span class="co">#&gt; Error correlation:</span></span>
+<span><span class="co">#&gt;             log_miles log_minutes</span></span>
+<span><span class="co">#&gt; log_miles       1.000       0.566</span></span>
+<span><span class="co">#&gt; log_minutes     0.566       1.000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; == Class membership (log-odds against Class 2) ==</span></span>
+<span><span class="co">#&gt; Class 1:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept) -0.07390    0.16453  -0.449    0.653    </span></span>
+<span><span class="co">#&gt; hh_vehicles  0.52933    0.07913   6.689 2.24e-11 ***</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Log-likelihood: -5710.199 (df = 22)</span></span>
+<span><span class="co">#&gt; AIC: 11464.4   BIC: 11581.29   ICL: 12245.17</span></span>
+<span><span class="co">#&gt; Entropy: 331.9   relative entropy: 0.6807</span></span>
+<span><span class="co">#&gt; Best log-likelihood reached by 5 of 5 starts</span></span>
+<span><span class="co">#&gt; ---</span></span>
+<span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
+<p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> gives each class’s equations, error covariance and correlation, its prior share (from the membership model) and posterior share (from the data), then the membership logit and the information criteria. Posterior class probabilities and predictions:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="reference/class_probs.html">class_probs</a></span><span class="op">(</span><span class="va">fit</span>, conditioning <span class="op">=</span> <span class="st">"posterior"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     Class 1     Class 2</span></span>
@@ -171,10 +203,100 @@
 <p>A second real dataset, <code>ce_budget</code> (budget shares of consumer units over up to four quarterly interviews, 2025 Consumer Expenditure Survey), suits random parameters, and <code>lcsur_example</code> is a simulated panel with a known truth. Their help pages show example fits.</p>
 </div>
 <div class="section level2">
+<h2 id="one-class-sur-and-random-parameters-sur">One class: SUR and random-parameters SUR<a class="anchor" aria-label="anchor" href="#one-class-sur-and-random-parameters-sur"></a>
+</h2>
+<p>With <code>classes = 1</code> there are no latent classes and no membership model: <code><a href="reference/lcsur.html">lcsur()</a></code> fits an ordinary SUR system by maximum likelihood (iterated feasible GLS), and adding <code>rpar_formula</code> gives a random-parameters SUR, in which chosen coefficients vary across the units of a panel. These one-class models are the natural baselines for a latent class model, fitted with the same function and compared with the same tools (<code><a href="reference/select_classes.html">select_classes()</a></code>, <code><a href="reference/boot_lrt.html">boot_lrt()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC()</a></code>):</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">sur</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span>
+<span>                  <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span>,</span>
+<span>             data <span class="op">=</span> <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"household"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">sur</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Latent class seemingly unrelated regression</span></span>
+<span><span class="co">#&gt; Call: lcsur(formula = list(log_miles ~ worker + driver + rural, log_minutes ~ </span></span>
+<span><span class="co">#&gt;       worker + rail), data = nhts_travel, classes = 1, group_var = "household")</span></span>
+<span><span class="co">#&gt; 1 class, 2 equations, covariance "unrestricted", 1500 units (2547 rows)</span></span>
+<span><span class="co">#&gt; Standard errors: hessian</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; == Class 1 ==</span></span>
+<span><span class="co">#&gt; Equation log_miles:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  2.06704    0.08029  25.745  &lt; 2e-16 ***</span></span>
+<span><span class="co">#&gt; worker       0.26433    0.05514   4.794 1.63e-06 ***</span></span>
+<span><span class="co">#&gt; driver       0.58332    0.07365   7.920 2.37e-15 ***</span></span>
+<span><span class="co">#&gt; rural        0.34690    0.04259   8.145 3.78e-16 ***</span></span>
+<span><span class="co">#&gt; Equation log_minutes:</span></span>
+<span><span class="co">#&gt;             Estimate Std. Error z value Pr(&gt;|z|)    </span></span>
+<span><span class="co">#&gt; (Intercept)  3.98350    0.03157 126.163  &lt; 2e-16 ***</span></span>
+<span><span class="co">#&gt; worker       0.13834    0.03778   3.662 0.000251 ***</span></span>
+<span><span class="co">#&gt; rail         0.12824    0.02773   4.624 3.77e-06 ***</span></span>
+<span><span class="co">#&gt; Error covariance:</span></span>
+<span><span class="co">#&gt;             log_miles log_minutes</span></span>
+<span><span class="co">#&gt; log_miles      1.6830      0.8836</span></span>
+<span><span class="co">#&gt; log_minutes    0.8836      0.7973</span></span>
+<span><span class="co">#&gt; Error correlation:</span></span>
+<span><span class="co">#&gt;             log_miles log_minutes</span></span>
+<span><span class="co">#&gt; log_miles       1.000       0.763</span></span>
+<span><span class="co">#&gt; log_minutes     0.763       1.000</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Log-likelihood: -6492.725 (df = 10)</span></span>
+<span><span class="co">#&gt; AIC: 13005.45   BIC: 13058.58   ICL: 13058.58</span></span>
+<span><span class="co">#&gt; ---</span></span>
+<span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>SUR <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">sur</span><span class="op">)</span>, <span class="st">"LC-SUR"</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      SUR   LC-SUR </span></span>
+<span><span class="co">#&gt; 13058.58 11581.29</span></span></code></pre></div>
+<p>The two classes fit far better than the single SUR system. The pooled error correlation of distance and time (0.76) mixes a class in which the two move almost together (0.91) with one in which they are looser (0.57).</p>
+</div>
+<div class="section level2">
+<h2 id="tidymodels">tidymodels<a class="anchor" aria-label="anchor" href="#tidymodels"></a>
+</h2>
+<p><code><a href="reference/lcsur_reg.html">lcsur_reg()</a></code> is a parsnip model specification, so LC-SUR models fit into tidymodels workflows. The number of classes is its main argument (and can be tuned); every other argument of <code><a href="reference/lcsur.html">lcsur()</a></code> is an engine argument, with equation-specific regressors in <code>equations</code>. In a workflow, the panel identifier and the membership covariates must be predictors, so they reach the model:</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tidymodels/parsnip" class="external-link">parsnip</a></span><span class="op">)</span></span>
+<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/tidymodels/workflows" class="external-link">workflows</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/lcsur_reg.html">lcsur_reg</a></span><span class="op">(</span>classes <span class="op">=</span> <span class="fl">2</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://parsnip.tidymodels.org/reference/set_engine.html" class="external-link">set_engine</a></span><span class="op">(</span><span class="st">"flexSUR"</span>,</span>
+<span>             equations <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span>
+<span>                              <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span>,</span>
+<span>             membership <span class="op">=</span> <span class="op">~</span> <span class="va">hh_vehicles</span>, group_var <span class="op">=</span> <span class="st">"household"</span>,</span>
+<span>             n_starts <span class="op">=</span> <span class="fl">5</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">wf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://workflows.tidymodels.org/reference/workflow.html" class="external-link">workflow</a></span><span class="op">(</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://workflows.tidymodels.org/reference/add_variables.html" class="external-link">add_variables</a></span><span class="op">(</span>outcomes <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">log_miles</span>, <span class="va">log_minutes</span><span class="op">)</span>,</span>
+<span>                predictors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">worker</span>, <span class="va">driver</span>, <span class="va">rural</span>, <span class="va">rail</span>, <span class="va">hh_vehicles</span>,</span>
+<span>                               <span class="va">household</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://workflows.tidymodels.org/reference/add_model.html" class="external-link">add_model</a></span><span class="op">(</span><span class="va">spec</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">wf_fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://generics.r-lib.org/reference/fit.html" class="external-link">fit</a></span><span class="op">(</span><span class="va">wf</span>, data <span class="op">=</span> <span class="va">nhts_travel</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">wf_fit</span>, new_data <span class="op">=</span> <span class="va">nhts_travel</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, <span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 3 × 2</span></span>
+<span><span class="co">#&gt;   .pred_log_miles .pred_log_minutes</span></span>
+<span><span class="co">#&gt;             &lt;dbl&gt;             &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1            2.91              4.24</span></span>
+<span><span class="co">#&gt; 2            2.91              4.24</span></span>
+<span><span class="co">#&gt; 3            2.74              4.19</span></span></code></pre></div>
+<p>The fitted model is the same as <code>fit</code> above, and its tidy summary is one row per parameter:</p>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">fit_engine</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://hardhat.tidymodels.org/reference/hardhat-extract.html" class="external-link">extract_fit_engine</a></span><span class="op">(</span><span class="va">wf_fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/all.equal.html" class="external-link">all.equal</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit_engine</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] TRUE</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy</a></span><span class="op">(</span><span class="va">fit_engine</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"estimate"</span>, <span class="st">"std.error"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
+<span><span class="co">#&gt; # A tibble: 6 × 4</span></span>
+<span><span class="co">#&gt;   term                               estimate std.error  p.value</span></span>
+<span><span class="co">#&gt;   &lt;chr&gt;                                 &lt;dbl&gt;     &lt;dbl&gt;    &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1 Component1:log_miles:(Intercept)     3.09      0.0748 0       </span></span>
+<span><span class="co">#&gt; 2 Component1:log_miles:worker          0.152     0.0549 5.59e- 3</span></span>
+<span><span class="co">#&gt; 3 Component1:log_miles:driver          0.0521    0.0603 3.87e- 1</span></span>
+<span><span class="co">#&gt; 4 Component1:log_miles:rural           0.239     0.0258 2.04e-20</span></span>
+<span><span class="co">#&gt; 5 Component1:log_minutes:(Intercept)   4.18      0.0365 0       </span></span>
+<span><span class="co">#&gt; 6 Component1:log_minutes:worker        0.0672    0.0413 1.04e- 1</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="learning-more">Learning more<a class="anchor" aria-label="anchor" href="#learning-more"></a>
 </h2>
 <p>The vignettes cover getting started, specifying models, random parameters within classes, choosing the number of classes, inference and prediction, numerical reliability, and the relation to other software:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/browseVignettes.html" class="external-link">browseVignettes</a></span><span class="op">(</span><span class="st">"flexSUR"</span><span class="op">)</span></span></code></pre></div>
 </div>
 </div>

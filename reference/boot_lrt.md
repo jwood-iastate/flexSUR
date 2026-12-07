@@ -67,19 +67,19 @@ the Royal Statistical Society: Series C (Applied Statistics)*,
 
 ``` r
 # \donttest{
-# One versus two classes on the first 300 households; B is far too
+# One versus two classes on the first 200 households; B is far too
 # small for practice (use 99 or more)
-d <- nhts_travel[nhts_travel$household <= 300, ]
+d <- nhts_travel[nhts_travel$household <= 200, ]
 f <- list(log_miles ~ worker + driver, log_minutes ~ worker)
 m1 <- lcsur(f, d, classes = 1, group_var = "household")
 m2 <- lcsur(f, d, classes = 2, group_var = "household", n_starts = 1,
             seed = 1)
-boot_lrt(m1, m2, B = 4, n_starts = 1, seed = 1)
+boot_lrt(m1, m2, B = 3, n_starts = 1, seed = 1)
 #> 
 #>  Parametric bootstrap likelihood ratio test
 #> 
 #> data:  m1 vs m2
-#> LR = 302.83, B = 4, p-value = 0.2
+#> LR = 257.43, B = 3, p-value = 0.25
 #> 
 # }
 ```

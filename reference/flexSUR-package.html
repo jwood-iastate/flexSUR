@@ -102,7 +102,13 @@ log-likelihood.</p>
 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>The package is under development. Its estimation functions are added in
+    <p>With one class (<code>classes = 1</code>) there are no latent classes and no
+membership model: <code><a href="lcsur.html">lcsur()</a></code> then fits an ordinary SUR system by maximum
+likelihood (iterated feasible GLS) or, with <code>rpar_formula</code>, a
+random-parameters SUR. These one-class fits are the natural baselines for
+latent class models, compared with the same tools (<code><a href="select_classes.html">select_classes()</a></code>,
+<code><a href="boot_lrt.html">boot_lrt()</a></code>, <code><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">stats::BIC()</a></code>).</p>
+<p>The package is under development. Its estimation functions are added in
 phases; see <code>NEWS.md</code> for what is available.</p>
     </div>
     <div class="section level2">
