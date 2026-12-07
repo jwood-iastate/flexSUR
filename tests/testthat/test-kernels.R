@@ -79,19 +79,22 @@ krn_expect_same <- function(ab, prob, th, info) {
   a <- ab$c
   b <- ab$r
   expect_false(is.null(a), info = info)
-  expect_equal(a$ll_i, b$ll_i, tolerance = 1e-10, info = info)
-  expect_equal(a$tau, b$tau, tolerance = 1e-10, info = info)
-  if (!is.null(a$Q)) expect_equal(a$Q, b$Q, tolerance = 1e-10, info = info)
+  # The compiled and R versions add in different orders, and compilers
+  # may fuse multiply-adds (gcc on Linux does), so they agree to about
+  # 1e-9, not to the last digit.
+  expect_equal(a$ll_i, b$ll_i, tolerance = 1e-8, info = info)
+  expect_equal(a$tau, b$tau, tolerance = 1e-8, info = info)
+  if (!is.null(a$Q)) expect_equal(a$Q, b$Q, tolerance = 1e-8, info = info)
   for (k in seq_len(prob$K)) {
     if (is.null(b$rp[[k]])) next
     for (el in c("corr", "bhat", "Vhat", "vhat", "Cinv", "m1", "m2", "Lsc",
                  "bext", "W")) {
-      expect_equal(a$rp[[k]][[el]], b$rp[[k]][[el]], tolerance = 1e-10,
+      expect_equal(a$rp[[k]][[el]], b$rp[[k]][[el]], tolerance = 1e-8,
                    info = paste(info, "class", k, el))
     }
   }
   expect_equal(.fsur_scores(th, prob, a), .fsur_scores(th, prob, b),
-               tolerance = 1e-9, info = paste(info, "scores"))
+               tolerance = 1e-8, info = paste(info, "scores"))
 }
 
 test_that("the compiled kernels equal their R references", {
