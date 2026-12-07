@@ -75,9 +75,9 @@
 <p>flexSUR estimates latent class (finite mixture) seemingly unrelated regression models: several continuous outcomes, each with its own regression equation and regressors, whose errors are correlated within each latent class. Specifically:</p>
 <ul>
 <li>
-<strong>Equations</strong> can differ by outcome and by class, with coefficients shared across classes and linear restrictions.</li>
+<strong>Equations</strong> can differ by outcome and by class, with coefficients shared across classes, linear restrictions, and smooth terms (<code>s()</code>, <code>te()</code>) as in generalized additive models.</li>
 <li>
-<strong>Error covariances</strong> can be unrestricted, equal across classes, diagonal, or any of the eigen-decomposition families (as <code>"VEV"</code>); the errors can be normal, contaminated normal or multivariate t within each class, with per-row outlier probabilities.</li>
+<strong>Error covariances</strong> can be unrestricted, equal across classes, diagonal, or any of the 14 eigen-decomposition families (as <code>"VEV"</code>); the errors can be normal, contaminated normal or multivariate t within each class, with per-row outlier probabilities for contaminated normal classes.</li>
 <li>
 <strong>Class membership</strong> follows a multinomial logit on concomitant variables, which can differ by class; cluster-weighted covariates can also inform it through their own distribution in each class.</li>
 <li>
@@ -93,7 +93,7 @@
 <li>
 <strong>Tidy output</strong>: <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code>, <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance()</a></code> and <code><a href="https://generics.r-lib.org/reference/augment.html" class="external-link">augment()</a></code> methods, and a parsnip model (<code><a href="reference/lcsur_reg.html">lcsur_reg()</a></code>) for tidymodels.</li>
 </ul>
-<p>Estimation is by maximum likelihood with an ECM algorithm from many starts, followed by direct maximization. The model extends the seemingly unrelated clusterwise linear regression of Galimberti and Soffritti (2020, <a href="https://doi.org/10.1007/s11634-019-00369-4" class="external-link uri">https://doi.org/10.1007/s11634-019-00369-4</a>).</p>
+<p>Estimation is by maximum likelihood with an ECM algorithm from many starts (optionally on several cores), followed by direct maximization. The model extends the seemingly unrelated clusterwise linear regression of Galimberti and Soffritti (2020, <a href="https://doi.org/10.1007/s11634-019-00369-4" class="external-link uri">https://doi.org/10.1007/s11634-019-00369-4</a>).</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>

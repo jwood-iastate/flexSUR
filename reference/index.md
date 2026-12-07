@@ -25,6 +25,8 @@
   : Coefficients, covariance matrices and fit measures of LC-SUR models
 - [`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
   : Summary of the random parameters of an LC-SUR model
+- [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
+  : Estimated smooth functions
 - [`tidy(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-tidiers.md)
   [`glance(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-tidiers.md)
   [`augment(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-tidiers.md)

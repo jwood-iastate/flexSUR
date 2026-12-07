@@ -93,17 +93,17 @@ fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
 formula(fit)
 #> $log_miles
 #> log_miles ~ worker + driver
-#> <environment: 0x57ea1954f1d8>
+#> <environment: 0x5ed64f93c740>
 #> 
 #> $log_minutes
 #> log_minutes ~ worker
-#> <environment: 0x57ea1954f1d8>
+#> <environment: 0x5ed64f93c740>
 #> 
 confint(fit, block = "regression")
 #>                                         2.5 %    97.5 %
-#> Component1:log_miles:(Intercept)   1.92043581 2.2392795
+#> Component1:log_miles:(Intercept)   1.92043582 2.2392795
 #> Component1:log_miles:worker        0.13294737 0.3511343
-#> Component1:log_miles:driver        0.51178513 0.8049601
+#> Component1:log_miles:driver        0.51178512 0.8049601
 #> Component1:log_minutes:(Intercept) 3.94970326 4.0712035
 #> Component1:log_minutes:worker      0.06802815 0.2159232
 fit2 <- update(fit, covariance = "diagonal")

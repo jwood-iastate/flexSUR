@@ -93,7 +93,8 @@ design mirrors <code>mixture_control()</code> in flexCountReg
 <span>  draw_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"halton_shifted"</span>, <span class="st">"halton_scrambled"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
 <span>  rpar_em_maxit <span class="op">=</span> <span class="fl">25L</span>,</span>
 <span>  rpar_sd_tol <span class="op">=</span> <span class="fl">1e-06</span>,</span>
-<span>  rpar_chunk <span class="op">=</span> <span class="fl">1e+07</span></span>
+<span>  rpar_chunk <span class="op">=</span> <span class="fl">1e+07</span>,</span>
+<span>  cores <span class="op">=</span> <span class="fl">1L</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -232,6 +233,18 @@ parameter is flagged as being at the boundary.</p></dd>
 <dd><p>largest number of (unit x draw x class) cells held in
 memory at once by the simulation engine.</p></dd>
 
+
+<dt id="arg-cores">cores<a class="anchor" aria-label="anchor" href="#arg-cores"></a></dt>
+<dd><p>number of processes used for the start search (the
+screening runs and the runs to convergence and polishing) and for the
+bootstrap replicates of <code>stderr = "boot"</code>. <code>1</code> (default) runs them in
+the current R session. With more, Unix-alikes fork the session
+(<code><a href="https://rdrr.io/r/parallel/mclapply.html" class="external-link">parallel::mclapply()</a></code>) and Windows starts a socket cluster
+(<code><a href="https://rdrr.io/r/parallel/makeCluster.html" class="external-link">parallel::makePSOCKcluster()</a></code>), which takes a few seconds and pays
+off only for slow fits. The number is capped at the number of tasks
+and of cores (<code><a href="https://rdrr.io/r/parallel/detectCores.html" class="external-link">parallel::detectCores()</a></code>). Every start and replicate
+has its own seed, so the estimates do not depend on <code>cores</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -308,6 +321,7 @@ R package version 1.0.0, <a href="https://github.com/jwood-iastate/flexCountReg"
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rpar_em_maxit     : 25 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rpar_sd_tol       : 1e-06 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rpar_chunk        : 10000000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cores             : 1 </span>
 <span class="r-in"><span><span class="fu">lcsur_control</span><span class="op">(</span>hessian_method <span class="op">=</span> <span class="st">"maxLik"</span>, polish_method <span class="op">=</span> <span class="st">"NR"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> flexSUR control settings</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   algorithm         : ecm </span>
@@ -332,6 +346,7 @@ R package version 1.0.0, <a href="https://github.com/jwood-iastate/flexCountReg"
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rpar_em_maxit     : 25 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rpar_sd_tol       : 1e-06 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rpar_chunk        : 10000000 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   cores             : 1 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

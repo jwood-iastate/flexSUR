@@ -21,6 +21,12 @@ fit <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
 - `"boot"`: the nonparametric bootstrap of units, with the classes of
   each replicate aligned with those of the fit (Stephens 2000).
 
+With smooth terms (see
+[`vignette("specifying-models")`](https://jwood-iastate.github.io/flexSUR/articles/specifying-models.md)),
+`"normal"`, `"robust"` and `"cluster"` are built on the Bayesian
+covariance of the penalized fit, and `"boot"` is not available: the
+smoothing parameters would have to be re-estimated in every replicate.
+
 The other types can also be computed after the fit with
 [`vcov()`](https://rdrr.io/r/stats/vcov.html):
 

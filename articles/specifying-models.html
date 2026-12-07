@@ -406,10 +406,10 @@ covariance inflated by <code>eta</code> <span class="citation">(Mazza
 and Punzo 2020; Perrone and Soffritti 2023)</span>.
 <code>family = "t"</code> gives each class a multivariate t error with
 <code>df</code> degrees of freedom <span class="citation">(Peel and
-McLachlan 2000)</span>. Both are estimated for each class, and
-<code>predict(type = "outlier")</code> (or the <code>.outlier</code>
-column of <code><a href="https://generics.r-lib.org/reference/augment.html" class="external-link">augment()</a></code>) gives each row’s posterior probability
-of being contaminated.</p>
+McLachlan 2000)</span>. Both are estimated for each class. With
+contaminated normal classes, <code>predict(type = "outlier")</code> (or
+the <code>.outlier</code> column of <code><a href="https://generics.r-lib.org/reference/augment.html" class="external-link">augment()</a></code>) gives each
+row’s posterior probability of being contaminated.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dc</span> <span class="op">&lt;-</span> <span class="va">lcsur_example</span></span>
 <span><span class="va">bad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">50</span>, <span class="fl">101</span>, <span class="fl">140</span>, <span class="fl">175</span><span class="op">)</span></span>
@@ -450,10 +450,10 @@ eigen-decomposition families <span class="citation">(Celeux and Govaert
 1995)</span>, which constrain the volume, shape and orientation of each
 class’s error covariance (equal, variable or the identity): for example
 <code>"VEV"</code> (variable volume and orientation, common shape) or
-<code>"EEV"</code>. Compare them by BIC. The spherical families and
-those with a common shape but variable orientation depend on the units
-of the responses, so rescale equations measured in different units
-first.</p>
+<code>"EVE"</code> (common volume and orientation, variable shape).
+Compare them by BIC. The spherical families and those that share only
+the shape or only the orientation depend on the units of the responses,
+so rescale equations measured in different units first.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m9</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">lcsur_example</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>            membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>, covariance <span class="op">=</span> <span class="st">"VEV"</span>,</span>
@@ -492,6 +492,41 @@ the class probabilities given these covariates.</p>
 <span><span class="co">#&gt; 4 0.6263037 0.3736963</span></span>
 <span><span class="co">#&gt; 5 0.5354080 0.4645920</span></span>
 <span><span class="co">#&gt; 6 0.6947887 0.3052113</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="smooth-terms">Smooth terms<a class="anchor" aria-label="anchor" href="#smooth-terms"></a>
+</h2>
+<p>Smooth functions of the regressors enter the equations as in
+generalized additive models, with the <code>s()</code>,
+<code>te()</code>, <code>ti()</code> and <code>t2()</code> terms of the
+mgcv package (which builds their bases; it must be installed). Each
+class gets its own smooth and its own smoothing parameter, estimated by
+the Fellner-Schall method <span class="citation">(Wood and Fasiolo
+2017)</span> unless <code>sp</code> fixes it. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>
+reports each smooth by its effective degrees of freedom (EDF) and a test
+that it is zero <span class="citation">(Wood 2013)</span>, and
+<code><a href="../reference/smooth_estimates.html">smooth_estimates()</a></code> evaluates the smooths with confidence
+bands. Here the effect of <code>x1</code> is linear in both classes, so
+the smooths use few effective degrees of freedom (a straight line has
+one):</p>
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">m10</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">x1</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span> <span class="op">+</span> <span class="va">x3</span><span class="op">)</span>, <span class="va">d</span>,</span>
+<span>             classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<span><span class="va">m10</span><span class="op">$</span><span class="va">smooth</span><span class="op">$</span><span class="va">table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"class"</span>, <span class="st">"term"</span>, <span class="st">"edf"</span>, <span class="st">"lambda"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;     class  term      edf lambda      p.value</span></span>
+<span><span class="co">#&gt; 1 Class 1 s(x1) 1.834715  1.801 3.742012e-13</span></span>
+<span><span class="co">#&gt; 2 Class 2 s(x1) 1.001583   2626 1.941785e-14</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/smooth_estimates.html">smooth_estimates</a></span><span class="op">(</span><span class="va">m10</span>, n <span class="op">=</span> <span class="fl">20</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 6 × 11</span></span></span>
+<span><span class="co">#&gt;   smooth        class equation term     x1 estimate std.error conf.low conf.high</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> Class1:y1:s(… Clas… y1       s(x1) -<span style="color: #BB0000;">2.72</span>   -<span style="color: #BB0000;">1.17</span>      0.347   -<span style="color: #BB0000;">1.85</span>     -<span style="color: #BB0000;">0.486</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> Class1:y1:s(… Clas… y1       s(x1) -<span style="color: #BB0000;">2.44</span>   -<span style="color: #BB0000;">1.08</span>      0.286   -<span style="color: #BB0000;">1.64</span>     -<span style="color: #BB0000;">0.519</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> Class1:y1:s(… Clas… y1       s(x1) -<span style="color: #BB0000;">2.15</span>   -<span style="color: #BB0000;">0.993</span>     0.229   -<span style="color: #BB0000;">1.44</span>     -<span style="color: #BB0000;">0.544</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> Class1:y1:s(… Clas… y1       s(x1) -<span style="color: #BB0000;">1.87</span>   -<span style="color: #BB0000;">0.903</span>     0.179   -<span style="color: #BB0000;">1.25</span>     -<span style="color: #BB0000;">0.552</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> Class1:y1:s(… Clas… y1       s(x1) -<span style="color: #BB0000;">1.58</span>   -<span style="color: #BB0000;">0.808</span>     0.139   -<span style="color: #BB0000;">1.08</span>     -<span style="color: #BB0000;">0.536</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">6</span> Class1:y1:s(… Clas… y1       s(x1) -<span style="color: #BB0000;">1.30</span>   -<span style="color: #BB0000;">0.705</span>     0.108   -<span style="color: #BB0000;">0.917</span>    -<span style="color: #BB0000;">0.494</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: conf.low.sim &lt;dbl&gt;, conf.high.sim &lt;dbl&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="two-vocabularies">Two vocabularies<a class="anchor" aria-label="anchor" href="#two-vocabularies"></a>
@@ -540,6 +575,17 @@ Unrelated Clusterwise Linear Regression for Contaminated Data.”</span>
 Perrone, Gabriele, and Gabriele Soffritti. 2024. <span>“Parsimonious
 Seemingly Unrelated Contaminated Normal Cluster-Weighted Models.”</span>
 <em>Journal of Classification</em> 41 (3): 533–67. <a href="https://doi.org/10.1007/s00357-023-09458-8" class="external-link">https://doi.org/10.1007/s00357-023-09458-8</a>.
+</div>
+<div id="ref-wood2013p" class="csl-entry">
+Wood, Simon N. 2013. <span>“On p-Values for Smooth Components of an
+Extended Generalized Additive Model.”</span> <em>Biometrika</em> 100
+(1): 221–28. <a href="https://doi.org/10.1093/biomet/ass048" class="external-link">https://doi.org/10.1093/biomet/ass048</a>.
+</div>
+<div id="ref-wood2017fs" class="csl-entry">
+Wood, Simon N., and Matteo Fasiolo. 2017. <span>“A Generalized
+<span>Fellner-Schall</span> Method for Smoothing Parameter Optimization
+with Application to <span>Tweedie</span> Location, Scale and Shape
+Models.”</span> <em>Biometrics</em> 73 (4): 1071–81. <a href="https://doi.org/10.1111/biom.12666" class="external-link">https://doi.org/10.1111/biom.12666</a>.
 </div>
 </div>
 </div>

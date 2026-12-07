@@ -358,8 +358,9 @@ covariances. `family = "cn"` gives each class a contaminated normal
 error: a proportion `alpha` of its rows has its covariance inflated by
 `eta` (Mazza and Punzo 2020; Perrone and Soffritti 2023). `family = "t"`
 gives each class a multivariate t error with `df` degrees of freedom
-(Peel and McLachlan 2000). Both are estimated for each class, and
-`predict(type = "outlier")` (or the `.outlier` column of
+(Peel and McLachlan 2000). Both are estimated for each class. With
+contaminated normal classes, `predict(type = "outlier")` (or the
+`.outlier` column of
 [`augment()`](https://generics.r-lib.org/reference/augment.html)) gives
 each row’s posterior probability of being contaminated.
 
@@ -407,10 +408,11 @@ Besides `"unrestricted"`, `"equal"`, `"diagonal"` and
 eigen-decomposition families (Celeux and Govaert 1995), which constrain
 the volume, shape and orientation of each class’s error covariance
 (equal, variable or the identity): for example `"VEV"` (variable volume
-and orientation, common shape) or `"EEV"`. Compare them by BIC. The
-spherical families and those with a common shape but variable
-orientation depend on the units of the responses, so rescale equations
-measured in different units first.
+and orientation, common shape) or `"EVE"` (common volume and
+orientation, variable shape). Compare them by BIC. The spherical
+families and those that share only the shape or only the orientation
+depend on the units of the responses, so rescale equations measured in
+different units first.
 
 ``` r
 
@@ -454,6 +456,42 @@ head(class_probs(m8))
 #> 6 0.6947887 0.3052113
 ```
 
+## Smooth terms
+
+Smooth functions of the regressors enter the equations as in generalized
+additive models, with the `s()`, `te()`, `ti()` and `t2()` terms of the
+mgcv package (which builds their bases; it must be installed). Each
+class gets its own smooth and its own smoothing parameter, estimated by
+the Fellner-Schall method (Wood and Fasiolo 2017) unless `sp` fixes it.
+[`summary()`](https://rdrr.io/r/base/summary.html) reports each smooth
+by its effective degrees of freedom (EDF) and a test that it is zero
+(Wood 2013), and
+[`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
+evaluates the smooths with confidence bands. Here the effect of `x1` is
+linear in both classes, so the smooths use few effective degrees of
+freedom (a straight line has one):
+
+``` r
+
+m10 <- lcsur(list(y1 = y1 ~ s(x1, k = 5), y2 = y2 ~ x2 + x3), d,
+             classes = 2, membership = ~ z, n_starts = 3, seed = 1)
+m10$smooth$table[, c("class", "term", "edf", "lambda", "p.value")]
+#>     class  term      edf lambda      p.value
+#> 1 Class 1 s(x1) 1.834715  1.801 3.742012e-13
+#> 2 Class 2 s(x1) 1.001583   2626 1.941785e-14
+head(smooth_estimates(m10, n = 20, seed = 1))
+#> # A tibble: 6 × 11
+#>   smooth        class equation term     x1 estimate std.error conf.low conf.high
+#>   <chr>         <chr> <chr>    <chr> <dbl>    <dbl>     <dbl>    <dbl>     <dbl>
+#> 1 Class1:y1:s(… Clas… y1       s(x1) -2.72   -1.17      0.347   -1.85     -0.486
+#> 2 Class1:y1:s(… Clas… y1       s(x1) -2.44   -1.08      0.286   -1.64     -0.519
+#> 3 Class1:y1:s(… Clas… y1       s(x1) -2.15   -0.993     0.229   -1.44     -0.544
+#> 4 Class1:y1:s(… Clas… y1       s(x1) -1.87   -0.903     0.179   -1.25     -0.552
+#> 5 Class1:y1:s(… Clas… y1       s(x1) -1.58   -0.808     0.139   -1.08     -0.536
+#> 6 Class1:y1:s(… Clas… y1       s(x1) -1.30   -0.705     0.108   -0.917    -0.494
+#> # ℹ 2 more variables: conf.low.sim <dbl>, conf.high.sim <dbl>
+```
+
 ## Two vocabularies
 
 [`mixsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
@@ -492,3 +530,12 @@ Perrone, Gabriele, and Gabriele Soffritti. 2024. “Parsimonious Seemingly
 Unrelated Contaminated Normal Cluster-Weighted Models.” *Journal of
 Classification* 41 (3): 533–67.
 <https://doi.org/10.1007/s00357-023-09458-8>.
+
+Wood, Simon N. 2013. “On p-Values for Smooth Components of an Extended
+Generalized Additive Model.” *Biometrika* 100 (1): 221–28.
+<https://doi.org/10.1093/biomet/ass048>.
+
+Wood, Simon N., and Matteo Fasiolo. 2017. “A Generalized Fellner-Schall
+Method for Smoothing Parameter Optimization with Application to Tweedie
+Location, Scale and Shape Models.” *Biometrics* 73 (4): 1071–81.
+<https://doi.org/10.1111/biom.12666>.

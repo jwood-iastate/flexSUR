@@ -33,7 +33,8 @@ lcsur_control(
   draw_type = c("halton_shifted", "halton_scrambled", "pseudo"),
   rpar_em_maxit = 25L,
   rpar_sd_tol = 1e-06,
-  rpar_chunk = 1e+07
+  rpar_chunk = 1e+07,
+  cores = 1L
 )
 ```
 
@@ -162,6 +163,21 @@ lcsur_control(
   largest number of (unit x draw x class) cells held in memory at once
   by the simulation engine.
 
+- cores:
+
+  number of processes used for the start search (the screening runs and
+  the runs to convergence and polishing) and for the bootstrap
+  replicates of `stderr = "boot"`. `1` (default) runs them in the
+  current R session. With more, Unix-alikes fork the session
+  ([`parallel::mclapply()`](https://rdrr.io/r/parallel/mclapply.html))
+  and Windows starts a socket cluster
+  ([`parallel::makePSOCKcluster()`](https://rdrr.io/r/parallel/makeCluster.html)),
+  which takes a few seconds and pays off only for slow fits. The number
+  is capped at the number of tasks and of cores
+  ([`parallel::detectCores()`](https://rdrr.io/r/parallel/detectCores.html)).
+  Every start and replicate has its own seed, so the estimates do not
+  depend on `cores`.
+
 ## Value
 
 An object of class `fsur_control`: a named list of the settings.
@@ -246,6 +262,7 @@ lcsur_control(em_maxit = 1000)
 #>   rpar_em_maxit     : 25 
 #>   rpar_sd_tol       : 1e-06 
 #>   rpar_chunk        : 10000000 
+#>   cores             : 1 
 lcsur_control(hessian_method = "maxLik", polish_method = "NR")
 #> flexSUR control settings
 #>   algorithm         : ecm 
@@ -270,4 +287,5 @@ lcsur_control(hessian_method = "maxLik", polish_method = "NR")
 #>   rpar_em_maxit     : 25 
 #>   rpar_sd_tol       : 1e-06 
 #>   rpar_chunk        : 10000000 
+#>   cores             : 1 
 ```

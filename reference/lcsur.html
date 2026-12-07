@@ -105,6 +105,7 @@ and <code>mixsur()</code> call the same engine; they differ only in vocabulary
 <span>  het_var_formula <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  rpar_engine <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"analytic"</span>, <span class="st">"simulation"</span><span class="op">)</span>,</span>
 <span>  rpar_draws <span class="op">=</span> <span class="fl">500L</span>,</span>
+<span>  sp <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  n_starts <span class="op">=</span> <span class="fl">20L</span>,</span>
 <span>  start <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  seed <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -129,7 +130,10 @@ and <code>mixsur()</code> call the same engine; they differ only in vocabulary
 The list names (or else the responses) are the equation labels. A
 single two-sided formula fits a system of one equation. Factors,
 interactions, <code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>, <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code>, <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code>, <code>.</code> and <code>-1</code> are allowed; <code>.</code>
-never includes the responses of the other equations.</p></dd>
+never includes the responses of the other equations. Smooth terms
+<code>s()</code>, <code>te()</code>, <code>ti()</code> and <code>t2()</code> of the mgcv package (which must be
+installed) give penalized smooth functions, as in generalized additive
+models (see Details and <code>sp</code>).</p></dd>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
@@ -188,7 +192,8 @@ and <code>"diagonal_equal"</code> equals <code>"diagonal"</code> (only the param
 differ). Also a three-letter code of the eigen-decomposition families
 (see Details): <code>"VVV"</code>, <code>"EEE"</code>, <code>"VVI"</code> and <code>"EEI"</code> are the four
 structures above, and <code>"EII"</code>, <code>"VII"</code>, <code>"VEI"</code>, <code>"EVI"</code>, <code>"VEE"</code>,
-<code>"EEV"</code>, <code>"VEV"</code> and <code>"EVV"</code> add constrained structures.</p></dd>
+<code>"EVE"</code>, <code>"VVE"</code>, <code>"EEV"</code>, <code>"VEV"</code> and <code>"EVV"</code> add constrained
+structures.</p></dd>
 
 
 <dt id="arg-reference">reference<a class="anchor" aria-label="anchor" href="#arg-reference"></a></dt>
@@ -349,6 +354,14 @@ terms only) or <code>"simulation"</code> force one engine.</p></dd>
 <code><a href="lcsur_control.html">lcsur_control()</a></code>; see <code><a href="check_draws.html">check_draws()</a></code> for the simulation error.</p></dd>
 
 
+<dt id="arg-sp">sp<a class="anchor" aria-label="anchor" href="#arg-sp"></a></dt>
+<dd><p>smoothing parameters of the smooth terms: <code>NULL</code> (default)
+estimates them by the Fellner-Schall method; one non-negative value,
+or one per penalty (named as in <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>), fixes them. Each class's
+copy of a smooth has its own smoothing parameter; <code>te()</code> and <code>t2()</code>
+terms have one per margin.</p></dd>
+
+
 <dt id="arg-n-starts">n_starts<a class="anchor" aria-label="anchor" href="#arg-n-starts"></a></dt>
 <dd><p>number of starts (used with more than one class). The
 starts cycle through <code>start_strategies</code> in <code><a href="lcsur_control.html">lcsur_control()</a></code>; a user
@@ -383,8 +396,10 @@ standard errors are robust to dependence within units), <code>"cluster"</code>
 (cluster-robust with the clusters in <code>cluster</code>, which must contain
 whole units;
 <code>"clustered"</code> is accepted as an alias), <code>"boot"</code> (nonparametric
-bootstrap of units) or <code>"none"</code>. Giving <code>cluster</code> without <code>stderr</code>
-selects <code>"cluster"</code>.</p></dd>
+bootstrap of units; not available with smooth terms) or <code>"none"</code>.
+Giving <code>cluster</code> without <code>stderr</code> selects <code>"cluster"</code>. With smooth
+terms, <code>"normal"</code>, <code>"robust"</code> and <code>"cluster"</code> use the Bayesian
+covariance of the penalized fit (see Details).</p></dd>
 
 
 <dt id="arg-cluster">cluster<a class="anchor" aria-label="anchor" href="#arg-cluster"></a></dt>
@@ -589,9 +604,9 @@ parameters are unconstrained (<code>Component&lt;k&gt;:logitAlpha</code>, the lo
 <code>Component&lt;k&gt;:alpha</code>, <code>Component&lt;k&gt;:eta</code> and <code>Component&lt;k&gt;:df</code>, without
 z tests (their normal limits are on the boundary). Predictive
 covariances are \((1 - \alpha_k + \alpha_k \eta_k) \Sigma_k\) or
-\(\nu_k / (\nu_k - 2) \Sigma_k\) (infinite for \(\nu_k \le 2\)),
-and <code>predict(type = "outlier")</code> gives each row's posterior probability
-of contamination.</p>
+\(\nu_k / (\nu_k - 2) \Sigma_k\) (infinite for \(\nu_k \le 2\)).
+With contaminated normal classes, <code>predict(type = "outlier")</code> gives
+each row's posterior probability of contamination.</p>
 <p>The eigen-decomposition families
 (Celeux and Govaert 1995)
  write each error covariance as
@@ -601,8 +616,13 @@ and shape \(A_k\) (diagonal with determinant one); the code gives
 each as equal across classes (E), variable (V) or the identity (I).
 The covariance CM-step is the family's closed form (EII, VII, EVI,
 EEV, EVV) or a short alternating iteration (VEI, VEE, VEV) applied to
-the weighted residual scatter matrices; EVE and VVE are not available
-yet. The parameters are the log volumes, log shapes
+the weighted residual scatter matrices. EVE and VVE (a common
+orientation with variable shapes) alternate closed-form volumes and
+shapes with the majorization-minimization step for the common
+orientation of Browne and McNicholas (2014)
+, started from
+the current covariances so that each ECM iteration still increases
+the likelihood. The parameters are the log volumes, log shapes
 (<code>&lt;pre&gt;:logShape:&lt;eq&gt;</code>, all but the last equation) and the Cayley
 transform of the orientations (<code>&lt;pre&gt;:Rot:&lt;eq_i&gt;:&lt;eq_j&gt;</code>), with
 <code>&lt;pre&gt;</code> <code>Common</code> for an equal part and <code>Component&lt;k&gt;</code> for a variable
@@ -610,11 +630,43 @@ one; <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coe
 usual names, whose delta-method covariance is then singular. A
 covariance with an eigenvalue below the lower bound ends an ECM run as
 degenerate instead of being clipped (clipping would leave the family).
-The spherical families and those with a common shape but variable
-orientation (EII, VII, EEV, VEV) depend on the units of the
-responses, so equations in different units should be rescaled; a
-warning is given when the response standard deviations differ by more
-than a factor of 10.</p>
+The spherical families and those that share only one of the shape
+and the orientation (EII, VII, EVE, VVE, EEV, VEV) depend on the
+units of the responses, so equations in different units should be
+rescaled; a warning is given when the response standard deviations
+differ by more than a factor of 10.</p>
+<p>Smooth terms (<code>s()</code>, <code>te()</code>, <code>ti()</code>, <code>t2()</code> in the equation formulas
+or <code>class_formula</code>) add penalized regression splines, as in
+generalized additive models. Their bases and penalties are built by
+the mgcv package (with identifiability constraints absorbed, so each
+smooth is centered, and scaled penalties), and each class's copy of a
+smooth has its own smoothing parameter (one per margin for <code>te()</code> and
+<code>t2()</code>; one for a smooth shared by the classes through <code>shared</code>). The
+estimates maximize the penalized log-likelihood
+\(\ell(\theta) - \sum_j \lambda_j \beta' S_j \beta / 2\): the
+generalized least squares step of ECM solves the penalized normal
+equations, and polishing maximizes the penalized log-likelihood. The
+start search uses smoothing parameters of 1 (or <code>sp</code>); then, unless
+<code>sp</code> is given, the smoothing parameters are updated by the
+generalized Fellner-Schall method of
+Wood and Fasiolo (2017)
+, alternated with refits, until
+they or the Laplace approximation of the marginal likelihood settle.
+The covariance of the estimates is the Bayesian covariance
+\((H + S_\lambda)^{-1}\) (\(H\) the observed information), which
+is also the bread of robust and cluster-robust covariances; bootstrap
+standard errors are not available. The effective degrees of freedom,
+\(\mathrm{tr}\{(H + S_\lambda)^{-1} H\}\), replace the number of
+parameters in <code>df</code>, AIC, BIC and ICL; the reported log-likelihood is
+not penalized. <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> shows a table per smooth (EDF, basis
+dimension, smoothing parameters and a Wald test that the smooth is
+zero, with the rank-\(r\) pseudo-inverse of the covariance of its
+coefficients, \(r\) the rounded EDF, the integer-rank case of
+Wood (2013)
+) instead of the basis
+coefficients, and <code><a href="smooth_estimates.html">smooth_estimates()</a></code> evaluates the smooths with
+confidence bands. Smooth terms are not available in the membership,
+<code>cw_formula</code>, <code>rpar_formula</code> or <code>het_var_formula</code> formulas.</p>
 <p>Cluster-weighted covariates (<code>cw_formula</code>) get a normal distribution
 in each class, \(x_i \sim N(\mu_k, \Psi_k)\), so the likelihood is
 that of the responses and these covariates jointly,
@@ -647,6 +699,10 @@ without <code>cw_formula</code>.</p>
 “Choosing starting values for the EM algorithm for getting the highest likelihood in multivariate Gaussian mixture models.”
 <em>Computational Statistics &amp; Data Analysis</em>, <b>41</b>(3–4), 561–575.
 <a href="https://doi.org/10.1016/S0167-9473%2802%2900163-9" class="external-link">doi:10.1016/S0167-9473(02)00163-9</a>
+.<br><br> Browne RP, McNicholas PD (2014).
+“Estimating common principal components in high dimensions.”
+<em>Advances in Data Analysis and Classification</em>, <b>8</b>(2), 217–226.
+<a href="https://doi.org/10.1007/s11634-013-0139-1" class="external-link">doi:10.1007/s11634-013-0139-1</a>
 .<br><br> Cameron AC, Gelbach JB, Miller DL (2011).
 “Robust inference with multiway clustering.”
 <em>Journal of Business &amp; Economic Statistics</em>, <b>29</b>(2), 238–249.
@@ -709,7 +765,15 @@ Cambridge University Press, Cambridge.
 <a href="https://doi.org/10.1017/CBO9780511805271" class="external-link">doi:10.1017/CBO9780511805271</a>
 .<br><br> Wood J, Basulto-Elias G (2026).
 <em>flexCountReg: Estimation of a Variety of Count Regression Models</em>.
-R package version 1.0.0, <a href="https://github.com/jwood-iastate/flexCountReg" class="external-link">https://github.com/jwood-iastate/flexCountReg</a>.<br><br> Zellner A (1962).
+R package version 1.0.0, <a href="https://github.com/jwood-iastate/flexCountReg" class="external-link">https://github.com/jwood-iastate/flexCountReg</a>.<br><br> Wood SN (2013).
+“On p-values for smooth components of an extended generalized additive model.”
+<em>Biometrika</em>, <b>100</b>(1), 221–228.
+<a href="https://doi.org/10.1093/biomet/ass048" class="external-link">doi:10.1093/biomet/ass048</a>
+.<br><br> Wood SN, Fasiolo M (2017).
+“A generalized Fellner-Schall method for smoothing parameter optimization with application to Tweedie location, scale and shape models.”
+<em>Biometrics</em>, <b>73</b>(4), 1071–1081.
+<a href="https://doi.org/10.1111/biom.12666" class="external-link">doi:10.1111/biom.12666</a>
+.<br><br> Zellner A (1962).
 “An efficient method of estimating seemingly unrelated regressions and tests for aggregation bias.”
 <em>Journal of the American Statistical Association</em>, <b>57</b>(298), 348–368.
 <a href="https://doi.org/10.1080/01621459.1962.10480664" class="external-link">doi:10.1080/01621459.1962.10480664</a>
