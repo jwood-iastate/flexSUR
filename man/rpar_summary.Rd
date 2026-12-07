@@ -69,13 +69,10 @@ unreliable: zero is on the boundary of the parameter space
 \insertCite{self1987}{flexSUR}.
 }
 \examples{
-set.seed(5)
-id <- rep(1:60, each = 4)
-d <- data.frame(id = id, x = rnorm(240))
-d$y1 <- 1 + rep(rnorm(60, sd = 0.7), each = 4) + 0.5 * d$x + rnorm(240)
-d$y2 <- -1 + 0.3 * d$x + rnorm(240)
-fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ x), d, classes = 1,
-             group_var = "id", rpar_formula = list(y1 = ~ 1))
+fit <- lcsur(list(w_food ~ log_exp + log_size,
+                  w_housing ~ log_exp + log_size),
+             ce_budget, classes = 1, group_var = "cu",
+             rpar_formula = list(w_food = ~ log_exp), seed = 1)
 rpar_summary(fit)$terms
 }
 \references{

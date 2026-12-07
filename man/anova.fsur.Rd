@@ -37,11 +37,11 @@ naive chi-squared p-value is given and marked conservative; \code{\link[=boot_lr
 gives a p-value without these approximations.
 }
 \examples{
-f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2)
-m1 <- lcsur(f, lcsur_example, classes = 2, group_var = "id",
-            n_starts = 2, seed = 1)
-m2 <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
-            group_var = "id", n_starts = 2, seed = 1)
+# Does driver status add to the distance equation?
+m1 <- lcsur(list(log_miles ~ worker, log_minutes ~ worker),
+            nhts_travel, classes = 1)
+m2 <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+            nhts_travel, classes = 1)
 anova(m1, m2)
 }
 \references{

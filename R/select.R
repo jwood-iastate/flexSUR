@@ -76,11 +76,11 @@
 #' \insertRef{stram1994}{flexSUR}
 #' @seealso [boot_lrt()], [sur_test()]
 #' @examples
-#' f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2)
-#' m1 <- lcsur(f, lcsur_example, classes = 2, group_var = "id",
-#'             n_starts = 2, seed = 1)
-#' m2 <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
-#'             group_var = "id", n_starts = 2, seed = 1)
+#' # Does driver status add to the distance equation?
+#' m1 <- lcsur(list(log_miles ~ worker, log_minutes ~ worker),
+#'             nhts_travel, classes = 1)
+#' m2 <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+#'             nhts_travel, classes = 1)
 #' anova(m1, m2)
 #' @export
 anova.fsur <- function(object, ...) {
@@ -173,8 +173,8 @@ anova.fsur <- function(object, ...) {
 #' \insertRef{zellner1962}{flexSUR}
 #' @seealso [anova.fsur()]
 #' @examples
-#' fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-#'              classes = 1, group_var = "id")
+#' fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+#'              nhts_travel, classes = 1, group_var = "household")
 #' sur_test(fit)
 #' @export
 sur_test <- function(object) {
@@ -244,12 +244,13 @@ sur_test <- function(object) {
 #' @seealso [anova.fsur()], [select_classes()]
 #' @examples
 #' \donttest{
-#' # One versus two classes on the first 60 units; B is far too small
-#' # for practice (use 99 or more)
-#' d <- lcsur_example[lcsur_example$id <= 60, ]
-#' f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2)
-#' m1 <- lcsur(f, d, classes = 1, group_var = "id")
-#' m2 <- lcsur(f, d, classes = 2, group_var = "id", n_starts = 1, seed = 1)
+#' # One versus two classes on the first 300 households; B is far too
+#' # small for practice (use 99 or more)
+#' d <- nhts_travel[nhts_travel$household <= 300, ]
+#' f <- list(log_miles ~ worker + driver, log_minutes ~ worker)
+#' m1 <- lcsur(f, d, classes = 1, group_var = "household")
+#' m2 <- lcsur(f, d, classes = 2, group_var = "household", n_starts = 1,
+#'             seed = 1)
 #' boot_lrt(m1, m2, B = 4, n_starts = 1, seed = 1)
 #' }
 #' @export
@@ -342,9 +343,10 @@ boot_lrt <- function(fit0, fit1, B = 99L, n_starts = NULL, seed = NULL) {
 #' @seealso [boot_lrt()], [lcsur()]
 #' @examples
 #' \donttest{
-#' sel <- select_classes(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-#'                       classes = 1:3, group_var = "id", n_starts = 3,
-#'                       seed = 1)
+#' sel <- select_classes(list(log_miles ~ worker + driver + rural,
+#'                            log_minutes ~ worker + rail),
+#'                       nhts_travel, classes = 1:3,
+#'                       group_var = "household", n_starts = 2, seed = 1)
 #' sel
 #' }
 #' @export

@@ -127,12 +127,13 @@ parameters are drawn from a normal distribution with their posterior
 mean and covariance (exact for the analytic engine).
 }
 \examples{
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-             classes = 2, membership = ~ z, group_var = "id",
-             n_starts = 2, seed = 1)
+fit <- lcsur(list(log_miles ~ worker + driver + rural,
+                  log_minutes ~ worker + rail),
+             nhts_travel, classes = 2, membership = ~ hh_vehicles,
+             group_var = "household", n_starts = 2, seed = 1)
 head(predict(fit))
 head(predict(fit, conditioning = "posterior"))
-nd <- lcsur_example[1:4, ]
+nd <- nhts_travel[1:4, ]
 predict(fit, nd, type = "membership")
 predict(fit, nd, se.fit = TRUE)
 predict(fit, nd, type = "variance", diag_only = TRUE)

@@ -208,6 +208,21 @@ coef(m7, block = "tail")
 round(predict(m7, type = "outlier")[bad], 3)
 ```
 
+On the travel data (`?nhts_travel`), a contaminated normal error flags
+adults whose distance or time is unusual given the regressors, for
+example a day with one very long trip:
+
+```{r}
+f_nhts <- list(log_miles ~ worker + driver + rural,
+               log_minutes ~ worker + rail)
+m_n <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household")
+m_cn <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household",
+              family = "cn")
+coef(m_cn, block = "tail")
+c(normal = logLik(m_n), cn = logLik(m_cn))
+sum(predict(m_cn, type = "outlier") > 0.5)
+```
+
 ## Covariance families
 
 Besides `"unrestricted"`, `"equal"`, `"diagonal"` and `"diagonal_equal"`,

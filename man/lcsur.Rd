@@ -488,39 +488,28 @@ covariates' density, so they are not comparable with those of a model
 without \code{cw_formula}.
 }
 \examples{
-set.seed(1)
-n <- 200
-d <- data.frame(x1 = rnorm(n), x2 = rnorm(n), x3 = runif(n))
-e <- cbind(rnorm(n), rnorm(n))
-e[, 2] <- 0.6 * e[, 1] + 0.8 * e[, 2]
-d$y1 <- 1 + 0.5 * d$x1 + e[, 1]
-d$y2 <- -1 + 0.3 * d$x2 - 0.7 * d$x3 + 0.5 * e[, 2]
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3), data = d,
-             classes = 1)
+# Daily distance and travel time of adults (2025 NHTS): a SUR system
+# in which each equation has its own regressors
+f <- list(log_miles ~ worker + driver + rural,
+          log_minutes ~ worker + rail)
+fit <- lcsur(f, data = nhts_travel, classes = 1)
 fit
-coef(fit)
-sqrt(diag(vcov(fit)))
+sigma(fit, type = "correlation")
 
-# Two classes with constant proportions
-cl <- rbinom(n, 1, 0.4) + 1
-d$y1 <- d$y1 + ifelse(cl == 2, 3, 0)
-fit2 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3), data = d,
-              classes = 2, n_starts = 4, seed = 1)
+# Two classes of households: the adults of a household share a class,
+# whose probabilities depend on the number of household vehicles
+fit2 <- lcsur(f, data = nhts_travel, classes = 2,
+              membership = ~ hh_vehicles, group_var = "household",
+              n_starts = 2, seed = 1)
 fit2$class_sizes
 
-# A panel: 50 units with 4 rows each, one class per unit
-d$id <- rep(1:50, each = 4)
-fit3 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3), data = d,
-              classes = 1, group_var = "id", stderr = "robust")
-nobs(fit3)
-
-# A random intercept in the first equation
-u <- rep(rnorm(50, sd = 0.8), each = 4)
-d$y1 <- d$y1 + u
-fit4 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3), data = d,
-              classes = 1, group_var = "id",
-              rpar_formula = list(y1 = ~ 1))
-rpar_summary(fit4)$terms
+# Quarterly budget shares of consumer units (2025 CE Interview), with
+# a unit-specific (random) slope on log total spending for groceries
+fit3 <- lcsur(list(w_food ~ log_exp + log_size,
+                   w_housing ~ log_exp + log_size),
+              data = ce_budget, classes = 1, group_var = "cu",
+              rpar_formula = list(w_food = ~ log_exp), seed = 1)
+rpar_summary(fit3)$terms
 }
 \references{
 \insertAllCited{}

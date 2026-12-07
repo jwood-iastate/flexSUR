@@ -49,11 +49,8 @@
 #'   list with one error covariance (or correlation) matrix per component.
 #' @seealso [lcsur()], [estfun.fsur()]
 #' @examples
-#' set.seed(2)
-#' d <- data.frame(x = rnorm(100), z = rnorm(100))
-#' d$y1 <- 1 + d$x + rnorm(100)
-#' d$y2 <- 2 - d$z + rnorm(100)
-#' fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ z), d, classes = 1)
+#' fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+#'              nhts_travel, classes = 1)
 #' coef(fit, block = "covariance")
 #' vcov(fit, type = "robust")
 #' sigma(fit, type = "correlation")
@@ -195,11 +192,8 @@ print.fsur <- function(x, digits = max(3L, getOption("digits") - 3L), ...) {
 #'   information.
 #' @seealso [vcov.fsur()]
 #' @examples
-#' set.seed(3)
-#' d <- data.frame(x = rnorm(80))
-#' d$y1 <- d$x + rnorm(80)
-#' d$y2 <- -d$x + rnorm(80)
-#' fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ 1), d, classes = 1)
+#' fit <- lcsur(list(w_food ~ log_exp, w_housing ~ log_exp), ce_budget,
+#'              classes = 1)
 #' if (requireNamespace("sandwich", quietly = TRUE)) {
 #'   sandwich::sandwich(fit)
 #' }
@@ -273,14 +267,10 @@ bread.fsur <- function(x, ...) {
 #'   returns `x` invisibly.
 #' @seealso [lcsur()], [coef.fsur()], [vcov.fsur()]
 #' @examples
-#' set.seed(4)
-#' n <- 200
-#' d <- data.frame(x = rnorm(n), z = rnorm(n))
-#' cl <- ifelse(runif(n) < plogis(d$z), 1, 2)
-#' d$y1 <- ifelse(cl == 1, 1 + d$x, -2 - d$x) + rnorm(n, sd = 0.5)
-#' d$y2 <- ifelse(cl == 1, 0, 2) + 0.5 * d$x + rnorm(n, sd = 0.5)
-#' fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ x), d, classes = 2,
-#'              membership = ~ z, n_starts = 4, seed = 1)
+#' fit <- lcsur(list(log_miles ~ worker + driver + rural,
+#'                   log_minutes ~ worker + rail),
+#'              nhts_travel, classes = 2, membership = ~ hh_vehicles,
+#'              group_var = "household", n_starts = 2, seed = 1)
 #' summary(fit)
 #' @export
 summary.fsur <- function(object, ...) {
@@ -603,13 +593,10 @@ print.summary.fsur <- function(x, digits = max(3L, getOption("digits") - 3L),
 #' \insertAllCited{}
 #' @seealso [lcsur()], [summary.fsur()]
 #' @examples
-#' set.seed(5)
-#' id <- rep(1:60, each = 4)
-#' d <- data.frame(id = id, x = rnorm(240))
-#' d$y1 <- 1 + rep(rnorm(60, sd = 0.7), each = 4) + 0.5 * d$x + rnorm(240)
-#' d$y2 <- -1 + 0.3 * d$x + rnorm(240)
-#' fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ x), d, classes = 1,
-#'              group_var = "id", rpar_formula = list(y1 = ~ 1))
+#' fit <- lcsur(list(w_food ~ log_exp + log_size,
+#'                   w_housing ~ log_exp + log_size),
+#'              ce_budget, classes = 1, group_var = "cu",
+#'              rpar_formula = list(w_food = ~ log_exp), seed = 1)
 #' rpar_summary(fit)$terms
 #' @export
 rpar_summary <- function(object, ...) {
@@ -785,8 +772,8 @@ rpar_summary <- function(object, ...) {
 #'   `confint()`: a matrix with columns for the lower and upper limits.
 #' @seealso [lcsur()]
 #' @examples
-#' fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-#'              classes = 1, group_var = "id")
+#' fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+#'              nhts_travel, classes = 1, group_var = "household")
 #' formula(fit)
 #' confint(fit, block = "regression")
 #' fit2 <- update(fit, covariance = "diagonal")

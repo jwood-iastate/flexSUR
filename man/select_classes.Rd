@@ -37,9 +37,10 @@ that rarely reach the best log-likelihood are warning signs.
 }
 \examples{
 \donttest{
-sel <- select_classes(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-                      classes = 1:3, group_var = "id", n_starts = 3,
-                      seed = 1)
+sel <- select_classes(list(log_miles ~ worker + driver + rural,
+                           log_minutes ~ worker + rail),
+                      nhts_travel, classes = 1:3,
+                      group_var = "household", n_starts = 2, seed = 1)
 sel
 }
 }

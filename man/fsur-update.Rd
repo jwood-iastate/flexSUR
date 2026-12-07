@@ -52,8 +52,8 @@ equations, \code{terms()} the terms of each equation by class, and
 \code{confint()} gives Wald intervals from \code{\link[=coef]{coef()}} and \code{\link[=vcov]{vcov()}}.
 }
 \examples{
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-             classes = 1, group_var = "id")
+fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+             nhts_travel, classes = 1, group_var = "household")
 formula(fit)
 confint(fit, block = "regression")
 fit2 <- update(fit, covariance = "diagonal")

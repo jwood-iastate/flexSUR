@@ -56,14 +56,10 @@ parameters, each class also gets a table of their means and SDs (from
 matrix; SDs at the boundary are flagged and listed in the warnings.
 }
 \examples{
-set.seed(4)
-n <- 200
-d <- data.frame(x = rnorm(n), z = rnorm(n))
-cl <- ifelse(runif(n) < plogis(d$z), 1, 2)
-d$y1 <- ifelse(cl == 1, 1 + d$x, -2 - d$x) + rnorm(n, sd = 0.5)
-d$y2 <- ifelse(cl == 1, 0, 2) + 0.5 * d$x + rnorm(n, sd = 0.5)
-fit <- lcsur(list(y1 = y1 ~ x, y2 = y2 ~ x), d, classes = 2,
-             membership = ~ z, n_starts = 4, seed = 1)
+fit <- lcsur(list(log_miles ~ worker + driver + rural,
+                  log_minutes ~ worker + rail),
+             nhts_travel, classes = 2, membership = ~ hh_vehicles,
+             group_var = "household", n_starts = 2, seed = 1)
 summary(fit)
 }
 \seealso{

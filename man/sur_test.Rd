@@ -28,8 +28,8 @@ original fit. With one class it tests a SUR system (Zellner 1962)
 against separate regressions of the equations.
 }
 \examples{
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example,
-             classes = 1, group_var = "id")
+fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
+             nhts_travel, classes = 1, group_var = "household")
 sur_test(fit)
 }
 \references{

@@ -81,6 +81,27 @@ boot_lrt(sel$fits$K1, sel$fits$K2, B = 99, seed = 1)
 `anova()` refuses models with different numbers of classes for the reasons
 above.
 
+## A real example
+
+The same tools on the travel data (`?nhts_travel`), with households as
+units and membership depending on the number of vehicles:
+
+```{r}
+f_nhts <- list(log_miles ~ worker + driver + rural,
+               log_minutes ~ worker + rail)
+sel_nhts <- select_classes(f_nhts, nhts_travel, classes = 1:3,
+                           membership = ~ hh_vehicles,
+                           group_var = "household", n_starts = 2,
+                           seed = 1)
+sel_nhts
+```
+
+On real data the criteria need not agree: BIC rewards the better fit of
+more classes, while ICL also penalizes the less certain classification
+that comes with them. Two starts per model are enough for a vignette, not
+for an analysis: check that the best log-likelihood is reached by several
+starts (`reached_best`) before trusting a comparison.
+
 ## Classes or random parameters
 
 With panel data, a model with fewer classes and random parameters is often

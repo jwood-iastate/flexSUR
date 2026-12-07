@@ -54,74 +54,90 @@ You can install the development version of flexSUR from
 pak::pak("jwood-iastate/flexSUR")
 ```
 
+The package contains C++ code, so installing it from source needs a
+compiler toolchain:
+
+- **Windows**: [Rtools](https://cran.r-project.org/bin/windows/Rtools/),
+  the version that matches your version of R.
+- **macOS**: the Xcode Command Line Tools, installed with
+  `xcode-select --install` in a terminal.
+- **Linux**: a C++ compiler, usually there already (on Debian and
+  Ubuntu, the `r-base-dev` package provides it).
+
+`pkgbuild::check_build_tools(debug = TRUE)` checks that R can find the
+tools.
+
 The documentation is at <https://jwood-iastate.github.io/flexSUR/>.
 
 ## Example
 
-`lcsur_example` is a simulated panel of 200 units observed three times,
-with two outcomes, from a two-class model whose class membership depends
-on `z`.
+`nhts_travel` holds the daily distance and travel time (both logged) of
+2,547 adults in 1,500 households of the 2025 National Household Travel
+Survey. Each equation has its own regressors, the adults of a household
+share a class, and class membership depends on the number of household
+vehicles:
 
 ``` r
 library(flexSUR)
-fit <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), data = lcsur_example,
-             classes = 2, membership = ~ z, group_var = "id",
-             n_starts = 5, seed = 1)
+fit <- lcsur(list(log_miles ~ worker + driver + rural,
+                  log_minutes ~ worker + rail),
+             data = nhts_travel, classes = 2, membership = ~ hh_vehicles,
+             group_var = "household", n_starts = 5, seed = 1)
 fit
 #> Latent class seemingly unrelated regression
-#> Call: lcsur(formula = list(y1 = y1 ~ x1, y2 = y2 ~ x2), data = lcsur_example, 
-#>       classes = 2, membership = ~z, group_var = "id", n_starts = 5, seed = 1)
-#> 2 classes, 2 equations, covariance "unrestricted", 200 units (600 rows)
-#> Log-likelihood: -1723.997 (df = 16)   AIC: 3479.995   BIC: 3532.768
+#> Call: lcsur(formula = list(log_miles ~ worker + driver + rural, log_minutes ~ 
+#>       worker + rail), data = nhts_travel, classes = 2, membership = ~hh_vehicles, 
+#>       group_var = "household", n_starts = 5, seed = 1)
+#> 2 classes, 2 equations, covariance "unrestricted", 1500 units (2547 rows)
+#> Log-likelihood: -5710.199 (df = 22)   AIC: 11464.4   BIC: 11581.29
 #> 
-#> Class 1 (share 0.56)
-#>   Equation y1:
-#> (Intercept)          x1 
-#>     -2.0069      0.5671 
-#>   Equation y2:
-#> (Intercept)          x2 
-#>      1.8691     -0.5504 
+#> Class 1 (share 0.716)
+#>   Equation log_miles:
+#> (Intercept)      worker      driver       rural 
+#>      3.0939      0.1522      0.0521      0.2385 
+#>   Equation log_minutes:
+#> (Intercept)      worker        rail 
+#>      4.1811      0.0672      0.1014 
 #>   Error covariance:
-#>        y1     y2
-#> y1 1.2633 0.2949
-#> y2 0.2949 1.0015
+#>             log_miles log_minutes
+#> log_miles      0.9940      0.6841
+#> log_minutes    0.6841      0.5671
 #> 
-#> Class 2 (share 0.44)
-#>   Equation y1:
-#> (Intercept)          x1 
-#>      2.0604     -1.0518 
-#>   Equation y2:
-#> (Intercept)          x2 
-#>     -1.9908      0.9853 
+#> Class 2 (share 0.284)
+#>   Equation log_miles:
+#> (Intercept)      worker      driver       rural 
+#>      0.8855      0.3677      0.6101      0.1521 
+#>   Equation log_minutes:
+#> (Intercept)      worker        rail 
+#>      3.5152      0.2427      0.1810 
 #>   Error covariance:
-#>         y1      y2
-#> y1  0.6265 -0.1929
-#> y2 -0.1929  0.6368
+#>             log_miles log_minutes
+#> log_miles      1.8275      0.8412
+#> log_minutes    0.8412      1.2089
 #> 
 #> Standard errors: hessian
 ```
 
 ``` r
 head(class_probs(fit, conditioning = "posterior"))
-#>        Class 1      Class 2
-#> 1 1.000000e+00 2.512699e-27
-#> 2 1.000000e+00 2.746458e-27
-#> 3 1.829669e-48 1.000000e+00
-#> 4 2.776939e-35 1.000000e+00
-#> 5 1.000000e+00 7.743163e-40
-#> 6 8.881684e-23 1.000000e+00
-head(predict(fit, newdata = lcsur_example[1:3, ]))
-#>              y1        y2
-#> [1,] -0.5932954 0.5502168
-#> [2,] -0.6276106 0.5429244
-#> [3,] -0.6099993 0.5288718
+#>     Class 1     Class 2
+#> 1 0.9764747 0.023525258
+#> 2 0.9420919 0.057908120
+#> 3 0.5393782 0.460621817
+#> 4 0.9969300 0.003069967
+#> 5 0.9221355 0.077864469
+#> 6 0.8515757 0.148424274
+head(predict(fit, newdata = nhts_travel[1:3, ]))
+#>      log_miles log_minutes
+#> [1,]  2.907920    4.237930
+#> [2,]  2.907920    4.237930
+#> [3,]  2.741294    4.190233
 ```
 
-Two real datasets come with the package: `nhts_travel` (daily distance
-and travel time of adults within households, 2025 National Household
-Travel Survey) and `ce_budget` (budget shares over up to four quarterly
-interviews, 2025 Consumer Expenditure Survey). Their help pages show
-example fits.
+A second real dataset, `ce_budget` (budget shares of consumer units over
+up to four quarterly interviews, 2025 Consumer Expenditure Survey),
+suits random parameters, and `lcsur_example` is a simulated panel with a
+known truth. Their help pages show example fits.
 
 ## Learning more
 
