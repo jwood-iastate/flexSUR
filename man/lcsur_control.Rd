@@ -26,7 +26,8 @@ lcsur_control(
   draw_type = c("halton_shifted", "halton_scrambled", "pseudo"),
   rpar_em_maxit = 25L,
   rpar_sd_tol = 1e-06,
-  rpar_chunk = 1e+07
+  rpar_chunk = 1e+07,
+  cores = 1L
 )
 }
 \arguments{
@@ -116,6 +117,16 @@ parameter is flagged as being at the boundary.}
 
 \item{rpar_chunk}{largest number of (unit x draw x class) cells held in
 memory at once by the simulation engine.}
+
+\item{cores}{number of processes used for the start search (the
+screening runs and the runs to convergence and polishing) and for the
+bootstrap replicates of \code{stderr = "boot"}. \code{1} (default) runs them in
+the current R session. With more, Unix-alikes fork the session
+(\code{\link[parallel:mclapply]{parallel::mclapply()}}) and Windows starts a socket cluster
+(\code{\link[parallel:makePSOCKcluster]{parallel::makePSOCKcluster()}}), which takes a few seconds and pays
+off only for slow fits. The number is capped at the number of tasks
+and of cores (\code{\link[parallel:detectCores]{parallel::detectCores()}}). Every start and replicate
+has its own seed, so the estimates do not depend on \code{cores}.}
 }
 \value{
 An object of class \code{fsur_control}: a named list of the settings.

@@ -9,9 +9,10 @@
 # unchanged): VVV = "unrestricted", EEE = "equal", VVI = "diagonal" and
 # EEI = "diagonal_equal". This file adds the members whose covariance
 # CM-step is closed form or a short alternating iteration:
-#   EII, VII (spherical), VEI, EVI (diagonal), VEE, EEV, VEV, EVV.
-# EVE and VVE (common orientation, variable shape) need an iterative
-# orientation step and are not available yet.
+#   EII, VII (spherical), VEI, EVI (diagonal), VEE, EEV, VEV, EVV,
+# and EVE and VVE (common orientation, variable shape), whose orientation
+# step is the majorization-minimization (MM) algorithm of Browne and
+# McNicholas (2014).
 #
 # Unconstrained parameters (polishing and standard errors), with the
 # prefix Common for an equal part and Component<k> for a variable one:
@@ -32,7 +33,8 @@
 # embedded precision; w the heavy-tail weight), plus with random
 # parameters Sigma^{-1} P_u Sigma^{-1} / 2 per unit.
 
-.fsur_eig_codes <- c("EII", "VII", "VEI", "EVI", "VEE", "EEV", "VEV", "EVV")
+.fsur_eig_codes <- c("EII", "VII", "VEI", "EVI", "VEE", "EVE", "VVE", "EEV",
+                     "VEV", "EVV")
 .fsur_cov_alias <- c(VVV = "unrestricted", EEE = "equal",
                      VVI = "diagonal", EEI = "diagonal_equal")
 
@@ -42,7 +44,7 @@
 
 # Families not invariant to the units of the responses (spherical, or a
 # common shape with variable orientation).
-.fsur_eig_scale_dependent <- c("EII", "VII", "EEV", "VEV")
+.fsur_eig_scale_dependent <- c("EII", "VII", "EVE", "VVE", "EEV", "VEV")
 
 # Volume, shape and orientation types of a code.
 .fsur_eig_type <- function(code) {
@@ -62,12 +64,6 @@
   up <- toupper(cv)
   if (up %in% names(.fsur_cov_alias)) return(.fsur_cov_alias[[up]])
   if (up %in% .fsur_eig_codes) return(up)
-  if (up %in% c("EVE", "VVE")) {
-    stop("covariance = \"", up, "\" (common orientation with variable ",
-         "shape) is not available yet; the available codes are ",
-         toString(c(names(.fsur_cov_alias), .fsur_eig_codes)), ".",
-         call. = FALSE)
-  }
   tryCatch(match.arg(cv, nm), error = function(e) {
     stop("`covariance` must be one of \"unrestricted\", \"equal\", ",
          "\"diagonal\", \"diagonal_equal\" or one of the codes ",
@@ -239,7 +235,14 @@
     lv <- log(ev$values)
     for (k in seq_len(K)) {
       dec[[k]]$D <- ev$vectors
-      dec[[k]]$la <- lv - mean(lv)
+      if (ty$shape == "V") {
+        # EVE, VVE: each class's shape on the common axes
+        v <- log(diag(crossprod(ev$vectors, Sigma[[k]] %*% ev$vectors)))
+        dec[[k]]$llam <- mean(v)
+        dec[[k]]$la <- v - mean(v)
+      } else {
+        dec[[k]]$la <- lv - mean(lv)
+      }
     }
   }
   for (k in seq_len(K)) {
@@ -267,8 +270,11 @@
 
 # Covariance CM-step of an eigen family from the weighted scatter matrices
 # W_k (with weights summing to n_k): the closed forms of Celeux and
-# Govaert (1995), with alternating iterations for VEI, VEE and VEV.
-.fsur_eig_cm <- function(W, nk, code, maxit = 500L, tol = 1e-10) {
+# Govaert (1995), with alternating iterations for VEI, VEE and VEV, and
+# for EVE and VVE (.fsur_eig_cm_common(); `Sigma0`, the current
+# covariances, gives a warm start that keeps ECM monotone).
+.fsur_eig_cm <- function(W, nk, code, maxit = 500L, tol = 1e-10,
+                         Sigma0 = NULL) {
   K <- length(W)
   M <- nrow(W[[1L]])
   n <- sum(nk)
@@ -298,6 +304,7 @@
       a <- Om / exp(mean(log(Om)))
       lapply(ev, function(e) lam * e$vectors %*% (a * t(e$vectors)))
     },
+    EVE = , VVE = .fsur_eig_cm_common(W, nk, code, Sigma0, maxit, tol),
     VEI = , VEE = , VEV = {
       # Alternate the volumes and the common (normalized) matrix
       rot_v <- code == "VEV"
@@ -332,6 +339,56 @@
       })
     })
   lapply(out, function(x) (x + t(x)) / 2)
+}
+
+# The EVE and VVE CM-step: Sigma_k = lambda_k D A_k D' with a common
+# orientation D. Given D, the shapes and volumes are closed form: with
+# b_k = diag(D' W_k D), A_k = b_k / g_k and lambda_k = g_k / n_k (VVE) or
+# lambda = sum_k g_k / n (EVE), g_k the geometric mean of b_k. Given the
+# volumes and shapes, D minimizes sum_k tr(W_k D Omega_k D'), Omega_k =
+# (lambda_k A_k)^{-1}, over orthogonal matrices; the MM step of Browne and
+# McNicholas (2014) majorizes it through the largest eigenvalue w_k of
+# W_k: with F = sum_k (W_k - w_k I) D Omega_k = U S V' (singular value
+# decomposition), the update is D = -U V'. Every step lowers the
+# objective. The iteration starts from the eigenvectors of the mean
+# normalized scatter matrix and, when given, of the mean normalized
+# current covariance; the better solution is kept.
+.fsur_eig_cm_common <- function(W, nk, code, Sigma0 = NULL, maxit = 500L,
+                                tol = 1e-10) {
+  K <- length(W)
+  M <- nrow(W[[1L]])
+  n <- sum(nk)
+  wmax <- vapply(W, function(x)
+    eigen(x, symmetric = TRUE, only.values = TRUE)$values[1L], numeric(1))
+  axes <- function(S) {
+    C <- Reduce(`+`, lapply(S, function(x) x / exp(.fsur_logdet(x) / M)))
+    eigen((C + t(C)) / 2, symmetric = TRUE)$vectors
+  }
+  fit_from <- function(D) {
+    obj_old <- Inf
+    for (it in seq_len(maxit)) {
+      b <- lapply(W, function(x) diag(crossprod(D, x %*% D)))
+      g <- vapply(b, function(v) exp(mean(log(v))), numeric(1))
+      lam <- if (code == "VVE") g / nk else rep(sum(g) / n, K)
+      om <- lapply(seq_len(K), function(k) g[k] / (lam[k] * b[[k]]))
+      obj <- sum(M * nk * log(lam)) + sum(vapply(seq_len(K), function(k)
+        sum(b[[k]] * om[[k]]), numeric(1)))
+      if (obj_old - obj <= tol * abs(obj)) break
+      obj_old <- obj
+      Fm <- Reduce(`+`, lapply(seq_len(K), function(k)
+        (W[[k]] - wmax[k] * diag(M)) %*% sweep(D, 2L, om[[k]], `*`)))
+      sv <- svd(Fm)
+      D <- -sv$u %*% t(sv$v)
+    }
+    list(obj = obj, Sigma = lapply(seq_len(K), function(k)
+      D %*% ((1 / om[[k]]) * t(D))))
+  }
+  best <- fit_from(axes(lapply(seq_len(K), function(k) W[[k]] / nk[k])))
+  if (!is.null(Sigma0)) {
+    warm <- fit_from(axes(Sigma0))
+    if (warm$obj < best$obj) best <- warm
+  }
+  best$Sigma
 }
 
 # Row scores of the eigen parameters of class k (added to S): with

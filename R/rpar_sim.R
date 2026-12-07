@@ -523,9 +523,11 @@
       cache$g <- rep(NA_real_, length(idx))
       return(-1e300)
     }
-    cache$g <- colSums(wu * .fsur_scores(th, prob, ee))[idx]
+    # Smooth terms: the penalized objective
+    cache$g <- (colSums(wu * .fsur_scores(th, prob, ee)) -
+                  .fsur_pen_grad(th, prob))[idx]
     cache$par <- par
-    ee$Q
+    ee$Q - .fsur_pen_value(th, prob)
   }
   gfun <- function(par) {
     if (!identical(cache$par, par)) qfun(par)

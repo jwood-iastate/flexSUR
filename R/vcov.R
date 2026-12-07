@@ -211,8 +211,10 @@
     }),
     seeds = sample.int(.Machine$integer.max, B)))
   tau0 <- .fsur_eval(theta, prob)$tau
-  ambiguous <- logical(B)
-  for (b in seq_len(B)) {
+  # Every replicate's resample and seed are drawn above, so the replicates
+  # may run on parallel workers (lcsur_control(cores = )) without changing
+  # results
+  one <- function(b) {
     if (freq) {
       cnt <- rng$idx[[b]]
       i <- which(cnt > 0)
@@ -250,6 +252,7 @@
         if (!any(is.finite(ll))) NULL else runs[[which.max(ll)]]
       }
     }, error = function(e) NULL)
+    out <- list(theta = NULL, ambiguous = FALSE)
     if (!is.null(res) && is.finite(res$loglik) &&
         !res$status %in% c("degenerate", "error")) {
       tb <- res$theta
@@ -258,12 +261,20 @@
       if (K > 1L && isTRUE(prob$symmetric)) {
         al <- .fsur_align(tau0, .fsur_eval(tb, prob)$tau)
         tb <- .fsur_permute(tb, prob$map, al$perm)
-        ambiguous[b] <- isTRUE(al$ambiguous)
+        out$ambiguous <- isTRUE(al$ambiguous)
       }
-      tb <- .fsur_rpar_normalize(tb, prob$map)
-      th[b, ] <- tb
-      nat[b, ] <- .fsur_natural(tb, prob$map)
+      out$theta <- .fsur_rpar_normalize(tb, prob$map)
     }
+    out
+  }
+  pool <- .fsur_pool_open(control$cores, B)
+  on.exit(.fsur_pool_close(pool), add = TRUE)
+  reps <- .fsur_lapply(seq_len(B), one, pool = pool)
+  ambiguous <- vapply(reps, `[[`, logical(1), "ambiguous")
+  for (b in seq_len(B)) {
+    if (is.null(reps[[b]]$theta)) next
+    th[b, ] <- reps[[b]]$theta
+    nat[b, ] <- .fsur_natural(reps[[b]]$theta, prob$map)
   }
   list(theta = th, natural = nat, failures = sum(!stats::complete.cases(th)),
        n_ambiguous = sum(ambiguous), seed = seed, B = B)

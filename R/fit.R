@@ -12,7 +12,10 @@
 #'   The list names (or else the responses) are the equation labels. A
 #'   single two-sided formula fits a system of one equation. Factors,
 #'   interactions, `poly()`, `I()`, `offset()`, `.` and `-1` are allowed; `.`
-#'   never includes the responses of the other equations.
+#'   never includes the responses of the other equations. Smooth terms
+#'   `s()`, `te()`, `ti()` and `t2()` of the mgcv package (which must be
+#'   installed) give penalized smooth functions, as in generalized additive
+#'   models (see Details and `sp`).
 #' @param data a data frame.
 #' @param classes number of latent classes K.
 #' @param membership the class-membership (multinomial logit) model: a
@@ -99,7 +102,8 @@
 #'   differ). Also a three-letter code of the eigen-decomposition families
 #'   (see Details): `"VVV"`, `"EEE"`, `"VVI"` and `"EEI"` are the four
 #'   structures above, and `"EII"`, `"VII"`, `"VEI"`, `"EVI"`, `"VEE"`,
-#'   `"EEV"`, `"VEV"` and `"EVV"` add constrained structures.
+#'   `"EVE"`, `"VVE"`, `"EEV"`, `"VEV"` and `"EVV"` add constrained
+#'   structures.
 #' @param rpar_formula random parameters within classes: coefficients that
 #'   vary across units around their class mean. A list of one-sided
 #'   formulas named by equation, as `list(y1 = ~ 1 + x1, y2 = ~ x2)` (a
@@ -160,6 +164,11 @@
 #' @param rpar_draws number of draws per unit for the simulation engine
 #'   (not used by the analytic engine). The draw type is `draw_type` in
 #'   [lcsur_control()]; see [check_draws()] for the simulation error.
+#' @param sp smoothing parameters of the smooth terms: `NULL` (default)
+#'   estimates them by the Fellner-Schall method; one non-negative value,
+#'   or one per penalty (named as in `summary()`), fixes them. Each class's
+#'   copy of a smooth has its own smoothing parameter; `te()` and `t2()`
+#'   terms have one per margin.
 #' @param n_starts number of starts (used with more than one class). The
 #'   starts cycle through `start_strategies` in [lcsur_control()]; a user
 #'   `start` counts as the first one.
@@ -184,8 +193,10 @@
 #'   (cluster-robust with the clusters in `cluster`, which must contain
 #'   whole units;
 #'   `"clustered"` is accepted as an alias), `"boot"` (nonparametric
-#'   bootstrap of units) or `"none"`. Giving `cluster` without `stderr`
-#'   selects `"cluster"`.
+#'   bootstrap of units; not available with smooth terms) or `"none"`.
+#'   Giving `cluster` without `stderr` selects `"cluster"`. With smooth
+#'   terms, `"normal"`, `"robust"` and `"cluster"` use the Bayesian
+#'   covariance of the penalized fit (see Details).
 #' @param cluster for `stderr = "cluster"`: a one-sided formula of the
 #'   clustering variable(s) in `data` (`~ site`; two or more variables, as
 #'   `~ site + year`, give multiway clustering
@@ -327,9 +338,9 @@
 #'   `Component<k>:alpha`, `Component<k>:eta` and `Component<k>:df`, without
 #'   z tests (their normal limits are on the boundary). Predictive
 #'   covariances are \eqn{(1 - \alpha_k + \alpha_k \eta_k) \Sigma_k} or
-#'   \eqn{\nu_k / (\nu_k - 2) \Sigma_k} (infinite for \eqn{\nu_k \le 2}),
-#'   and `predict(type = "outlier")` gives each row's posterior probability
-#'   of contamination.
+#'   \eqn{\nu_k / (\nu_k - 2) \Sigma_k} (infinite for \eqn{\nu_k \le 2}).
+#'   With contaminated normal classes, `predict(type = "outlier")` gives
+#'   each row's posterior probability of contamination.
 #'
 #'   The eigen-decomposition families
 #'   \insertCite{celeux1995}{flexSUR} write each error covariance as
@@ -339,8 +350,12 @@
 #'   each as equal across classes (E), variable (V) or the identity (I).
 #'   The covariance CM-step is the family's closed form (EII, VII, EVI,
 #'   EEV, EVV) or a short alternating iteration (VEI, VEE, VEV) applied to
-#'   the weighted residual scatter matrices; EVE and VVE are not available
-#'   yet. The parameters are the log volumes, log shapes
+#'   the weighted residual scatter matrices. EVE and VVE (a common
+#'   orientation with variable shapes) alternate closed-form volumes and
+#'   shapes with the majorization-minimization step for the common
+#'   orientation of \insertCite{browne2014;textual}{flexSUR}, started from
+#'   the current covariances so that each ECM iteration still increases
+#'   the likelihood. The parameters are the log volumes, log shapes
 #'   (`<pre>:logShape:<eq>`, all but the last equation) and the Cayley
 #'   transform of the orientations (`<pre>:Rot:<eq_i>:<eq_j>`), with
 #'   `<pre>` `Common` for an equal part and `Component<k>` for a variable
@@ -348,11 +363,42 @@
 #'   usual names, whose delta-method covariance is then singular. A
 #'   covariance with an eigenvalue below the lower bound ends an ECM run as
 #'   degenerate instead of being clipped (clipping would leave the family).
-#'   The spherical families and those with a common shape but variable
-#'   orientation (EII, VII, EEV, VEV) depend on the units of the
-#'   responses, so equations in different units should be rescaled; a
-#'   warning is given when the response standard deviations differ by more
-#'   than a factor of 10.
+#'   The spherical families and those that share only one of the shape
+#'   and the orientation (EII, VII, EVE, VVE, EEV, VEV) depend on the
+#'   units of the responses, so equations in different units should be
+#'   rescaled; a warning is given when the response standard deviations
+#'   differ by more than a factor of 10.
+#'
+#'   Smooth terms (`s()`, `te()`, `ti()`, `t2()` in the equation formulas
+#'   or `class_formula`) add penalized regression splines, as in
+#'   generalized additive models. Their bases and penalties are built by
+#'   the mgcv package (with identifiability constraints absorbed, so each
+#'   smooth is centered, and scaled penalties), and each class's copy of a
+#'   smooth has its own smoothing parameter (one per margin for `te()` and
+#'   `t2()`; one for a smooth shared by the classes through `shared`). The
+#'   estimates maximize the penalized log-likelihood
+#'   \eqn{\ell(\theta) - \sum_j \lambda_j \beta' S_j \beta / 2}: the
+#'   generalized least squares step of ECM solves the penalized normal
+#'   equations, and polishing maximizes the penalized log-likelihood. The
+#'   start search uses smoothing parameters of 1 (or `sp`); then, unless
+#'   `sp` is given, the smoothing parameters are updated by the
+#'   generalized Fellner-Schall method of
+#'   \insertCite{wood2017fs;textual}{flexSUR}, alternated with refits, until
+#'   they or the Laplace approximation of the marginal likelihood settle.
+#'   The covariance of the estimates is the Bayesian covariance
+#'   \eqn{(H + S_\lambda)^{-1}} (\eqn{H} the observed information), which
+#'   is also the bread of robust and cluster-robust covariances; bootstrap
+#'   standard errors are not available. The effective degrees of freedom,
+#'   \eqn{\mathrm{tr}\{(H + S_\lambda)^{-1} H\}}, replace the number of
+#'   parameters in `df`, AIC, BIC and ICL; the reported log-likelihood is
+#'   not penalized. `summary()` shows a table per smooth (EDF, basis
+#'   dimension, smoothing parameters and a Wald test that the smooth is
+#'   zero, with the rank-\eqn{r} pseudo-inverse of the covariance of its
+#'   coefficients, \eqn{r} the rounded EDF, the integer-rank case of
+#'   \insertCite{wood2013p;textual}{flexSUR}) instead of the basis
+#'   coefficients, and [smooth_estimates()] evaluates the smooths with
+#'   confidence bands. Smooth terms are not available in the membership,
+#'   `cw_formula`, `rpar_formula` or `het_var_formula` formulas.
 #'
 #'   Cluster-weighted covariates (`cw_formula`) get a normal distribution
 #'   in each class, \eqn{x_i \sim N(\mu_k, \Psi_k)}, so the likelihood is
@@ -451,8 +497,8 @@ lcsur <- function(formula, data, classes = 2L, membership = ~ 1,
                   class_rpar = NULL, shared_rpar = FALSE,
                   het_var_formula = NULL,
                   rpar_engine = c("auto", "analytic", "simulation"),
-                  rpar_draws = 500L, n_starts = 20L, start = NULL,
-                  seed = NULL,
+                  rpar_draws = 500L, sp = NULL, n_starts = 20L,
+                  start = NULL, seed = NULL,
                   stderr = c("normal", "robust", "cluster", "boot", "none"),
                   cluster = NULL, bootstraps = 200L,
                   control = lcsur_control(), keep_data = TRUE,
@@ -469,7 +515,7 @@ lcsur <- function(formula, data, classes = 2L, membership = ~ 1,
     rpardists = rpardists, correlated = correlated,
     class_rpar = class_rpar, shared_rpar = shared_rpar,
     het_var_formula = het_var_formula,
-    rpar_engine = rpar_engine, rpar_draws = rpar_draws,
+    rpar_engine = rpar_engine, rpar_draws = rpar_draws, sp = sp,
     n_starts = n_starts, start = start, seed = seed, stderr = stderr,
     cluster = cluster,
     bootstraps = bootstraps, control = control, keep_data = keep_data,
@@ -511,8 +557,8 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
                         correlated = FALSE, class_rpar = NULL,
                         shared_rpar = FALSE, het_var_formula = NULL,
                         rpar_engine = c("auto", "analytic", "simulation"),
-                        rpar_draws = 500L, n_starts = 20L, start = NULL,
-                        seed = NULL,
+                        rpar_draws = 500L, sp = NULL, n_starts = 20L,
+                        start = NULL, seed = NULL,
                         stderr = c("normal", "robust", "cluster", "boot",
                                    "none"),
                         cluster = NULL, bootstraps = 200L,
@@ -530,7 +576,7 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
     correlated = correlated, class_rpar = class_rpar,
     shared_rpar = shared_rpar, het_var_formula = het_var_formula,
     rpar_engine = rpar_engine,
-    rpar_draws = rpar_draws, n_starts = n_starts, start = start,
+    rpar_draws = rpar_draws, sp = sp, n_starts = n_starts, start = start,
     seed = seed, stderr = if (stderr_missing) NULL else stderr,
     stderr_missing = stderr_missing, cluster = cluster,
     bootstraps = bootstraps, control = control, keep_data = keep_data,
@@ -590,10 +636,23 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
   if (sim) prob$rp$signs <- .fsur_sim_signs(search$theta, prob)
   theta <- .fsur_rpar_normalize(search$theta, map)
   # Display order of exchangeable components (symmetric specification)
+  # (with smooth terms, only while every smoothing parameter is equal:
+  # each class's copy of a smooth has its own)
   perm <- .fsur_canonical_perm(theta, prob, control$order_by,
-                               symmetric = prob$symmetric)
+                               symmetric = prob$symmetric &&
+                                 length(unique(prob$pen$sp)) <= 1L)
   theta <- .fsur_permute(theta, map, perm)
   if (sim) prob$rp$signs <- prob$rp$signs[perm]
+  # Smooth terms: the smoothing parameters (Fellner-Schall), from the best
+  # solution of the search
+  if (!is.null(prob$pen) && prob$pen$estimate) {
+    fs <- .fsur_fs_loop(theta, prob, st, search$pol, search$run)
+    theta <- .fsur_rpar_normalize(fs$theta, map)
+    prob <- fs$prob
+    search$pol <- fs$pol
+    search$run <- fs$run
+    prob$pen$fs <- fs[c("iterations", "converged")]
+  }
 
   .fsur_finish(st, prob, design, theta, search$pol, search$run,
                search$table, seed, call, data, perm)
@@ -633,7 +692,10 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
        cw = .fsur_cw_setup(design$cw, design$w_unit[design$unit],
                            st$control),
        min_n = pmax(P + M * (M + 1) / 2 + .fsur_cw_npar(design$cw),
-                    st$control$min_class_n))
+                    st$control$min_class_n),
+       # Smooth terms: their penalties (smoothing parameters `sp`)
+       pen = if (isTRUE(st$smooth)) .fsur_pen_setup(design, map, st$labels,
+                                                    st$sp))
 }
 
 # theta at the start: OLS coefficients and their residual covariance, or a
@@ -796,7 +858,8 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
     return(list(theta = theta, loglik = -Inf, iterations = 0L,
                 status = "error", trace = -Inf, eig_active = FALSE))
   }
-  trace <- e$loglik
+  # The objective: the log-likelihood, penalized with smooth terms
+  trace <- e$loglik - .fsur_pen_value(theta, prob)
   status <- "maxit"
   it <- 0L
   active <- FALSE
@@ -838,7 +901,7 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
           beta <- .fsur_cm_beta(prob, caches, Sigma)
           up <- .fsur_sigma_update(prob, beta, V, prob$structure,
                                    prob$eig_lo, prob$eig_hi, e$rp, Vu,
-                                   imp = imp, rw = rw)
+                                   imp = imp, rw = rw, Sigma0 = Sigma)
           Sigma <- up$Sigma
         }
         if (isTRUE(up$degenerate)) {
@@ -873,7 +936,7 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
       }
       theta <- theta_new
       e <- e_new
-      trace <- c(trace, e$loglik)
+      trace <- c(trace, e$loglik - .fsur_pen_value(theta, prob))
       if (.fsur_em_converged(trace, control$em_tol)) {
         status <- "converged"
         break
@@ -1003,8 +1066,9 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
 # samples); then at most two plain Newton steps finish the job
 # (.fsur_newton_finish(); maintainer's choice, Phase 7 review).
 .fsur_polish <- function(theta, prob, control) {
-  fn <- function(t) .fsur_loglik(t, prob)
-  gr <- function(t) .fsur_gradient(t, prob)
+  # The objective (penalized with smooth terms)
+  fn <- function(t) .fsur_objective(t, prob)
+  gr <- function(t) .fsur_obj_gradient(t, prob)
   best <- list(theta = theta, loglik = fn(theta), method = "none",
                converged = NA, message = "", rejected = FALSE)
   accept <- function(f) {
@@ -1032,7 +1096,7 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
                    message = f$message, rejected = best$rejected)
     }
     if (control$polish_method != "NR") {
-      hs <- function(t) .fsur_hessian(t, prob, control$hessian_method)
+      hs <- function(t) .fsur_obj_hessian(t, prob, control$hessian_method)
       f2 <- run_ml(best$theta, "NR", 20L, hess = hs)
       if (accept(f2)) {
         best <- list(theta = f2$estimate, loglik = f2$maximum,
@@ -1067,13 +1131,13 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
 # point, its log-likelihood and gradient, and the number of steps kept.
 .fsur_newton_finish <- function(theta, prob, control, ll = NULL, g = NULL,
                                 maxit = 2L) {
-  fn <- function(t) .fsur_loglik(t, prob)
+  fn <- function(t) .fsur_objective(t, prob)
   ll <- ll %||% fn(theta)
-  g <- g %||% .fsur_gradient(theta, prob)
+  g <- g %||% .fsur_obj_gradient(theta, prob)
   steps <- 0L
   for (it in seq_len(maxit)) {
     if (max(abs(g)) <= 1e-4) break
-    H <- .fsur_hessian(theta, prob, control$hessian_method)
+    H <- .fsur_obj_hessian(theta, prob, control$hessian_method)
     R <- tryCatch(chol(-H), error = function(e) NULL)
     if (is.null(R)) break
     dir <- backsolve(R, forwardsolve(t(R), g))
@@ -1084,7 +1148,7 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
       l1 <- fn(t1)
       if (is.finite(l1) && l1 >= ll - 1e-10 * (abs(ll) + 1) &&
           .fsur_within_bounds(t1, prob)) {
-        g1 <- .fsur_gradient(t1, prob)
+        g1 <- .fsur_obj_gradient(t1, prob)
         if (all(is.finite(g1)) && max(abs(g1)) < max(abs(g))) {
           theta <- t1
           ll <- l1
@@ -1113,11 +1177,14 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
   e <- .fsur_eval(theta, prob)
   # Weighted unit scores
   U <- prob$wu * .fsur_scores(theta, prob, e)
-  # The gradient at the (possibly relabelled) solution
-  pol$gradient <- colSums(U)
+  # The gradient at the (possibly relabelled) solution, of the penalized
+  # log-likelihood with smooth terms
+  pol$gradient <- colSums(U) - .fsur_pen_grad(theta, prob)
   pol$max_grad <- max(abs(pol$gradient))
   H <- .fsur_hessian(theta, prob, control$hessian_method)
-  inv <- .fsur_info_inverse(H, warn = st$stderr %in%
+  # With smooth terms the bread is the Bayesian covariance (H + S)^{-1}
+  inv <- .fsur_info_inverse(H - .fsur_pen_hess(prob),
+                            warn = st$stderr %in%
                               c("normal", "robust", "cluster"))
   cf <- if (st$stderr == "cluster") {
     .fsur_unit_clusters(.fsur_cluster_frame(st$cluster, data, design$rows),
@@ -1183,6 +1250,16 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
 
   ll <- .fsur_loglik(theta, prob)
   df <- length(theta)
+  # Smooth terms: effective degrees of freedom and the smooth table
+  smooth <- NULL
+  if (!is.null(prob$pen)) {
+    smooth <- .fsur_smooth_inference(theta, prob, H, inv$V, V_theta)
+    if (is.finite(smooth$edf_total)) df <- smooth$edf_total
+    smooth$blocks <- prob$pen$blocks
+    smooth$estimated <- prob$pen$estimate
+    smooth$fs <- prob$pen$fs
+    smooth$pen_loglik <- ll - .fsur_pen_value(theta, prob)
+  }
   wu <- prob$wu
   n_units <- prob$G
   # Sample size of BIC: the units the weights stand for (frequency weights)
@@ -1265,6 +1342,7 @@ mixsur <- function(formula, data, components = 2L, mixing_formula = ~ 1,
     relative_entropy = if (K > 1L) 1 - ent / (n_bic * log(K)) else
       NA_real_,
     class_sizes = class_sizes,
+    smooth = smooth,
     converged = .fsur_solution_converged(run$status, pol),
     vcov_type = vcov_type,
     model = list(

@@ -294,9 +294,14 @@ summary.fsur <- function(object, ...) {
   # Rows of each class's equation tables: its own coefficients and the
   # shared ones of the terms it has
   full <- m$pmap$full
+  # The basis coefficients of smooth terms are summarized by the smooth
+  # table instead
+  sm_terms <- unique(vapply(object$smooth$blocks, `[[`, character(1),
+                            "label"))
   rows_by <- lapply(seq_len(sp$K), function(k) lapply(seq_len(sp$M),
     function(mm) {
-      f <- full[full$component == k & full$m == mm, , drop = FALSE]
+      f <- full[full$component == k & full$m == mm &
+                  !full$term %in% sm_terms, , drop = FALSE]
       key <- ifelse(f$shared, paste0("Shared:", f$equation, ":", f$column),
                     f$name)
       match(key, coefs$term)
@@ -365,6 +370,9 @@ summary.fsur <- function(object, ...) {
             nobs = object$nobs),
     starts = c(n_starts = nrow(st), reached_best = sum(st$reached_best)),
     sample = .fsur_sample_text(object), rpar = rps,
+    smooth = if (!is.null(object$smooth)) {
+      object$smooth[c("table", "sp", "estimated", "fs", "pen_loglik")]
+    },
     rpar_info = if (!is.null(m$rpar)) m$rpar[intersect(
       c("engine", "correlated", "copula", "shared", "R", "draw_type",
         "draw_seed"),
@@ -406,7 +414,20 @@ print.summary.fsur <- function(x, digits = max(3L, getOption("digits") - 3L),
                     cn = "contaminated-normal errors, ",
                     t = "multivariate-t errors, ", ""),
       x$sample, "\n", sep = "")
-  cat("Standard errors: ", x$vcov_type, "\n", sep = "")
+  cat("Standard errors: ", x$vcov_type,
+      if (!is.null(x$smooth) && x$vcov_type %in% c("hessian", "robust",
+                                                   "cluster"))
+        " (Bayesian covariance of the penalized fit)", "\n", sep = "")
+  if (!is.null(x$smooth)) {
+    fs <- x$smooth$fs
+    cat("Smoothing parameters: ",
+        if (isTRUE(x$smooth$estimated)) paste0(
+          "estimated (Fellner-Schall, ", fs$iterations, " iteration",
+          if (!identical(fs$iterations, 1L)) "s",
+          if (!isTRUE(fs$converged)) ", not converged", ")") else "fixed",
+        "; penalized log-likelihood ",
+        format(x$smooth$pen_loglik, digits = digits + 3L), "\n", sep = "")
+  }
   if (!is.null(x$rpar_info)) {
     ri <- x$rpar_info
     dn <- unique(x$rpar$terms$distribution)
@@ -442,6 +463,25 @@ print.summary.fsur <- function(x, digits = max(3L, getOption("digits") - 3L),
     for (m in seq_len(sp$M)) {
       cat("Equation ", sp$eq_names[m], ":\n", sep = "")
       ctab(x$rows[[k]][[m]])
+      st <- x$smooth$table
+      if (!is.null(st)) {
+        st <- st[st$equation == sp$eq_names[m] &
+                   st$class %in% c(x$classes$label[k], "Shared"), ,
+                 drop = FALSE]
+      }
+      if (NROW(st)) {
+        cat("Smooth terms:\n")
+        mat <- cbind(edf = st$edf, k = st$k, Chi.sq = st$Chi.sq,
+                     df = st$df, `p-value` = st$p.value)
+        rownames(mat) <- paste0(st$term, ifelse(st$class == "Shared",
+                                                " (shared)", ""))
+        stats::printCoefmat(mat, digits = digits, has.Pvalue = TRUE,
+                            P.values = TRUE, na.print = "NA",
+                            signif.legend = FALSE, cs.ind = integer(0),
+                            tst.ind = 3L)
+        cat("  lambda: ", paste0(st$term, " ", st$lambda, collapse = "; "),
+            "\n", sep = "")
+      }
     }
     rt <- if (!is.null(x$rpar)) x$rpar$terms
     if (!is.null(rt) && any(rt$component == k)) {

@@ -31,11 +31,11 @@ BugReports: https://github.com/jwood-iastate/flexSUR/issues
 Encoding: UTF-8
 LazyData: true
 Depends: R (>= 4.5.0)
-Imports: generics, maxLik, Rcpp, Rdpack, stats, tibble, utils
+Imports: generics, maxLik, parallel, Rcpp, Rdpack, stats, tibble, utils
 LinkingTo: Rcpp
 RdMacros: Rdpack
-Suggests: covr, flexmix, hardhat, knitr, lme4, mclust, MoEClust, mvtnorm,
-    nnet,
+Suggests: covr, flexmix, hardhat, knitr, lme4, mclust, mgcv, MoEClust,
+    mvtnorm, nnet,
     numDeriv, parsnip, randtoolbox, rlang, rmarkdown, sandwich, spelling,
     systemfit, testthat (>= 3.0.0), withr, workflows
 VignetteBuilder: knitr

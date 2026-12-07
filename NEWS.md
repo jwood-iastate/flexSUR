@@ -1,5 +1,42 @@
 # flexSUR 0.0.0.9000
 
+## Phase 11 (group 1): parallel starts, EVE and VVE, smooth terms
+
+* `lcsur_control(cores = )` runs the start search (screening runs, then
+  the runs to convergence and polishing) and the bootstrap replicates on
+  several processes: forked on Unix-alikes (`parallel::mclapply()`), a
+  socket cluster on Windows. Every start and replicate already had its own
+  seed, so the estimates, start table and bootstrap replicates are
+  identical for any number of cores, and the caller's random number
+  stream is unchanged. `parallel` joins Imports. The default (`cores = 1`)
+  leaves every result unchanged.
+* `covariance = "EVE"` and `"VVE"` complete the eigen-decomposition
+  families: a common orientation with variable shapes (and equal or
+  variable volumes). Their covariance step alternates closed-form volumes
+  and shapes with the majorization-minimization orientation step of
+  Browne and McNicholas (2014), warm-started from the current covariances
+  so that ECM stays monotone; mclust is their oracle in the tests. They
+  depend on the units of the responses and get the warning of the other
+  such families. Results of the other families are unchanged.
+* Smooth terms `s()`, `te()`, `ti()` and `t2()` in the equation formulas
+  (and `class_formula`), as in generalized additive models. mgcv (now in
+  Suggests, and needed only for these terms) builds the bases and
+  penalties; flexSUR maximizes the penalized log-likelihood (penalized
+  GLS step in ECM, penalized polishing), each class's copy of a smooth
+  with its own smoothing parameter, chosen by the generalized
+  Fellner-Schall method (Wood and Fasiolo 2017) unless the new `sp`
+  argument fixes them. Standard errors use the Bayesian covariance;
+  `df`, AIC, BIC and ICL use the effective degrees of freedom.
+  `summary()` replaces the basis coefficients by a table of the smooths
+  (EDF, basis dimension, smoothing parameters, a Wald test with the
+  integer-rank pseudo-inverse of Wood 2013), and the new
+  `smooth_estimates()` evaluates them with pointwise and simultaneous
+  (simulated, seeded) confidence bands. Prediction on new data rebuilds
+  the bases with `mgcv::PredictMat()`. Smooth terms are available in the
+  equations only (not in the membership and other auxiliary formulas),
+  and bootstrap standard errors are not available with them (documented
+  in `?lcsur`, `?smooth_estimates` and the inference vignette).
+
 ## Portability
 
 * flexSUR now requires R (>= 4.5.0), up from 4.1.0. Current releases of
@@ -25,6 +62,9 @@
   class models, and compare it with a two-class fit.
 * The README and vignettes show `summary()` output, and the README shows
   a tidymodels workflow with `lcsur_reg()`.
+* The README, `?lcsur` and the specifying-models vignette now say that
+  per-row outlier probabilities (`predict(type = "outlier")`) exist for
+  contaminated normal classes only, as the code has always required.
 
 ## Real example data
 
@@ -68,8 +108,8 @@
   and Cayley-transformed orientations, with analytic scores. `coef()`
   reports the implied variances and covariances. They work with every
   other feature (panels, weights, missing responses, heavy tails,
-  cluster-weighted covariates, random parameters). EVE and VVE are not
-  available yet.
+  cluster-weighted covariates, random parameters). EVE and VVE followed
+  in Phase 11.
 * A warning when a family that depends on the units of the responses
   (EII, VII, EEV, VEV) is used with responses whose standard deviations
   differ by more than a factor of 10.

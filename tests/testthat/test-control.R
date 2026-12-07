@@ -22,6 +22,7 @@ test_that("lcsur_control() has the documented defaults", {
   expect_identical(ct$rpar_em_maxit, 25L)
   expect_equal(ct$rpar_sd_tol, 1e-6)
   expect_identical(ct$rpar_chunk, 10000000L)
+  expect_identical(ct$cores, 1L)
 })
 
 test_that("lcsur_control() rejects invalid settings with informative errors", {

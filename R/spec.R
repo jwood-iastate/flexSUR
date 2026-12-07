@@ -173,7 +173,7 @@
     }
   }
 
-  list(
+  st <- list(
     entry = a[["entry"]], vocab = vocab, K = K,
     labels = paste(if (vocab == "class") "Class" else "Component",
                    seq_len(K)),
@@ -197,6 +197,10 @@
     keep_data = .fsur_flag(a[["keep_data"]], "keep_data"),
     verbose = .fsur_flag(a[["verbose"]], "verbose")
   )
+  # Smooth terms (Phase 11): where they may appear, and `sp`
+  st$smooth <- .fsur_smooth_check_settings(a, st)
+  st$sp <- if (st$smooth) a[["sp"]]
+  st
 }
 
 # Class numbers from names Class<k> or Component<k> (either vocabulary),

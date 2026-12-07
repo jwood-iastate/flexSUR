@@ -216,9 +216,9 @@ covariances. `family = "cn"` gives each class a contaminated normal
 error: a proportion `alpha` of its rows has its covariance inflated by
 `eta` [@mazza2020; @perrone2023]. `family = "t"` gives each class a
 multivariate t error with `df` degrees of freedom [@peel2000]. Both are
-estimated for each class, and `predict(type = "outlier")` (or the `.outlier` column
-of `augment()`) gives each row's posterior probability of being
-contaminated.
+estimated for each class. With contaminated normal classes,
+`predict(type = "outlier")` (or the `.outlier` column of `augment()`)
+gives each row's posterior probability of being contaminated.
 
 ```{r}
 dc <- lcsur_example
@@ -253,9 +253,10 @@ Besides `"unrestricted"`, `"equal"`, `"diagonal"` and `"diagonal_equal"`,
 families [@celeux1995], which constrain the volume, shape and
 orientation of each class's error covariance (equal, variable or the
 identity): for example `"VEV"` (variable volume and orientation, common
-shape) or `"EEV"`. Compare them by BIC. The spherical families and those
-with a common shape but variable orientation depend on the units of the
-responses, so rescale equations measured in different units first.
+shape) or `"EVE"` (common volume and orientation, variable shape).
+Compare them by BIC. The spherical families and those that share only the
+shape or only the orientation depend on the units of the responses, so
+rescale equations measured in different units first.
 
 ```{r}
 m9 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
@@ -278,6 +279,26 @@ m8 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
             n_starts = 3, seed = 1)
 coef(m8, block = "cw")
 head(class_probs(m8))
+```
+
+## Smooth terms
+
+Smooth functions of the regressors enter the equations as in generalized
+additive models, with the `s()`, `te()`, `ti()` and `t2()` terms of the
+mgcv package (which builds their bases; it must be installed). Each class
+gets its own smooth and its own smoothing parameter, estimated by the
+Fellner-Schall method [@wood2017fs] unless `sp` fixes it. `summary()`
+reports each smooth by its effective degrees of freedom (EDF) and a test
+that it is zero [@wood2013p], and `smooth_estimates()` evaluates the
+smooths with confidence bands. Here the effect of `x1` is linear in both
+classes, so the smooths use few effective degrees of freedom (a straight
+line has one):
+
+```{r, eval = requireNamespace("mgcv", quietly = TRUE)}
+m10 <- lcsur(list(y1 = y1 ~ s(x1, k = 5), y2 = y2 ~ x2 + x3), d,
+             classes = 2, membership = ~ z, n_starts = 3, seed = 1)
+m10$smooth$table[, c("class", "term", "edf", "lambda", "p.value")]
+head(smooth_estimates(m10, n = 20, seed = 1))
 ```
 
 ## Two vocabularies

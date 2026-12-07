@@ -20,6 +20,8 @@ EVI
 EVV
 FHWA
 FMLI
+Fasiolo
+Fellner
 GLS
 Galimberti
 Govaert
@@ -32,6 +34,7 @@ Liang
 Macready
 Mazza
 McLachlan
+McNicholas
 Meng
 MinGW's
 MoEClust
@@ -49,6 +52,7 @@ Rdpack
 Rtools
 SDs
 SUR
+Schall
 Soffritti
 Stram
 VEE
@@ -73,7 +77,10 @@ ik
 im
 listwise
 lme
+majorization
 maxLik
+mclust
+mgcv
 microdata
 multiway
 numDeriv

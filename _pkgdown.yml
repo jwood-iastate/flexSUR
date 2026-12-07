@@ -17,6 +17,7 @@ reference:
       - summary.fsur
       - fsur-methods
       - rpar_summary
+      - smooth_estimates
       - fsur-tidiers
       - reexports
       - estfun.fsur
