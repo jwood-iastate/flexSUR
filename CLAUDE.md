@@ -90,7 +90,7 @@ Report the results (pass counts, NOTEs and coverage) in your phase summary.
 
 ## Code conventions
 
-- R >= 4.1. Base pipe `|>` is allowed. Assignment `<-`. 80-column lines.
+- R >= 4.5. Base pipe `|>` is allowed. Assignment `<-`. 80-column lines.
   tidyverse style.
 - Exported functions use snake_case. Internal helpers are prefixed `.fsur_`
   (e.g. `.fsur_design()`, `.fsur_estep()`).

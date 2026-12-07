@@ -1051,7 +1051,7 @@ Description: Maximum likelihood estimation of finite mixtures (latent
     <doi:10.1080/00036846.2011.650325>.
 License: MIT + file LICENSE
 Encoding: UTF-8
-Depends: R (>= 4.1.0)
+Depends: R (>= 4.5.0)
 Imports: generics, maxLik, methods, Rdpack, stats, tibble, utils
 RdMacros: Rdpack
 Suggests: flexmix, knitr, lme4, MoEClust, mvtnorm, nnet, numDeriv,

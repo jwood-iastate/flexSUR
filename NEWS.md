@@ -2,9 +2,13 @@
 
 ## Portability
 
-* The compiled simulation kernel now builds under C++14, the default
-  standard of R 4.1 (an ambiguous `Rcpp::RObject` conversion stopped the
-  build on R < 4.3). Results are unchanged.
+* flexSUR now requires R (>= 4.5.0), up from 4.1.0. Current releases of
+  some suggested packages no longer install on older R (lme4 needs
+  Matrix, which needs R >= 4.4; systemfit's dependency chain needs Deriv,
+  which needs R >= 4.5), so the package could no longer be checked in
+  full there.
+* The compiled simulation kernel also builds under C++14 (an ambiguous
+  `Rcpp::RObject` conversion stopped the build). Results are unchanged.
 
 ## Real example data
 
