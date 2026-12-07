@@ -521,7 +521,7 @@
 * `lcsur_control()` with every setting of the specification validated, plus
   `polish_maxit` and `hessian_method`.
 * Parameter names use `Component<k>:` with both entry points (as in
-  flexCountReg); see `docs/DECISIONS.md`.
+  flexCountReg).
 * Arguments of features not implemented yet (more than one class,
   class-specific formulas, shared coefficients, restrictions, weights,
   panels, random parameters) give an informative error.

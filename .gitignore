@@ -7,3 +7,7 @@ pkgdown-site
 # Coverage artifacts
 covr/
 cobertura.xml
+# Development notes, kept locally only
+docs/
+CLAUDE.md
+.claude/
