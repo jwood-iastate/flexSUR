@@ -491,7 +491,7 @@
   [`vcov()`](https://rdrr.io/r/stats/vcov.html) their delta-method
   covariance. `estfun()` and `bread()` handle the non-square Jacobian,
   so
-  [`sandwich::sandwich()`](https://rdrr.io/pkg/sandwich/man/sandwich.html)
+  [`sandwich::sandwich()`](https://zeileis.codeberg.page/sandwich/reference/sandwich.html)
   still equals `vcov(type = "robust")`.
 - With shared coefficients or restrictions the regression CM-step solves
   one stacked GLS system for all classes.

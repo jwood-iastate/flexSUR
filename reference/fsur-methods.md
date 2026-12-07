@@ -139,7 +139,7 @@ vcov(fit, type = "robust")
 #> Component1:log_miles:driver                             1.246135e-02
 #> Component1:log_minutes:(Intercept)                      1.334327e-04
 #> Component1:log_minutes:worker                          -4.430171e-05
-#> Component1:Sigma:log_miles:log_miles                   -1.110353e-05
+#> Component1:Sigma:log_miles:log_miles                   -1.110355e-05
 #> Component1:Sigma:log_miles:log_minutes                 -3.269484e-04
 #> Component1:Sigma:log_minutes:log_minutes                8.028708e-05
 #>                                          Component1:log_minutes:(Intercept)
@@ -163,7 +163,7 @@ vcov(fit, type = "robust")
 #>                                          Component1:Sigma:log_miles:log_miles
 #> Component1:log_miles:(Intercept)                                -4.951178e-04
 #> Component1:log_miles:worker                                     -5.152084e-05
-#> Component1:log_miles:driver                                     -1.110353e-05
+#> Component1:log_miles:driver                                     -1.110355e-05
 #> Component1:log_minutes:(Intercept)                              -4.892571e-05
 #> Component1:log_minutes:worker                                   -1.155059e-04
 #> Component1:Sigma:log_miles:log_miles                             3.734542e-03

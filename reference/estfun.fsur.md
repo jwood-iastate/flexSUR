@@ -1,8 +1,9 @@
 # Unit scores and bread for the sandwich package
 
 `estfun()` and `bread()` methods so that
-[`sandwich::sandwich()`](https://rdrr.io/pkg/sandwich/man/sandwich.html)
-and [`sandwich::vcovCL()`](https://rdrr.io/pkg/sandwich/man/vcovCL.html)
+[`sandwich::sandwich()`](https://zeileis.codeberg.page/sandwich/reference/sandwich.html)
+and
+[`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
 work with fitted
 [`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
 models. Both are on the natural scale of
