@@ -4,7 +4,7 @@
 # flexSUR
 
 <!-- badges: start -->
-
+[![codecov](https://codecov.io/gh/jwood-iastate/flexSUR/graph/badge.svg?token=ydtGjXBt3W)](https://codecov.io/gh/jwood-iastate/flexSUR)
 [![R-CMD-check](https://github.com/jwood-iastate/flexSUR/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/jwood-iastate/flexSUR/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
