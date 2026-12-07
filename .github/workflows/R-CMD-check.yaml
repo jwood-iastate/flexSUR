@@ -26,8 +26,11 @@ jobs:
           - {os: ubuntu-latest,  r: 'devel', http-user-agent: 'release'}
           - {os: ubuntu-latest,  r: 'release'}
           - {os: ubuntu-latest,  r: 'oldrel-1'}
-          # The minimum R version declared in DESCRIPTION
-          - {os: ubuntu-latest,  r: '4.1.0'}
+          # The minimum R version declared in DESCRIPTION, with only the
+          # hard dependencies: current releases of some suggested packages
+          # (lme4 needs Matrix >= 1.5-0, which now needs R >= 4.4) cannot
+          # be installed on R 4.1.
+          - {os: ubuntu-latest,  r: '4.1.0', deps: 'hard'}
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
@@ -36,6 +39,7 @@ jobs:
       # skip_on_cran() leaves out of CRAN's checks. The no-suggests job
       # below keeps CRAN's settings.
       NOT_CRAN: true
+      _R_CHECK_FORCE_SUGGESTS_: ${{ matrix.config.deps == 'hard' && 'false' || 'true' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -50,7 +54,8 @@ jobs:
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::rcmdcheck
+          dependencies: ${{ matrix.config.deps == 'hard' && '"hard"' || '"all"' }}
+          extra-packages: ${{ matrix.config.deps == 'hard' && 'any::rcmdcheck, any::testthat, any::knitr, any::rmarkdown' || 'any::rcmdcheck' }}
           needs: check
 
       - uses: r-lib/actions/check-r-package@v2

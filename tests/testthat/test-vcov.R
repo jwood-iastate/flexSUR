@@ -163,11 +163,15 @@ test_that("mixture SEs: Hessian, sandwich and delta method are exact", {
   prob <- make_prob(mix_forms(), d, K = 2, membership = ~ z + u)
   th <- fit$model$theta
   H <- numDeriv::hessian(function(t) .fsur_loglik(t, prob), th)
-  Vt <- solve(-H)
   J <- numDeriv::jacobian(function(t) .fsur_natural(t, prob$map), th)
-  expect_equal(unname(fit$model$bread_theta), Vt, tolerance = 1e-4)
+  # Compare the information with the numerical Hessian, not their
+  # inverses: inverting magnifies the numerical Hessian's error (here
+  # about 300-fold, past 1e-4 on macOS) because some parameters are
+  # strongly correlated.
+  Vt <- unname(fit$model$bread_theta)
+  expect_equal(solve(Vt), -H, tolerance = 1e-5)
   expect_equal(unname(vcov(fit, type = "normal")), J %*% Vt %*% t(J),
-               tolerance = 1e-4)
+               tolerance = 1e-8)
   # Robust: the stored scores equal numerical unit scores
   Ui <- numDeriv::jacobian(function(t) .fsur_eval(t, prob)$ll_i, th)
   expect_equal(unname(fit$model$scores), Ui, tolerance = 1e-6)

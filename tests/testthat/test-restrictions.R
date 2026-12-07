@@ -20,7 +20,18 @@ test_that("oracle 5: shared coefficients equal the explicit restrictions", {
   expect_equal(unname(se_b[c("Component1:y2:x3", "Component2:y2:x3")]),
                rep(unname(se_a["Shared:y2:x3"]), 2), tolerance = 1e-4)
   common <- intersect(names(ca), names(cb))
-  expect_equal(cb[common], ca[common], tolerance = 1e-6)
+  # b names classes in its restrictions, so its labels stay as estimated,
+  # while a's exchangeable classes are ordered by size. Which labelling b's
+  # best start reaches differs between platforms (Linux and macOS give the
+  # other one), so compare up to relabelling.
+  cb_swap <- stats::setNames(
+    .fsur_natural(.fsur_permute(b$model$theta, b$model$pmap, 2:1),
+                  b$model$pmap),
+    names(cb)
+  )
+  gap <- function(x) max(abs(x[common] - ca[common]))
+  expect_equal(if (gap(cb_swap) < gap(cb)) cb_swap[common] else cb[common],
+               ca[common], tolerance = 1e-6)
   expect_true(all(a$model$natural_map$shared[grep("^Shared", names(ca))]))
   # A shared factor is one term with all its columns; three classes
   d3 <- sim_sur(400)
