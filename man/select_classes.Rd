@@ -39,7 +39,7 @@ that rarely reach the best log-likelihood are warning signs.
 \donttest{
 sel <- select_classes(list(log_miles ~ worker + driver + rural,
                            log_minutes ~ worker + rail),
-                      nhts_travel, classes = 1:3,
+                      nhts_travel, classes = 1:2,
                       group_var = "household", n_starts = 2, seed = 1)
 sel
 }

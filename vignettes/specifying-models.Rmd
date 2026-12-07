@@ -20,6 +20,9 @@ An LC-SUR model has three parts, and flexSUR lets each differ:
 3. the **class-membership model**: a multinomial logit on concomitant
    variables, which need not appear in the equations.
 
+With one class only the first two parts remain, and the model is an
+ordinary SUR system (see below).
+
 ```{r}
 library(flexSUR)
 ```
@@ -48,7 +51,27 @@ responses of the other equations) and `-1`.
 ```{r}
 f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2 + x3)
 m0 <- lcsur(f, d, classes = 2, membership = ~ z, n_starts = 3, seed = 1)
-coef(m0, "regression")
+summary(m0)
+```
+
+## One class: SUR and random-parameters SUR
+
+With `classes = 1` the third part disappears: there are no latent
+classes and no membership model, and the model is an ordinary SUR system,
+estimated by maximum likelihood (iterated feasible GLS). Everything else in
+this vignette still applies to it: equation-specific regressors,
+restrictions, covariance structures, weights, missing responses and
+heavy-tailed errors. Adding `rpar_formula` gives a random-parameters SUR
+(see `vignette("random-parameters")`).
+
+The one-class model is the baseline for a latent class model. Here it
+pools the two classes, and the information criteria prefer two classes by
+a wide margin:
+
+```{r}
+m_sur <- lcsur(f, d, classes = 1)
+summary(m_sur)
+c(SUR = BIC(m_sur), "LC-SUR" = BIC(m0))
 ```
 
 ## Equations that differ between classes

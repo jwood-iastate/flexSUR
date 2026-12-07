@@ -46,10 +46,10 @@ random terms; `list(Class2 = NULL)` removes them from class 2.
 ```{r}
 f <- list(y1 = y1 ~ x1, y2 = y2 ~ x2)
 fit0 <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
-              group_var = "id", n_starts = 3, seed = 1)
+              group_var = "id", n_starts = 2, seed = 1)
 fit_rp <- lcsur(f, lcsur_example, classes = 2, membership = ~ z,
                 group_var = "id", rpar_formula = list(y1 = ~ x1),
-                class_rpar = list(Class2 = NULL), n_starts = 3, seed = 1)
+                class_rpar = list(Class2 = NULL), n_starts = 2, seed = 1)
 coef(fit_rp, "rpar")
 ```
 
@@ -215,6 +215,19 @@ ce1 <- lcsur(f_ce, ce_budget, classes = 1, group_var = "cu",
                                  w_housing = ~ log_exp),
              correlated = TRUE, seed = 1)
 anova(ce0, ce1)
+```
+
+With one class, `ce0` is an ordinary SUR system and `ce1` a
+random-parameters SUR. `summary()` shows the means of the random slopes
+among the coefficients, then their SDs and correlation:
+
+```{r}
+summary(ce1)
+```
+
+`rpar_summary()` gives the distribution of each random term:
+
+```{r}
 rpar_summary(ce1)$terms[, c("equation", "term", "mean", "sd", "p05",
                             "p95")]
 rpar_summary(ce1)$Omega$Component1$cor

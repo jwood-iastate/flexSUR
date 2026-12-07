@@ -169,6 +169,7 @@ test_that("the analytic kernel matches its reference and fails alike", {
 })
 
 test_that("fits are the same with the compiled kernels and the references", {
+  skip_on_cran()
   d <- sim_rpar(G = 40, seed = 45)
   f <- krn_forms()
   fit <- function(ref, ...) withr::with_options(

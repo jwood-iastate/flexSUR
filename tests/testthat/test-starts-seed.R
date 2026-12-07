@@ -68,6 +68,7 @@ test_that("user starting values are accepted and validated", {
 })
 
 test_that("mixture fits keep the caller's RNG and reproduce from the seed", {
+  skip_on_cran()
   d <- sim_mix(200)
   set.seed(5)
   before <- .Random.seed
@@ -113,6 +114,7 @@ test_that("the mixture start table records every start", {
 })
 
 test_that("mixture user starts: partition, posteriors, parameter vector", {
+  skip_on_cran()
   d <- sim_mix(200)
   ref <- lcsur(mix_forms(), d, classes = 2, n_starts = 4, seed = 1)
   p1 <- lcsur(mix_forms(), d, classes = 2, n_starts = 1, start = d$cl)

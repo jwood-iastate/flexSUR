@@ -156,6 +156,7 @@ test_that("the likelihood combines with missing responses, heavy tails and rando
 })
 
 test_that("the gradient matches numDeriv", {
+  skip_on_cran()
   skip_if_not_installed("numDeriv")
   d <- cw_data(80)
   d$y2[c(5, 17)] <- NA
@@ -219,6 +220,7 @@ test_that("the ECM is monotone", {
 })
 
 test_that("classes visible through the covariates are recovered", {
+  skip_on_cran()
   d <- cw_data(400)
   fn <- lcsur(cw_forms(), d, classes = 2, n_starts = 3, seed = 1)
   fc <- lcsur(cw_forms(), d, classes = 2, cw_formula = ~ x1 + x2,

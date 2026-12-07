@@ -106,7 +106,7 @@
 #'        log_minutes ~ worker + age + rail + weekend),
 #'   data = nhts_travel, classes = 2,
 #'   membership = ~ log(income) + hh_vehicles,
-#'   group_var = "household", n_starts = 5, seed = 1
+#'   group_var = "household", n_starts = 2, seed = 1
 #' )
 #' summary(fit)
 #' }

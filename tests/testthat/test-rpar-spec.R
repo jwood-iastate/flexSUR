@@ -255,6 +255,7 @@ test_that("sign normalization keeps Omega and the log-likelihood", {
 })
 
 test_that("fits with random parameters report and record them", {
+  skip_on_cran()
   d <- sim_rpar(G = 60, seed = 7, K = 1)
   rf <- list(y1 = ~ 1, y2 = ~ x2)
   fit <- lcsur(rp_forms(), d, classes = 1, group_var = "id",

@@ -98,6 +98,7 @@ test_that("the conditional moments of the random parameters are exact", {
 })
 
 test_that("the analytic gradient matches numDeriv", {
+  skip_on_cran()
   skip_if_not_installed("numDeriv")
   d <- sim_rpar(G = 30, seed = 13)
   d$w <- (d$id %% 4) + 1
@@ -169,6 +170,7 @@ test_that("degenerate scales give the likelihood without random parameters", {
 })
 
 test_that("the unit densities equal integrate() quadrature", {
+  skip_on_cran()
   # Oracle 8.2(8): one normal random term, so a one-dimensional integral
   # over b of prod_t phi_M(y_t - mu_t - z_t b) phi(b / sd) / sd
   skip_if_not_installed("mvtnorm")
@@ -259,6 +261,7 @@ test_that("the Omega CM-step maximizes its expected complete-data part", {
 })
 
 test_that("ECM with random parameters is monotone and fits converge", {
+  skip_on_cran()
   d <- sim_rpar(G = 80, seed = 18, T = 4)
   fit <- lcsur(rpa_forms(), d, classes = 2, membership = ~ z,
                group_var = "id", rpar_formula = list(y1 = ~ 1, y2 = ~ x2),
@@ -440,6 +443,7 @@ test_that("rpar_summary() reports the random-parameter distributions", {
 })
 
 test_that("summaries show the random parameters and boundary flags", {
+  skip_on_cran()
   d <- sim_rpar(G = 60, seed = 23, K = 1)
   fit <- lcsur(rpa_forms(), d, classes = 1, group_var = "id",
                rpar_formula = list(y1 = ~ 1, y2 = ~ x2), correlated = TRUE)

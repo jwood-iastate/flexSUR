@@ -143,6 +143,7 @@ test_that("the simulated log-likelihood equals the average over the draws", {
 })
 
 test_that("the simulation gradient matches numDeriv", {
+  skip_on_cran()
   skip_if_not_installed("numDeriv")
   d <- sim_rpar(G = 25, seed = 32)
   d$x2 <- abs(d$x2)
@@ -248,6 +249,7 @@ test_that("the closed-form scale step maximizes its EM objective", {
 })
 
 test_that("EM on the simulated likelihood is monotone", {
+  skip_on_cran()
   d <- sim_rpar(G = 40, seed = 36)
   d$x2 <- abs(d$x2) + 0.1
   ct <- lcsur_control(rpar_em_maxit = 15, em_tol = 1e-14)
@@ -302,6 +304,7 @@ test_that("the simulation engine agrees with the analytic engine", {
 })
 
 test_that("unit likelihoods equal quadrature for every distribution", {
+  skip_on_cran()
   # Oracle 8.2(8): one random term; the engine's average over a midpoint
   # grid of uniforms (the same for every unit) against integrate() of the
   # conditional likelihood over the coefficient's distribution

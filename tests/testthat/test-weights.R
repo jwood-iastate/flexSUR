@@ -24,6 +24,7 @@ test_that("integer weights equal replicated rows (one class)", {
 })
 
 test_that("integer weights equal replicated rows (mixture)", {
+  skip_on_cran()
   d <- sim_moe(n = 250, seed = 3)
   w <- withr::with_seed(4, sample(1:3, 250, replace = TRUE))
   dr <- d[rep(seq_len(250), w), ]

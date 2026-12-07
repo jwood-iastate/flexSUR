@@ -2,6 +2,7 @@
 # (SPEC 3.4, 5.3, 5.6).
 
 test_that("oracle 5: shared coefficients equal the explicit restrictions", {
+  skip_on_cran()
   d <- sim_mix(300)
   a <- lcsur(mix_forms(), d, classes = 2, n_starts = 3, seed = 1,
              shared = list(y2 = "x3", y1 = "(Intercept)"))
@@ -143,6 +144,7 @@ test_that("restrictions are parsed, validated and imposed", {
 })
 
 test_that("shared, restricted and class-specific gradients match numDeriv", {
+  skip_on_cran()
   skip_if_not_installed("numDeriv")
   d <- sim_moe(150)
   specs <- list(
@@ -183,6 +185,7 @@ test_that("shared, restricted and class-specific gradients match numDeriv", {
 })
 
 test_that("class-specific equations are validated and fitted", {
+  skip_on_cran()
   d <- sim_mix(300)
   f <- mix_forms()
   expect_error(lcsur(f, d, classes = 2, class_formula = list(y2 = ~ x2)),
@@ -266,6 +269,7 @@ test_that("the weighted rank check names aliased terms", {
 })
 
 test_that("permute_start tries a user partition under label permutations", {
+  skip_on_cran()
   d <- sim_mix(300)
   cf <- list(Class2 = list(y2 = ~ x2))
   wrong <- 3L - d$cl

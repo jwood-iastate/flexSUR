@@ -150,6 +150,7 @@ soft_start <- function(prob, seed = 1) {
 }
 
 test_that("mixture ECM never decreases the log-likelihood", {
+  skip_on_cran()
   d <- sim_mix(300)
   ctl <- lcsur_control(em_tol = 1e-12)
   for (K in 2:3) {
@@ -197,6 +198,7 @@ test_that("a vanishing component ends ECM as degenerate", {
 })
 
 test_that("a two-class fit recovers the simulated classes", {
+  skip_on_cran()
   d <- sim_mix(400)
   fit <- lcsur(mix_forms(), d, classes = 2, n_starts = 6, seed = 1)
   expect_true(fit$converged)

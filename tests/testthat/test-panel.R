@@ -178,6 +178,7 @@ test_that("panel mixtures recover the classes of the units", {
 })
 
 test_that("panel starts are drawn per unit and accept unit or row inputs", {
+  skip_on_cran()
   d <- sim_panel(G = 60, seed = 15)
   truth <- d$cl[!duplicated(d$id)]
   fu <- lcsur(mix_forms(), d, classes = 2, group_var = "id", n_starts = 1,

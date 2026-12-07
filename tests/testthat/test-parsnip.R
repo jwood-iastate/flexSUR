@@ -89,6 +89,7 @@ test_that("case weights and update() of a parsnip fit", {
 })
 
 test_that("workflows with several outcomes", {
+  skip_on_cran()
   skip_if_not_installed("workflows")
   wf <- workflows::workflow() |>
     workflows::add_variables(outcomes = c(y1, y2),
