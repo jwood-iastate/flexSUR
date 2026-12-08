@@ -188,6 +188,10 @@
   class models, and compare it with a two-class fit.
 * The README and vignettes show `summary()` output, and the README shows
   a tidymodels workflow with `lcsur_reg()`.
+* The "Relation to other software" vignette gains a section on what is
+  particular to flexSUR, and no longer says that contaminated classes and
+  cluster-weighted covariates are missing (both were added in Phase 10);
+  its MoEClust, flexmix and OpenMx comparisons are updated.
 * The README, `?lcsur` and the specifying-models vignette now say that
   per-row outlier probabilities (`predict(type = "outlier")`) exist for
   contaminated normal classes only, as the code has always required.
