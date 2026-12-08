@@ -80,6 +80,11 @@
 #'   off only for slow fits. The number is capped at the number of tasks
 #'   and of cores ([parallel::detectCores()]). Every start and replicate
 #'   has its own seed, so the estimates do not depend on `cores`.
+#' @param n_lambda number of penalty levels of the path fitted with
+#'   `penalty` and `lambda = NULL` in [lcsur()].
+#' @param lambda_min_ratio the smallest penalty level of that path, as a
+#'   fraction of the smallest level that sets every penalized coefficient
+#'   to zero.
 #'
 #' @details A class whose effective size falls below
 #'   `max(P_k + M(M + 1) / 2, min_class_n)` ends that start with status
@@ -128,7 +133,8 @@ lcsur_control <- function(algorithm = c("ecm", "direct"), em_maxit = 500L,
                           draw_type = c("halton_shifted", "halton_scrambled",
                                         "pseudo"),
                           rpar_em_maxit = 25L, rpar_sd_tol = 1e-6,
-                          rpar_chunk = 1e7, cores = 1L) {
+                          rpar_chunk = 1e7, cores = 1L, n_lambda = 20L,
+                          lambda_min_ratio = 1e-3) {
   algorithm <- match.arg(algorithm)
   hessian_method <- match.arg(hessian_method)
   order_by <- match.arg(order_by)
@@ -173,7 +179,9 @@ lcsur_control <- function(algorithm = c("ecm", "direct"), em_maxit = 500L,
     rpar_em_maxit = .fsur_whole(rpar_em_maxit, "rpar_em_maxit", 0),
     rpar_sd_tol = .fsur_pos(rpar_sd_tol, "rpar_sd_tol", 1),
     rpar_chunk = .fsur_whole(rpar_chunk, "rpar_chunk", 1),
-    cores = .fsur_whole(cores, "cores", 1)
+    cores = .fsur_whole(cores, "cores", 1),
+    n_lambda = .fsur_whole(n_lambda, "n_lambda", 2),
+    lambda_min_ratio = .fsur_pos(lambda_min_ratio, "lambda_min_ratio", 1)
   ), class = "fsur_control")
 }
 

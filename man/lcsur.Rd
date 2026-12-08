@@ -18,8 +18,9 @@ lcsur(
   weights = NULL,
   weight_type = c("frequency", "sampling"),
   group_var = NULL,
+  time_var = NULL,
   missing = c("drop", "mar"),
-  family = c("normal", "cn", "t"),
+  family = c("normal", "cn", "t", "sn", "st"),
   cw_formula = NULL,
   cw_covariance = c("unrestricted", "equal", "diagonal", "diagonal_equal"),
   rpar_formula = NULL,
@@ -31,6 +32,8 @@ lcsur(
   rpar_engine = c("auto", "analytic", "simulation"),
   rpar_draws = 500L,
   sp = NULL,
+  penalty = c("none", "lasso", "adaptive"),
+  lambda = NULL,
   n_starts = 20L,
   start = NULL,
   seed = NULL,
@@ -53,7 +56,9 @@ interactions, \code{poly()}, \code{I()}, \code{offset()}, \code{.} and \code{-1}
 never includes the responses of the other equations. Smooth terms
 \code{s()}, \code{te()}, \code{ti()} and \code{t2()} of the mgcv package (which must be
 installed) give penalized smooth functions, as in generalized additive
-models (see Details and \code{sp}).}
+models (see Details and \code{sp}). \code{\link[=tv]{tv()}} terms give effects that vary over
+time (also in \code{class_formula} and \code{membership}; see
+\code{\link[=temporal_effects]{temporal_effects()}}).}
 
 \item{data}{a data frame.}
 
@@ -133,6 +138,12 @@ are independent given the class. The membership variables (and the
 weights) must be constant within a unit. Rows with a missing identifier
 are dropped.}
 
+\item{time_var}{optional name of a column of \code{data} with the period of
+each row (whole numbers, or dates of equally spaced periods), which
+gives first-order autoregressive errors within the units of
+\code{group_var}: one autocorrelation per equation and class (see
+Details). A unit's periods need not be consecutive.}
+
 \item{missing}{how rows with missing responses are handled: \code{"drop"}
 (default) drops them; \code{"mar"} keeps their observed responses (missing
 at random): such a row contributes the marginal density of its
@@ -146,9 +157,11 @@ the missing responses.}
 
 \item{family}{the error distribution within each class: \code{"normal"}
 (default), \code{"cn"} (contaminated normal: a proportion \code{alpha} of rows
-with covariance inflated by \code{eta}) or \code{"t"} (multivariate t with \code{df}
-degrees of freedom). The tail parameters are estimated for each class;
-see Details. Not available with random parameters.}
+with covariance inflated by \code{eta}), \code{"t"} (multivariate t with \code{df}
+degrees of freedom), \code{"sn"} (skew-normal, with a skewness vector
+\code{delta} per class) or \code{"st"} (skew-t, with \code{delta} and \code{df}). The tail
+and skewness parameters are estimated for each class; see Details. Not
+available with random parameters.}
 
 \item{cw_formula}{a one-sided formula (or the names) of continuous
 covariates to model with a normal distribution in each class
@@ -233,6 +246,15 @@ copy of a smooth has its own smoothing parameter; \code{te()} and \code{t2()}
 terms have one per margin. When \code{restrictions} involve a smooth's
 coefficients, the smoothing parameters must be given.}
 
+\item{penalty}{an L1 penalty on the regression coefficients of the
+classes, for variable selection within classes: \code{"none"} (default),
+\code{"lasso"} or \code{"adaptive"} (adaptive lasso). Intercepts, smooth terms
+and coefficients in \code{restrictions} are not penalized. See Details.}
+
+\item{lambda}{the penalty level with \code{penalty}: \code{NULL} (default) chooses
+it by BIC over a grid of \code{n_lambda} values (\code{\link[=lcsur_control]{lcsur_control()}}); one
+value fixes it, and several are a grid searched by BIC.}
+
 \item{n_starts}{number of starts (used with more than one class). The
 starts cycle through \code{start_strategies} in \code{\link[=lcsur_control]{lcsur_control()}}; a user
 \code{start} counts as the first one.}
@@ -260,7 +282,8 @@ standard errors are robust to dependence within units), \code{"cluster"}
 (cluster-robust with the clusters in \code{cluster}, which must contain
 whole units;
 \code{"clustered"} is accepted as an alias), \code{"boot"} (nonparametric
-bootstrap of units; not available with smooth terms) or \code{"none"}.
+bootstrap of units; not available with smooth terms or \code{penalty}) or
+\code{"none"}.
 Giving \code{cluster} without \code{stderr} selects \code{"cluster"}. With smooth
 terms, \code{"normal"}, \code{"robust"} and \code{"cluster"} use the Bayesian
 covariance of the penalized fit (see Details).}
@@ -289,7 +312,14 @@ or \code{membership}).}
 An object of class \code{c("lcsur", "fsur")}: a list with \code{call},
 \code{formula}, \code{coefficients} (natural scale), \code{vcov}, \code{loglik}, \code{nobs}
 (the number of independent units), \code{df}, \code{AIC}, \code{BIC}, \code{ICL},
-\code{entropy}, \code{relative_entropy}, \code{class_sizes}, \code{converged} (\code{TRUE}
+\code{entropy}, \code{relative_entropy}, \code{class_sizes}, \code{lasso} (with
+\code{penalty}, else \code{NULL}: the \code{penalty}, \code{lambda}, whether it was
+\code{chosen} by BIC or fixed, the penalty \code{weights}, the names of the
+\code{penalized} coefficients and of those set to \code{zero}, and the \code{path},
+one row per value of lambda with its \code{loglik}, \code{df}, number of
+\code{nonzero} penalized coefficients, \code{BIC}, the \code{start} of the fit kept
+(\code{"unpenalized"} or \code{"zero"}), ECM \code{status} and whether it
+was \code{selected}), \code{converged} (\code{TRUE}
 when ECM or the polishing converged and the largest absolute element
 of the final gradient is at most 1e-4), \code{vcov_type}, and \code{model},
 which holds the internal parameters (\code{theta},
@@ -335,7 +365,7 @@ whole unit \eqn{g} belongs to one class:
   \prod_{t \in g} \phi_M(y_{gt}; X_{gtk}\beta_k, \Sigma_k),}
 where \eqn{\Sigma_k} is the covariance of the equations within a row.
 The errors of different rows of a unit are independent given its
-class (there is no serial correlation within a class); the class is
+class unless \code{time_var} is given (see below); without it, the class is
 the only source of dependence between the rows of a unit.
 With one class it is the Gaussian SUR likelihood, maximized by
 alternating generalized least squares for the coefficients and the
@@ -457,6 +487,38 @@ covariances are \eqn{(1 - \alpha_k + \alpha_k \eta_k) \Sigma_k} or
 With contaminated normal classes, \code{predict(type = "outlier")} gives
 each row's posterior probability of contamination.
 
+Skewed classes (\code{family = "sn"} or \code{"st"}) use the restricted
+multivariate skew-normal and skew-t distributions
+\insertCite{azzalini1996,azzalini2003}{flexSUR} in the form of
+\insertCite{pyne2009;textual}{flexSUR}: the errors of a row in class
+\eqn{k} are \eqn{\delta_k |U_0| + U_1}, \eqn{U_0} standard normal and
+\eqn{U_1 \sim N(0, \Sigma_k)}, both divided by \eqn{\sqrt{w}},
+\eqn{w \sim \mathrm{Gamma}(\nu_k/2, \nu_k/2)}, for the skew-t. The
+skewness vector \eqn{\delta_k} (\verb{Component<k>:delta:<eq>}, one
+element per equation) is unrestricted, and \eqn{\delta_k = 0} gives
+the normal or t class. The regression coefficients give the
+location, not the mean: the class mean is the location plus
+\eqn{\kappa \delta_k}, with \eqn{\kappa = \sqrt{2/\pi}} (skew-normal)
+or \eqn{\sqrt{\nu/\pi}\,\Gamma((\nu-1)/2)/\Gamma(\nu/2)} (skew-t,
+\eqn{\nu > 1}), and \code{fitted()} and \code{predict()} give the means.
+\eqn{\Sigma_k} (printed as the scale matrix) is the covariance of
+\eqn{U_1}; the error covariance is
+\eqn{\Sigma_k + (1 - 2/\pi)\delta_k\delta_k'} (skew-normal) or
+\eqn{\nu/(\nu-2)(\Sigma_k + \delta_k\delta_k') - \kappa^2
+  \delta_k\delta_k'} (skew-t). The E-step adds, for each row and class,
+the conditional moments of the latent \eqn{|U_0|} (and \eqn{w}) in
+closed form \insertCite{lin2009,lin2010,lee2014}{flexSUR}; the
+coefficient step is generalized least squares on the responses less
+the expected skew part, \eqn{\delta_k} and \eqn{\Sigma_k} have closed
+forms (any \code{covariance} structure applies to \eqn{\Sigma_k}) and
+\eqn{\nu_k} a one-dimensional step on the log-likelihood. The
+skewness starts from the third moments of each class's residuals
+(\eqn{\delta = 0} is a stationary point of the algorithm). The
+information about \eqn{\delta_k} is singular at \eqn{\delta_k = 0},
+so its standard errors are unreliable for nearly symmetric classes.
+Skewed classes are not available with \code{missing = "mar"}, and
+\code{residuals(type = "quantile")} is not available for them.
+
 The eigen-decomposition families
 \insertCite{celeux1995}{flexSUR} write each error covariance as
 \eqn{\Sigma_k = \lambda_k D_k A_k D_k'}, with volume
@@ -515,6 +577,80 @@ coefficients, and \code{\link[=smooth_estimates]{smooth_estimates()}} evaluates 
 confidence bands. Smooth terms are not available in the membership,
 \code{cw_formula}, \code{rpar_formula} or \code{het_var_formula} formulas.
 
+With \code{penalty}, the estimates maximize
+\eqn{\ell(\theta) - \lambda \sum_j w_j |\beta_j|} over the
+penalized coefficients: every regression coefficient of the classes
+except the intercepts, smooth terms and coefficients in \code{restrictions}
+(a shared coefficient is penalized once). The lasso
+\insertCite{tibshirani1996}{flexSUR} uses \eqn{w_j} the standard
+deviation of the regressor, which penalizes the coefficients of
+standardized regressors equally; the adaptive lasso
+\insertCite{zou2006}{flexSUR} uses \eqn{w_j = 1/|\hat\beta_j|}, with
+\eqn{\hat\beta} the unpenalized estimates, so that large coefficients
+are penalized less. Penalized mixtures of regressions with this
+objective are those of \insertCite{khalili2007;textual}{flexSUR} and
+\insertCite{stadler2010;textual}{flexSUR}. The unpenalized model is
+fitted first (with the starts); then the regression step of ECM
+maximizes the penalized expected complete-data log-likelihood exactly
+by coordinate
+descent with soft-thresholding \insertCite{friedman2010}{flexSUR}, so
+that coefficients are set exactly to zero and each iteration still
+increases the penalized log-likelihood, and polishing maximizes it over
+the nonzero coefficients. With \code{lambda = NULL}, the penalty runs over
+\code{n_lambda} values spaced evenly on the log scale from
+\code{lambda_min_ratio} times \eqn{\lambda_{max}} up to
+\eqn{\lambda_{max}}, the smallest value at which the fit with every
+penalized coefficient at zero is a maximum. The penalized
+log-likelihood is not concave (the covariances and the classes are
+estimated with the coefficients), so the path is fitted from both
+ends, each fit started from its neighbor (upward from the unpenalized
+fit, downward from the fit with every penalized coefficient at zero),
+and the better of the two is kept at each value. When the lowest BIC
+is at \eqn{\lambda_{max}} with nonzero coefficients, the grid is
+extended upward with the same spacing until the BIC increases or every
+penalized coefficient is zero. The fit with the lowest BIC is kept,
+with degrees of freedom the number of parameters minus the
+coefficients set to zero. The same two starts are used for each value
+of a given \code{lambda}. The path is in \code{lasso$path} of the result (with
+smooth terms, its \code{df} counts every basis coefficient, so its BIC
+differs from that of the fit, which uses effective degrees of
+freedom). Standard errors (\code{"normal"}, \code{"robust"} or \code{"cluster"}) are
+those of the nonzero coefficients given the selected set, from the
+observed information of the parameters other than the zeros; they
+ignore the selection, and
+the zeros have none. The membership logit, covariances and other
+parameters are not penalized. \code{penalty} needs \code{algorithm = "ecm"} and
+is not available with lognormal or gamma random parameters.
+
+With \code{time_var}, the errors of a unit follow a first-order
+autoregression within its class, one autocorrelation per equation:
+\eqn{e_t = \Phi_k e_{t-1} + v_t} with
+\eqn{\Phi_k = \mathrm{diag}(\rho_{k1}, \ldots, \rho_{kM})},
+\eqn{|\rho_{km}| < 1}, and innovations
+\eqn{v_t \sim N(0, \Sigma_k)}, so \eqn{\Sigma_k} (reported as the
+class's covariance) is the covariance of the innovations and the
+errors are stationary, with covariance
+\eqn{\Gamma_k[i, j] = \Sigma_k[i, j] / (1 - \rho_{ki}\rho_{kj})}.
+The likelihood of a unit is exact, with its first observed period
+drawn from the stationary distribution
+\insertCite{beach1978,parks1967}{flexSUR}: a period \eqn{h} periods
+after the unit's previous observed one contributes the density of
+\eqn{e_t - \Phi_k^h e_{t-h}}, normal with covariance
+\eqn{\Sigma_k[i, j] (1 - (\rho_{ki}\rho_{kj})^h) /
+  (1 - \rho_{ki}\rho_{kj})} (\eqn{\Sigma_k} for consecutive periods),
+so the periods need not be consecutive. The regression step of ECM is
+generalized least squares on the quasi-differenced data
+\eqn{y_t - \rho^h y_{t-h}}, and the covariances and autocorrelations
+are updated together by a few BFGS iterations on the expected
+complete-data log-likelihood (a generalized EM step). Internally
+\eqn{\rho = \tanh(\cdot)} of \verb{Component<k>:atanhRho:<eq>}; \code{\link[=coef]{coef()}}
+reports \verb{Component<k>:rho:<eq>}. Serial correlation needs \code{group_var},
+the normal family, \code{missing = "drop"}, no random parameters and one of
+the covariance structures \code{"unrestricted"}, \code{"equal"}, \code{"diagonal"} and
+\code{"diagonal_equal"}; bootstrap standard errors are not available. The
+row densities of \code{predict(type = "density")} (each row on its own) use
+the stationary covariance \eqn{\Gamma_k}.
+
 Cluster-weighted covariates (\code{cw_formula}) get a normal distribution
 in each class, \eqn{x_i \sim N(\mu_k, \Psi_k)}, so the likelihood is
 that of the responses and these covariates jointly,
@@ -567,6 +703,6 @@ summary(fit3)
 \insertAllCited{}
 }
 \seealso{
-\code{\link[=lcsur_control]{lcsur_control()}}, \code{\link[=coef.fsur]{coef.fsur()}}, \code{\link[=vcov.fsur]{vcov.fsur()}},
+\code{\link[=lcsur_control]{lcsur_control()}}, \code{\link[=coef.fsur]{coef.fsur()}}, \code{\link[=vcov.fsur]{vcov.fsur()}}, \code{\link[=tv]{tv()}},
 \code{\link[=rpar_summary]{rpar_summary()}}, \code{\link[=check_draws]{check_draws()}}
 }

@@ -187,6 +187,26 @@ m5 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
 nobs(m5)
 ```
 
+## Serial correlation
+
+Without further structure, the rows of a unit are independent given its
+class. With `time_var` (the period of each row), a unit's errors follow a
+first-order autoregression within its class, with one autocorrelation per
+equation and class. The likelihood is exact: a unit's first observed period
+comes from the stationary distribution [@beach1978; @parks1967], and a
+period that follows a gap of several periods uses the matching power of the
+autocorrelation, so a unit's periods need not be consecutive. The class
+covariance is then that of the innovations. The consumer units of
+`ce_budget` are interviewed in up to four quarters:
+
+```{r}
+m_ar <- lcsur(list(w_food ~ log_exp + log_size,
+                   w_housing ~ log_exp + log_size),
+              ce_budget, classes = 1, group_var = "cu",
+              time_var = "interview")
+coef(m_ar, block = "ar")
+```
+
 ## Missing responses
 
 By default a row with a missing response is dropped. With
@@ -246,6 +266,28 @@ c(normal = logLik(m_n), cn = logLik(m_cn))
 sum(predict(m_cn, type = "outlier") > 0.5)
 ```
 
+## Skewed classes
+
+When the errors within a class are skewed, a normal mixture adds classes
+to absorb the asymmetry. `family = "sn"` gives each class a multivariate
+skew-normal error and `family = "st"` a skew-t error [@azzalini1996;
+@azzalini2003], in the restricted form of @pyne2009: the errors of a row
+in class k are `delta_k |U0| + U1` (divided by the square root of a gamma
+variable for the skew-t), with one half-normal variable `U0` shared by the
+equations, so `delta_k` (block `"skew"` of `coef()`) sets the skewness of
+each equation. The coefficients are those of the location, the class mean
+is the location plus a shift in the direction of `delta_k`, and
+`predict()` and `fitted()` give means. ECM uses the closed-form
+conditional expectations of the latent variables [@lin2009; @lin2010;
+@lee2014]. Trip distances are skewed to the left even on the log scale:
+
+```{r}
+m_sn <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household",
+              family = "sn")
+coef(m_sn, block = "skew")
+c(normal = BIC(m_n), skew_normal = BIC(m_sn))
+```
+
 ## Covariance families
 
 Besides `"unrestricted"`, `"equal"`, `"diagonal"` and `"diagonal_equal"`,
@@ -299,6 +341,54 @@ m10 <- lcsur(list(y1 = y1 ~ s(x1, k = 5), y2 = y2 ~ x2 + x3), d,
              classes = 2, membership = ~ z, n_starts = 3, seed = 1)
 m10$smooth$table[, c("class", "term", "edf", "lambda", "p.value")]
 head(smooth_estimates(m10, n = 20, seed = 1))
+```
+
+## Time-varying effects
+
+`tv(x, time = t)` in a formula lets the effect of `x` change between the
+periods of `t`, in the equation formulas, `class_formula` and the
+membership formula, and `tv(1, time = t)` gives a time-varying intercept.
+The `basis` sets what the coefficients mean: `"step"` (the default) gives
+the first period's effect and the change at each later period, `"level"`
+one effect per period, `"hinge"` the trend breaks of @shabab2026, and
+`"smooth"` a penalized spline in time (`s(t, by = x)` of mgcv). The first
+three give the same fit. `temporal_effects()` reports the effect in each
+period with its standard error, and `temporal_tests()` tests whether the
+effects are equal in all periods and between adjacent periods. Here the
+income effect on the food share stays the same across the four interview
+quarters of `ce_budget`:
+
+```{r}
+m_tv <- lcsur(list(w_food ~ tv(log_exp, time = interview) + log_size,
+                   w_housing ~ log_exp + log_size),
+              ce_budget, classes = 1, group_var = "cu")
+temporal_effects(m_tv)[, c("term", "period", "estimate", "std.error")]
+temporal_tests(m_tv)[, c("test", "statistic", "df", "p.value")]
+```
+
+In a panel the whole unit belongs to one class, so a `tv()` term in the
+membership formula needs a time variable that is constant within units
+(such as the period a unit entered the sample).
+
+## Variable selection within classes
+
+`penalty = "lasso"` [@tibshirani1996] or `"adaptive"` [@zou2006] adds an
+L1 penalty on the regression coefficients of the classes (not the
+intercepts), which sets some of them exactly to zero, class by class
+[@khalili2007; @stadler2010]. The regression step of ECM solves the
+penalized problem by coordinate descent [@friedman2010]. With
+`lambda = NULL` the penalty level is chosen by BIC over a grid
+(`n_lambda` values in `lcsur_control()`), and the path is kept in
+`lasso$path`. Standard errors are those of the nonzero coefficients given
+the selection. Here every equation gets all three regressors, of which the
+data use only some:
+
+```{r}
+m11 <- lcsur(list(y1 = y1 ~ x1 + x2 + x3, y2 = y2 ~ x1 + x2 + x3), d,
+             classes = 2, membership = ~ z, n_starts = 3, seed = 1,
+             penalty = "adaptive", control = lcsur_control(n_lambda = 8))
+m11$lasso$zero
+m11$lasso$path[, c("lambda", "nonzero", "BIC", "selected")]
 ```
 
 ## Two vocabularies

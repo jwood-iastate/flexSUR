@@ -66,9 +66,13 @@
   mf <- stats::model.frame(sp$pf, dk, drop.unused.levels = TRUE,
                            na.action = stats::na.pass)
   tt <- attr(mf, "terms")
-  Xp <- stats::model.matrix(tt, mf)
+  Xp <- .fsur_tv_finish(stats::model.matrix(tt, mf), tt)
   p_terms <- c("(Intercept)", attr(tt, "term.labels"))[
     attr(Xp, "assign") + 1L]
+  # Variables that are expressions, as log(x): evaluated here in the
+  # formula's environment, in columns named by them, which mgcv uses as
+  # they are (it would look for the functions in its own environment)
+  dk <- .fsur_smooth_eval_cols(dk, sp$specs, environment(f))
   sms <- unlist(lapply(sp$specs, function(s)
     mgcv::smoothCon(s, data = dk, absorb.cons = TRUE,
                     scale.penalty = TRUE)), recursive = FALSE)
@@ -86,7 +90,7 @@
     # A variable can be an expression, as log(x): its values decide the
     # range of the smooth_estimates() grid
     ranges <- lapply(vars, function(v) {
-      x <- .fsur_smooth_var(v, dk)
+      x <- .fsur_smooth_var(v, dk, environment(f))
       if (is.numeric(x)) range(x[is.finite(x)])
     })
     names(ranges) <- vars
@@ -105,20 +109,37 @@
 }
 
 # The values in `data` of a smooth's variable `v`, a name or an expression
-# such as log(x) (a column of that name first, as mgcv's get.var() does);
-# NULL if it cannot be evaluated.
-.fsur_smooth_var <- function(v, data) {
+# such as log(x) or qlogis(x) (a column of that name first, as mgcv's
+# get.var() does), evaluated with the environment of the formula `env`
+# as enclosure (so functions of stats or the user's are found); NULL if it
+# cannot be evaluated.
+.fsur_smooth_var <- function(v, data, env = globalenv()) {
   x <- data[[v]]
   if (is.null(x)) {
-    x <- tryCatch(eval(str2lang(v), data, enclos = baseenv()),
+    x <- tryCatch(eval(str2lang(v), data, enclos = env %||% globalenv()),
                   error = function(e) NULL)
   }
   x
 }
 
+# `data` with a column for each variable of the smooth specifications
+# `specs` that is an expression (as log(x)), named by it and evaluated with
+# the enclosure `env`; expressions that cannot be evaluated are left to
+# mgcv.
+.fsur_smooth_eval_cols <- function(data, specs, env) {
+  vars <- unique(unlist(lapply(specs, function(s)
+    c(s$term, if (!identical(s$by, "NA")) s$by))))
+  for (v in setdiff(vars, names(data))) {
+    x <- .fsur_smooth_var(v, data, env)
+    if (!is.null(x)) data[[v]] <- x
+  }
+  data
+}
+
 # The basis of a smooth on new data (NA rows where its variables, or the
-# expressions of them, are missing or not finite).
-.fsur_smooth_basis <- function(si, newdata) {
+# expressions of them, are missing or not finite); `env` is the
+# environment of the equation's formula.
+.fsur_smooth_basis <- function(si, newdata, env = globalenv()) {
   vars <- c(si$vars, if (!identical(si$by, "NA")) si$by)
   need <- unlist(lapply(vars, function(v) {
     if (v %in% names(newdata)) character(0) else all.vars(str2lang(v))
@@ -130,12 +151,13 @@
   }
   ok <- rep(TRUE, nrow(newdata))
   for (v in vars) {
-    x <- .fsur_smooth_var(v, newdata)
+    x <- .fsur_smooth_var(v, newdata, env)
     if (is.null(x)) {
       stop("Cannot evaluate `", v, "` of the smooth ", si$label,
            " in `newdata`.", call. = FALSE)
     }
     ok <- ok & if (is.numeric(x)) is.finite(x) else !is.na(x)
+    newdata[[v]] <- x
   }
   X <- matrix(NA_real_, nrow(newdata), length(si$columns),
               dimnames = list(NULL, si$columns))
@@ -293,19 +315,24 @@
   Reduce(`+`, lapply(seq_along(b$S), function(r) sp[b$sp[r]] * b$S[[r]]))
 }
 
-# The penalty and its gradient and Hessian in theta.
+# The penalty and its gradient and Hessian in theta: the quadratic
+# penalty of smooth terms plus the L1 penalty of `penalty` (R/lasso.R),
+# whose gradient is taken at nonzero coefficients (and is zero at zero)
+# and whose Hessian is zero.
 .fsur_pen_value <- function(theta, prob) {
-  if (is.null(prob$pen)) return(0)
+  out <- .fsur_lasso_value(theta, prob)
+  if (is.null(prob$pen)) return(out)
   bf <- .fsur_beta_full(theta, prob$map)
-  0.5 * sum(bf * drop(prob$pen$Sfull %*% bf))
+  out + 0.5 * sum(bf * drop(prob$pen$Sfull %*% bf))
 }
 
 .fsur_pen_grad <- function(theta, prob) {
-  g <- numeric(length(theta))
+  g <- .fsur_lasso_grad(theta, prob)
   if (is.null(prob$pen)) return(g)
   map <- prob$map
   gf <- drop(prob$pen$Sfull %*% .fsur_beta_full(theta, map))
-  g[map$reg_theta] <- if (map$simple) gf else drop(crossprod(map$B, gf))
+  g[map$reg_theta] <- g[map$reg_theta] +
+    if (map$simple) gf else drop(crossprod(map$B, gf))
   g
 }
 
@@ -320,16 +347,19 @@
 }
 
 # The objective maximized: the log-likelihood, penalized when the model has
-# smooth terms; its gradient and Hessian.
+# smooth terms or `penalty`; its gradient and Hessian.
 .fsur_objective <- function(theta, prob) {
   ll <- .fsur_loglik(theta, prob)
-  if (is.null(prob$pen) || !is.finite(ll)) return(ll)
+  if ((is.null(prob$pen) && is.null(prob$lasso)) || !is.finite(ll)) {
+    return(ll)
+  }
   ll - .fsur_pen_value(theta, prob)
 }
 
 .fsur_obj_gradient <- function(theta, prob) {
   g <- .fsur_gradient(theta, prob)
-  if (is.null(prob$pen)) g else g - .fsur_pen_grad(theta, prob)
+  if (is.null(prob$pen) && is.null(prob$lasso)) g else
+    g - .fsur_pen_grad(theta, prob)
 }
 
 .fsur_obj_hessian <- function(theta, prob, method) {

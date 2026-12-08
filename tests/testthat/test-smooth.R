@@ -164,6 +164,18 @@ test_that("smooths of expressions and factor-by smooths predict and give
                                          x2 = 0))[, "y1"]
   expect_equal(p - p[1], se$estimate - se$estimate[1], tolerance = 1e-8)
 
+  # A transformation outside base R (stats::qlogis) and a user's function
+  d$x1q <- 0.05 + 0.9 * d$x1
+  sq <- function(x) sqrt(x)
+  fq <- lcsur(list(y1 = y1 ~ x2 + s(qlogis(x1q), k = 5) + s(sq(x3), k = 4),
+                   y2 = y2 ~ x2), d, classes = 1, sp = 1, stderr = "none")
+  expect_equal(unname(predict(fq, newdata = d[1:5, c("x1q", "x2", "x3")])),
+               unname(predict(fq)[1:5, ]), tolerance = 1e-10)
+  sq_est <- smooth_estimates(fq, n = 5, seed = 1)
+  expect_equal(range(sq_est[["qlogis(x1q)"]], na.rm = TRUE),
+               range(stats::qlogis(d$x1q)))
+  expect_equal(range(sq_est[["sq(x3)"]], na.rm = TRUE), range(sqrt(d$x3)))
+
   d$g <- factor(ifelse(d$x3 > 0.5, "a", "b"))
   fit2 <- lcsur(list(y1 = y1 ~ g + s(x1, by = g, k = 5), y2 = y2 ~ x2), d,
                 classes = 1, sp = 1, stderr = "none")

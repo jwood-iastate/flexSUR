@@ -36,8 +36,16 @@
 }
 
 # The GLS normal equations A beta = b of one component for a given Sigma
-# (beta stacked by equation).
+# (beta stacked by equation). With serial correlation (`cache$types`, one
+# cache per gap type with its c(h)), the sum of the types' systems with
+# covariance Sigma * c(h).
 .fsur_gls_system <- function(cache, Sigma) {
+  if (!is.null(cache$types)) {
+    sys <- lapply(cache$types, function(ct)
+      .fsur_gls_system(ct, Sigma * ct$cmat))
+    return(list(A = Reduce(`+`, lapply(sys, `[[`, "A")),
+                b = Reduce(`+`, lapply(sys, `[[`, "b"))))
+  }
   M <- cache$M
   P <- sum(cache$p)
   Sinv <- chol2inv(chol(Sigma))
@@ -93,7 +101,8 @@
   # then maximize the expected complete-data log-likelihood minus the
   # penalty (penalized conditional maximization)
   Sp <- prob$pen$Sfull
-  if (map$simple && is.null(Sp)) {
+  lasso <- !is.null(prob$lasso) && prob$lasso$lambda > 0
+  if (map$simple && is.null(Sp) && !lasso) {
     return(lapply(seq_len(K), function(k)
       .fsur_gls_solve(caches[[k]], Sigma[[k]])))
   }
@@ -103,6 +112,8 @@
   # stacked systems
   P <- vapply(sys, function(s) length(s$b), integer(1))
   start <- cumsum(c(0L, P))
+  # The L1 penalty (`penalty`): coordinate descent on the stacked system
+  if (lasso) return(.fsur_cm_beta_lasso(prob, sys, P, start, caches, Sp))
   if (map$simple) {
     return(lapply(seq_len(K), function(k) {
       i <- start[k] + seq_len(P[k])
@@ -160,12 +171,20 @@
 # current covariances, warm-starts the iterative steps of EVE and VVE.
 .fsur_sigma_update <- function(prob, beta, V, structure, lo, hi,
                                rpm = NULL, Vu = NULL, imp = NULL,
-                               rw = NULL, Sigma0 = NULL) {
+                               rw = NULL, Sigma0 = NULL, sk = NULL) {
   K <- prob$K
   M <- prob$M
+  # Skewed classes (`sk`, their E-step components): the skewness first,
+  # then the expected cross-products given it (.fsur_skew_scatter())
+  skew <- if (!is.null(sk)) vector("list", K)
   cp <- lapply(seq_len(K), function(k) {
     Yk <- if (is.null(imp)) prob$Y else imp[[k]]$Y
     E <- Yk - .fsur_means(beta[[k]], prob$X[[k]], prob$offset[[k]], prob$n)
+    if (!is.null(sk)) {
+      sc <- .fsur_skew_scatter(E, V[, k], sk[[k]])
+      skew[[k]] <<- sc$delta
+      return(sc$cp)
+    }
     ex <- if (is.null(imp)) 0 else imp[[k]]$extra
     if (is.null(rpm) || is.null(rpm[[k]])) {
       vk <- if (is.null(rw)) V[, k] else V[, k] * rw[, k]
@@ -188,7 +207,8 @@
     for (k in seq_len(K)) {
       dimnames(S[[k]]) <- list(prob$map$eq_names, prob$map$eq_names)
     }
-    return(list(Sigma = S, active = bad, degenerate = any(bad)))
+    return(list(Sigma = S, active = bad, degenerate = any(bad),
+                skew = skew))
   }
   S <- if (structure %in% c("equal", "diagonal_equal")) {
     pooled <- Reduce(`+`, cp) / sum(wk)
@@ -206,7 +226,7 @@
     dimnames(S[[k]]) <- list(prob$map$eq_names, prob$map$eq_names)
     active[k] <- b$active
   }
-  list(Sigma = S, active = active)
+  list(Sigma = S, active = active, skew = skew)
 }
 
 # Posteriors of the rows from those of the units (G x K -> n x K).

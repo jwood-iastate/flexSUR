@@ -11,6 +11,7 @@ reference:
     contents:
       - lcsur
       - lcsur_control
+      - tv
       - flexSUR-package
   - title: Results
     contents:
@@ -18,6 +19,8 @@ reference:
       - fsur-methods
       - rpar_summary
       - smooth_estimates
+      - temporal_effects
+      - temporal_tests
       - fsur-tidiers
       - reexports
       - estfun.fsur

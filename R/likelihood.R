@@ -40,6 +40,7 @@
 # responses, .fsur_component_miss()).
 .fsur_component <- function(pars, prob, k) {
   if (!is.null(prob$miss)) return(.fsur_component_miss(pars, prob, k))
+  if (!is.null(prob$ar)) return(.fsur_component_ar(pars, prob, k))
   M <- prob$M
   Lk <- pars$L[[k]]
   E <- prob$Y - .fsur_means(pars$beta[[k]], prob$X[[k]], prob$offset[[k]],
@@ -96,13 +97,25 @@
   }
   fam <- prob$map$family %||% "normal"
   if (fam != "normal" && any(!is.finite(unlist(pars$tail)))) return(NULL)
+  skew <- .fsur_is_skew(fam)
+  if (skew && any(!is.finite(unlist(pars$skew)))) return(NULL)
+  if (length(prob$map$ar_all) && any(abs(unlist(pars$rho)) >= 1)) {
+    return(NULL)
+  }
   comps <- lapply(seq_len(prob$K), function(k) {
     ck <- .fsur_component(pars, prob, k)
     # Heavy-tailed classes: their row log-densities and weights
-    if (fam != "normal") ck <- .fsur_tail_apply(ck, pars$tail[[k]], fam,
-                                                prob)
+    if (fam %in% c("cn", "t")) {
+      ck <- .fsur_tail_apply(ck, pars$tail[[k]], fam, prob)
+    }
+    # Skewed classes: their row log-densities and E-step quantities
+    if (skew && !is.null(ck)) {
+      ck <- .fsur_skew_apply(ck, pars$skew[[k]], fam, pars$tail[[k]],
+                             pars$L[[k]])
+    }
     ck
   })
+  if (any(vapply(comps, is.null, logical(1)))) return(NULL)
   lp <- .fsur_log_prior(theta, prob, pars$gamma)
   D <- vapply(comps, `[[`, numeric(prob$n), "logdens")
   dim(D) <- c(prob$n, prob$K)
@@ -214,21 +227,29 @@
   Sf <- matrix(0, prob$n, nrow(map$full))
   for (k in seq_len(K)) {
     ck <- e$comps[[k]]
-    Uk <- if (has_rp(k)) ck$Ut else ck$U
+    # (skewed classes: the residuals less delta E[w tau] / E[w])
+    Uk <- if (has_rp(k)) ck$Ut else ck$Us %||% ck$U
     # Heavy-tailed classes: the quadratic parts carry the row weights
     tk <- e$tau_r[, k] * (ck$w %||% 1)
+    # (serial correlation: the quasi-differenced regressors)
     for (m in seq_len(prob$M)) {
-      Sf[, map$full_idx[[k]][[m]]] <- (tk * Uk[, m]) * prob$X[[k]][[m]]
+      Sf[, map$full_idx[[k]][[m]]] <- (tk * Uk[, m]) *
+        (ck$Xt[[m]] %||% prob$X[[k]][[m]])
     }
   }
   S[, map$reg_theta] <- if (map$simple) Sf else Sf %*% map$B
   for (k in seq_len(K)) {
     ck <- e$comps[[k]]
-    Uk <- if (has_rp(k)) ck$Ut else ck$U
-    Zk <- if (has_rp(k)) ck$Zt else ck$Z
+    Uk <- if (has_rp(k)) ck$Ut else ck$Us %||% ck$U
+    Zk <- if (has_rp(k)) ck$Zt else ck$Zs %||% ck$Z
     tk <- e$tau_r[, k]
     wk <- ck$w %||% 1
     Lk <- e$pars$L[[k]]
+    # Serial correlation: the covariance and autocorrelation scores
+    if (!is.null(prob$ar)) {
+      S <- .fsur_ar_scores(S, prob, k, ck, tk, e$pars)
+      next
+    }
     # Missing responses: the correction P_p L of each row's pattern in
     # place of L^{-T} (whose lower triangle is diag(1 / L_aa))
     # Eigen families: row scores tr(G d Sigma / d theta)
@@ -243,8 +264,10 @@
       a <- tab$row[j]
       b <- tab$col[j]
       s <- if (is.null(PL)) {
-        if (a == b) wk * Uk[, a] * Zk[, a] * Lk[a, a] - 1 else
-          wk * Uk[, a] * Zk[, b]
+        # (skewed classes: plus v (Sigma^{-1} delta)_a (L^{-1} delta)_b)
+        sd <- if (is.null(ck$vd)) 0 else ck$vd * ck$ud[a] * ck$zd[b]
+        if (a == b) (wk * Uk[, a] * Zk[, a] + sd) * Lk[a, a] - 1 else
+          wk * Uk[, a] * Zk[, b] + sd
       } else {
         s0 <- wk * Uk[, a] * Zk[, b] - PL[, (b - 1L) * prob$M + a]
         if (a == b) s0 * Lk[a, a] else s0
@@ -254,8 +277,13 @@
     # Tail parameters of heavy-tailed classes
     ti <- map$tail_idx[[k]]
     if (length(ti)) {
-      S[, ti] <- S[, ti] + tk * .fsur_tail_scores(ck, e$pars$tail[[k]],
-                                                  map$family)
+      S[, ti] <- S[, ti] + tk * (ck$dnu %||%
+        .fsur_tail_scores(ck, e$pars$tail[[k]], map$family))
+    }
+    # Skewness: E[w tau] Sigma^{-1} e - E[w tau^2] Sigma^{-1} delta
+    si <- map$skew_idx[[k]]
+    if (length(si)) {
+      S[, si] <- S[, si] + tk * (ck$ewt * ck$U - outer(ck$ewt2, ck$ud))
     }
   }
   # Cluster-weighted covariates

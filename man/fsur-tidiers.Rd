@@ -42,7 +42,7 @@ broom-style summaries of fitted \code{\link[=lcsur]{lcsur()}} and \code{\link[=m
 \details{
 \code{tidy()} gives one row per parameter of \code{\link[=coef]{coef()}}, with its block
 (\code{"regression"}, \code{"membership"}, \code{"covariance"}, \code{"rpar"}, \code{"hetvar"},
-\code{"tail"} or \code{"cw"}), class (the class label; \code{"Common"} for covariance parameters shared by all
+\code{"tail"}, \code{"cw"}, \code{"ar"} or \code{"skew"}), class (the class label; \code{"Common"} for covariance parameters shared by all
 classes and \code{"Shared"} for shared coefficients or scales) and equation.
 The scales of random parameters and the tail parameters of heavy-tailed
 classes have no test statistic (their null values are on the boundary

@@ -224,6 +224,32 @@ test_that("common axes survive a repeated eigenvalue of the mean (fix)", {
   }
 })
 
+test_that("packing keeps the correlations of near-isotropic EVE and VVE
+          covariances (fix)", {
+  # Shared rotated axes improve the common-axes criterion by only ~2e-10
+  e <- 1e-5
+  S <- list(matrix(c(1, e, e, 1), 2), matrix(c(1, -e, -e, 1), 2))
+  D <- .fsur_eig_axes(S)
+  for (k in 1:2) {
+    B <- crossprod(D, S[[k]] %*% D)
+    expect_lt(abs(B[1, 2]), 1e-14)
+  }
+  d <- eg_data()
+  R <- qr.Q(qr(matrix(c(1, 2, 0, -1, 1, 3, 2, 0, 1), 3)))
+  a <- list(c(1 + e, 1, 1 - e), c(1 - e, 1, 1 + e))
+  S3 <- lapply(1:2, function(k) R %*% (a[[k]] * t(R)))
+  for (code in c("EVE", "VVE")) {
+    prob <- make_prob(eg_forms(), d, K = 2, covariance = code)
+    th <- .fsur_pack(.fsur_unpack(random_theta(prob), prob$map)$beta, S3,
+                     prob$map)
+    S_back <- .fsur_unpack(th, prob$map)$Sigma
+    for (k in 1:2) {
+      expect_lt(max(abs(unname(S_back[[k]]) - S3[[k]])), 1e-12,
+                label = paste(code, k))
+    }
+  }
+})
+
 test_that("the EVE and VVE steps never lose to the warm start or to a
           cold start, also at the iteration limit (fix)", {
   W <- withr::with_seed(11, lapply(1:2, function(k) {

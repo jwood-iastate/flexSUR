@@ -3,7 +3,7 @@
 .fsur_block_index <- function(object, block) {
   block <- match.arg(block, c("all", "regression", "membership",
                               "covariance", "rpar", "hetvar", "tail",
-                              "cw"))
+                              "cw", "ar", "skew"))
   tab <- object$model$natural_map
   if (block == "all") seq_len(nrow(tab)) else which(tab$block == block)
 }
@@ -22,7 +22,8 @@
 #' those scales (`Component<k>:HetVar:<column>`, with `het_var_formula`),
 #' or the tail parameters of heavy-tailed classes (`Component<k>:alpha`
 #' and `Component<k>:eta` with `family = "cn"`, `Component<k>:df` with
-#' `family = "t"`). `vcov()` matches
+#' `family = "t"`), or the autocorrelations of the errors
+#' (`Component<k>:rho:<eq>`, with `time_var`). `vcov()` matches
 #' `coef()`; the covariance parameters are estimated on the log-Cholesky
 #' scale, and their covariances come from the delta method (or directly
 #' from the bootstrap replicates with `stderr = "boot"`).
@@ -30,8 +31,10 @@
 #' @param object a fitted model from [lcsur()] or [mixsur()].
 #' @param block which parameters: `"all"` (default), `"regression"`,
 #'   `"membership"`, `"covariance"`, `"rpar"` (random-parameter scales),
-#'   `"hetvar"` (heterogeneity in those scales) or `"tail"` (tail
-#'   parameters, with `family = "cn"` or `"t"`).
+#'   `"hetvar"` (heterogeneity in those scales), `"tail"` (tail
+#'   parameters, with `family = "cn"`, `"t"` or `"st"`), `"cw"`
+#'   (cluster-weighted covariates), `"ar"` (autocorrelations, with
+#'   `time_var`) or `"skew"` (skewness, with `family = "sn"` or `"st"`).
 #' @param type for `vcov()`: `NULL` (default) gives the covariance chosen at
 #'   fit time (`stderr`); `"normal"` (inverse observed information),
 #'   `"robust"` and `"cluster"` recompute it from the stored scores without
@@ -255,14 +258,17 @@ bread.fsur <- function(x, ...) {
 #' @returns `summary()`: an object of class `summary.fsur`, a list with
 #'   `call`, `coefficients` (a data frame with one row per parameter:
 #'   `term`, `block`, `component`, `equation`, `variable`, `estimate`,
-#'   `std.error`, `statistic`, `p.value`, `shared`, `dependent`), `rows`
+#'   `std.error`, `statistic`, `p.value`, `shared`, `dependent`, `zero`
+#'   (set to zero by `penalty`, with no standard error)), `rows`
 #'   (the rows of each class's equation tables), `classes` (the class
 #'   sizes and
 #'   flags), `Sigma` and `correlation` (lists by class), `fit`
 #'   (log-likelihood, df, AIC, BIC, ICL, entropy, relative entropy, number
 #'   of units), `starts` (number of starts and how many reached the best
 #'   log-likelihood), `rpar` (the [rpar_summary()] of a model with random
-#'   parameters, else `NULL`) and `rpar_info`, `warnings`, `vcov_type`,
+#'   parameters, else `NULL`) and `rpar_info`, `lasso` (with `penalty`: the
+#'   penalty, `lambda`, how it was chosen, the penalized coefficients, those
+#'   set to zero and the path), `warnings`, `vcov_type`,
 #'   `converged`, `reference` and the specification (`spec`). `print()`
 #'   returns `x` invisibly.
 #' @seealso [lcsur()], [coef.fsur()], [vcov.fsur()]
@@ -291,6 +297,9 @@ summary.fsur <- function(object, ...) {
     grepl(":CW:Psi:", coefs$term, fixed = TRUE)
   coefs$statistic[cv] <- NA_real_
   coefs$p.value[cv] <- NA_real_
+  # Coefficients set to zero by `penalty`: no standard error
+  coefs$zero <- coefs$term %in% object$lasso$zero
+  coefs[coefs$zero, c("std.error", "statistic", "p.value")] <- NA_real_
   # Rows of each class's equation tables: its own coefficients and the
   # shared ones of the terms it has
   full <- m$pmap$full
@@ -373,6 +382,10 @@ summary.fsur <- function(object, ...) {
     smooth = if (!is.null(object$smooth)) {
       object$smooth[c("table", "sp", "estimated", "fs", "pen_loglik")]
     },
+    lasso = if (!is.null(object$lasso)) {
+      object$lasso[c("penalty", "lambda", "chosen", "penalized", "zero",
+                     "path")]
+    },
     rpar_info = if (!is.null(m$rpar)) m$rpar[intersect(
       c("engine", "correlated", "copula", "shared", "R", "draw_type",
         "draw_seed"),
@@ -396,7 +409,8 @@ print.summary.fsur <- function(x, digits = max(3L, getOption("digits") - 3L),
                                 "p.value")])
     lab <- cf$variable[rows]
     lab <- paste0(lab, ifelse(cf$shared[rows], " (shared)", ""),
-                  ifelse(cf$dependent[rows], " (restricted)", ""))
+                  ifelse(cf$dependent[rows], " (restricted)", ""),
+                  ifelse(cf$zero[rows] %in% TRUE, " (zero)", ""))
     dimnames(mat) <- list(lab,
                           c("Estimate", "Std. Error", "z value",
                             "Pr(>|z|)"))
@@ -412,7 +426,11 @@ print.summary.fsur <- function(x, digits = max(3L, getOption("digits") - 3L),
       if (sp$M > 1L) "s" else "", ", covariance \"", sp$covariance,
       "\", ", switch(sp$family %||% "normal",
                     cn = "contaminated-normal errors, ",
-                    t = "multivariate-t errors, ", ""),
+                    t = "multivariate-t errors, ",
+                    sn = "skew-normal errors, ",
+                    st = "skew-t errors, ", ""),
+      if (!is.null(sp$time_var)) paste0("AR(1) errors over `",
+                                        sp$time_var, "`, "),
       x$sample, "\n", sep = "")
   cat("Standard errors: ", x$vcov_type,
       if (!is.null(x$smooth) && x$vcov_type %in% c("hessian", "robust",
@@ -427,6 +445,16 @@ print.summary.fsur <- function(x, digits = max(3L, getOption("digits") - 3L),
           if (!isTRUE(fs$converged)) ", not converged", ")") else "fixed",
         "; penalized log-likelihood ",
         format(x$smooth$pen_loglik, digits = digits + 3L), "\n", sep = "")
+  }
+  if (!is.null(x$lasso)) {
+    la <- x$lasso
+    cat(if (la$penalty == "adaptive") "Adaptive lasso" else "Lasso",
+        " penalty: lambda = ", format(la$lambda, digits = digits),
+        if (la$chosen == "BIC") paste0(" (lowest BIC of ", nrow(la$path),
+                                       " values)"),
+        "; ", length(la$zero), " of ", length(la$penalized),
+        " penalized coefficients set to zero (standard errors given ",
+        "the selection)\n", sep = "")
   }
   if (!is.null(x$rpar_info)) {
     ri <- x$rpar_info
@@ -511,17 +539,33 @@ print.summary.fsur <- function(x, digits = max(3L, getOption("digits") - 3L),
       cat("Heterogeneity in the random-parameter scales (log scale):\n")
       ctab(hv)
     }
-    cat("Error covariance:\n")
+    ar <- which(cf$block == "ar" & cf$component %in% k)
+    sk <- which(cf$block == "skew" & cf$component %in% k)
+    # With serial correlation, Sigma is the covariance of the innovations;
+    # with skewed classes, the scale matrix of U1
+    what <- if (length(ar)) "Innovation" else if (length(sk)) "Scale" else
+      "Error"
+    cat(what, if (length(sk)) " matrix" else " covariance", ":\n", sep = "")
     print(signif(x$Sigma[[k]], digits))
     if (sp$M > 1L) {
-      cat("Error correlation:\n")
+      cat(what, " correlation:\n", sep = "")
       print(round(x$correlation[[k]], 3L))
+    }
+    if (length(sk)) {
+      cat("Skewness (delta, by equation):\n")
+      ctab(sk)
+    }
+    if (length(ar)) {
+      cat("Autocorrelation of the errors (AR(1), by equation):\n")
+      ctab(ar)
     }
     tl <- which(cf$block == "tail" & cf$component %in% k)
     if (length(tl)) {
       cat(if (identical(sp$family, "cn")) paste0(
         "Contamination (alpha: proportion of bad rows, eta: their ",
-        "variance inflation):\n") else "Degrees of freedom of the t:\n")
+        "variance inflation):\n") else if (identical(sp$family, "st"))
+        "Degrees of freedom of the skew-t:\n" else
+          "Degrees of freedom of the t:\n")
       ctab(tl)
     }
     cm <- which(cf$block == "cw" & cf$component %in% k &

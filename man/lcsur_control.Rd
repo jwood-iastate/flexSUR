@@ -27,7 +27,9 @@ lcsur_control(
   rpar_em_maxit = 25L,
   rpar_sd_tol = 1e-06,
   rpar_chunk = 1e+07,
-  cores = 1L
+  cores = 1L,
+  n_lambda = 20L,
+  lambda_min_ratio = 0.001
 )
 }
 \arguments{
@@ -127,6 +129,13 @@ the current R session. With more, Unix-alikes fork the session
 off only for slow fits. The number is capped at the number of tasks
 and of cores (\code{\link[parallel:detectCores]{parallel::detectCores()}}). Every start and replicate
 has its own seed, so the estimates do not depend on \code{cores}.}
+
+\item{n_lambda}{number of penalty levels of the path fitted with
+\code{penalty} and \code{lambda = NULL} in \code{\link[=lcsur]{lcsur()}}.}
+
+\item{lambda_min_ratio}{the smallest penalty level of that path, as a
+fraction of the smallest level that sets every penalized coefficient
+to zero.}
 }
 \value{
 An object of class \code{fsur_control}: a named list of the settings.

@@ -6,7 +6,7 @@
 #'
 #' `tidy()` gives one row per parameter of [coef()], with its block
 #' (`"regression"`, `"membership"`, `"covariance"`, `"rpar"`, `"hetvar"`,
-#' `"tail"` or `"cw"`), class (the class label; `"Common"` for covariance parameters shared by all
+#' `"tail"`, `"cw"`, `"ar"` or `"skew"`), class (the class label; `"Common"` for covariance parameters shared by all
 #' classes and `"Shared"` for shared coefficients or scales) and equation.
 #' The scales of random parameters and the tail parameters of heavy-tailed
 #' classes have no test statistic (their null values are on the boundary
@@ -65,6 +65,10 @@ tidy.fsur <- function(x, conf.int = FALSE, conf.level = 0.95, ...) {
   stat <- est / se
   stat[tab$block %in% c("rpar", "tail") |
          grepl(":CW:Psi:", tab$name, fixed = TRUE)] <- NA_real_
+  # Coefficients set to zero by `penalty` have no standard error
+  zero <- tab$name %in% x$lasso$zero
+  se[zero] <- NA_real_
+  stat[zero] <- NA_real_
   out <- tibble::tibble(
     term = tab$name, block = tab$block, class = cls,
     equation = ifelse(tab$block == "membership", NA_character_,

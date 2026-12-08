@@ -32,7 +32,7 @@
 
 # Starting values of the tail parameters.
 .fsur_tail_default <- function(family) {
-  switch(family, cn = list(alpha = 0.05, eta = 5), t = list(df = 10))
+  switch(family, cn = list(alpha = 0.05, eta = 5), t = , st = list(df = 10))
 }
 
 # Natural values of unconstrained tail parameters (or their derivatives)

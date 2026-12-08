@@ -24,8 +24,10 @@
 
 \item{block}{which parameters: \code{"all"} (default), \code{"regression"},
 \code{"membership"}, \code{"covariance"}, \code{"rpar"} (random-parameter scales),
-\code{"hetvar"} (heterogeneity in those scales) or \code{"tail"} (tail
-parameters, with \code{family = "cn"} or \code{"t"}).}
+\code{"hetvar"} (heterogeneity in those scales), \code{"tail"} (tail
+parameters, with \code{family = "cn"}, \code{"t"} or \code{"st"}), \code{"cw"}
+(cluster-weighted covariates), \code{"ar"} (autocorrelations, with
+\code{time_var}) or \code{"skew"} (skewness, with \code{family = "sn"} or \code{"st"}).}
 
 \item{...}{not used.}
 
@@ -60,7 +62,8 @@ their own natural scale, and the coefficients of the heterogeneity in
 those scales (\verb{Component<k>:HetVar:<column>}, with \code{het_var_formula}),
 or the tail parameters of heavy-tailed classes (\verb{Component<k>:alpha}
 and \verb{Component<k>:eta} with \code{family = "cn"}, \verb{Component<k>:df} with
-\code{family = "t"}). \code{vcov()} matches
+\code{family = "t"}), or the autocorrelations of the errors
+(\verb{Component<k>:rho:<eq>}, with \code{time_var}). \code{vcov()} matches
 \code{coef()}; the covariance parameters are estimated on the log-Cholesky
 scale, and their covariances come from the delta method (or directly
 from the bootstrap replicates with \code{stderr = "boot"}).

@@ -280,8 +280,12 @@
 # S_k, so matrices with a common orientation get it back even when one
 # weighted sum has a repeated eigenvalue. For VVE it is the objective
 # profiled over the volumes and shapes (Flury's common principal
-# components criterion). The equal-weight candidate is kept unless
-# another one is better beyond rounding.
+# components criterion). That criterion is second order in the
+# off-diagonal entries (it changes by about 2e-10 for off-diagonal
+# entries of 1e-5 in unit matrices), so the equal-weight candidate is
+# kept on a near tie only if it also leaves no more off-diagonal mass,
+# sum_k w_k |offdiag(D' S_k D)|^2 / |S_k|^2 (first order, beyond
+# rounding), than the best candidate.
 .fsur_eig_axes <- function(S, w = rep(1, length(S))) {
   K <- length(S)
   M <- nrow(S[[1L]])
@@ -301,7 +305,16 @@
     }, numeric(1)))
   }, numeric(1))
   j <- which.min(crit)
-  if (crit[1L] - crit[j] <= 1e-10 * M * sum(w)) j <- 1L
+  off <- function(D) {
+    sum(w * vapply(Sn, function(x) {
+      B <- crossprod(D, x %*% D)
+      sum((B - diag(diag(B), M))^2) / sum(x^2)
+    }, numeric(1)))
+  }
+  if (j != 1L && crit[1L] - crit[j] <= 1e-10 * M * sum(w) &&
+      off(cand[[1L]]) <= off(cand[[j]]) + 1e-20 * sum(w)) {
+    j <- 1L
+  }
   cand[[j]]
 }
 
@@ -452,6 +465,8 @@
   a <- rep(seq_len(M), M)
   b <- rep(seq_len(M), each = M)
   G <- 0.5 * wk * Uk[, a, drop = FALSE] * Uk[, b, drop = FALSE]
+  # Skewed classes: plus v (Sigma^{-1} delta)(Sigma^{-1} delta)' / 2
+  if (!is.null(ck$vd)) G <- G + 0.5 * outer(ck$vd, ck$ud[a] * ck$ud[b])
   if (is.null(prob$miss)) {
     Pv <- as.vector(chol2inv(t(pars$L[[k]])))
     G <- sweep(G, 2L, 0.5 * Pv)

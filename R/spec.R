@@ -99,15 +99,20 @@
   rpar <- .fsur_rpar_spec(a, K, names(eqs), vocab)
   family <- a[["family"]] %||% "normal"
   if (!is.character(family) || length(family) < 1L || anyNA(family) ||
-      !family[1L] %in% c("normal", "cn", "t")) {
-    stop("`family` must be \"normal\", \"cn\" (contaminated normal) or ",
-         "\"t\" (multivariate t).", call. = FALSE)
+      !family[1L] %in% c("normal", "cn", "t", "sn", "st")) {
+    stop("`family` must be \"normal\", \"cn\" (contaminated normal), ",
+         "\"t\" (multivariate t), \"sn\" (skew-normal) or \"st\" ",
+         "(skew-t).", call. = FALSE)
   }
   family <- family[1L]
   if (family != "normal" && !is.null(rpar)) {
     stop("Random parameters (`rpar_formula`) need family = \"normal\"; ",
-         "heavy-tailed classes (family = \"", family, "\") are not ",
-         "available with random parameters.", call. = FALSE)
+         "classes with family = \"", family, "\" are not available with ",
+         "random parameters.", call. = FALSE)
+  }
+  if (.fsur_is_skew(family) && missing == "mar") {
+    stop("Skewed classes (family = \"", family, "\") are not available ",
+         "with missing = \"mar\"; use missing = \"drop\".", call. = FALSE)
   }
   covariance <- .fsur_check_covariance(a[["covariance"]])
   # Cluster-weighted covariates (Phase 10, P3)
@@ -188,7 +193,8 @@
     covariance = covariance, reference = reference,
     weights = weights, weight_type = weight_type, group_var = group_var,
     missing = missing, family = family, cw_formula = cw_formula,
-    cw_covariance = cw_covariance, rpar = rpar, rpar_engine = rpar_engine, rpar_draws = rpar_draws,
+    cw_covariance = cw_covariance, rpar = rpar, rpar_engine = rpar_engine,
+    rpar_draws = rpar_draws,
     n_starts = .fsur_whole(a[["n_starts"]], "n_starts", 1),
     start = a[["start"]], seed = a[["seed"]],
     stderr = stderr, bootstraps = bootstraps,
@@ -197,9 +203,18 @@
     keep_data = .fsur_flag(a[["keep_data"]], "keep_data"),
     verbose = .fsur_flag(a[["verbose"]], "verbose")
   )
+  # Time-varying effects (Phase 11): tv() terms, before the smooth checks
+  # (tv(basis = "smooth") becomes a smooth term)
+  st <- .fsur_tv_settings(st, a[["data"]])
   # Smooth terms (Phase 11): where they may appear, and `sp`
   st$smooth <- .fsur_smooth_check_settings(a, st)
   st$sp <- if (st$smooth) a[["sp"]]
+  # L1 penalty (Phase 11): `penalty` and `lambda`
+  las <- .fsur_lasso_check_settings(a, st)
+  st$penalty <- las$penalty
+  st$lambda <- las$lambda
+  # Serial correlation (Phase 11): `time_var`
+  st$time_var <- .fsur_ar_check_settings(a, st)
   st
 }
 
@@ -529,6 +544,17 @@
       }
     }
   }
+  # Serial correlation (Phase 11): one autocorrelation per class and
+  # equation, rho = tanh(atanhRho)
+  if (!is.null(st$time_var)) {
+    for (k in seq_len(K)) {
+      for (m in seq_len(M)) {
+        add(paste0("Component", k, ":atanhRho:", eq[m]), "ar", k, eq[m],
+            eq[m], paste0("Component", k, ":rho:", eq[m]),
+            transform = "rho")
+      }
+    }
+  }
   # Heavy-tailed classes (Phase 10, P2): per class, the contamination
   # proportion and variance inflation (contaminated normal) or the degrees
   # of freedom (t), on unconstrained scales
@@ -541,9 +567,19 @@
             paste0(pre, ":alpha"), transform = "alpha")
         add(paste0(pre, ":logEtaM1"), "tail", k, NA_character_, "eta",
             paste0(pre, ":eta"), transform = "eta")
-      } else {
+      } else if (family %in% c("t", "st")) {
         add(paste0(pre, ":logDF"), "tail", k, NA_character_, "df",
             paste0(pre, ":df"), transform = "df")
+      }
+    }
+  }
+  # Skewed classes (Phase 11, group 3): the skewness vector delta of each
+  # class, one element per equation
+  if (.fsur_is_skew(family)) {
+    for (k in seq_len(K)) {
+      for (m in seq_len(M)) {
+        add(paste0("Component", k, ":delta:", eq[m]), "skew", k, eq[m],
+            eq[m], paste0("Component", k, ":delta:", eq[m]))
       }
     }
   }
@@ -650,6 +686,12 @@
        rp_idx = rp_idx, rp_all = which(map$block == "rpar"),
        het_idx = het_idx, het_all = which(map$block == "hetvar"),
        tail_idx = tail_idx, tail_all = which(map$block == "tail"),
+       ar_idx = lapply(seq_len(K), function(k)
+         which(map$block == "ar" & map$component %in% k)),
+       ar_all = which(map$block == "ar"),
+       skew_idx = lapply(seq_len(K), function(k)
+         which(map$block == "skew" & map$component %in% k)),
+       skew_all = which(map$block == "skew"),
        family = family, nat_pos = nat_pos,
        eig = if (eig) st$covariance, eig_nat = eig_nat,
        eig_idx = if (eig) .fsur_eig_index(st$covariance, K, eq, map$name),
@@ -839,8 +881,14 @@
     i <- map$het_idx[[k]]
     if (length(i)) unname(theta[i])
   })
+  # Autocorrelations of the errors (zero without serial correlation)
+  rho <- lapply(seq_len(K), function(k) {
+    i <- map$ar_idx[[k]]
+    if (length(i)) tanh(unname(theta[i])) else numeric(M)
+  })
   list(beta = beta, gamma = gamma, L = L, Sigma = Sigma, Lr = Lr,
-       phi = phi, tail = .fsur_tail_unpack(theta, map),
+       phi = phi, rho = rho, tail = .fsur_tail_unpack(theta, map),
+       skew = .fsur_skew_unpack(theta, map),
        cw = .fsur_cw_unpack(theta, map),
        theta = if (!is.null(map$eig)) theta)
 }
@@ -864,7 +912,8 @@
 # reference's (so that a relabelling re-expresses them against the fixed
 # reference position); otherwise the reference's are ignored.
 .fsur_pack <- function(beta, Sigma, map, gamma = NULL, Lr = NULL,
-                       phi = NULL, tail = NULL, cw = NULL) {
+                       phi = NULL, tail = NULL, cw = NULL, rho = NULL,
+                       skew = NULL) {
   theta <- numeric(length(map$names))
   names(theta) <- map$names
   tab <- map$table
@@ -911,8 +960,16 @@
       if (length(i) && !is.null(phi[[k]])) theta[i] <- phi[[k]]
     }
   }
+  # Autocorrelations (zero when `rho` is NULL)
+  if (!is.null(rho) && length(map$ar_all)) {
+    for (k in seq_len(map$K)) {
+      theta[map$ar_idx[[k]]] <- atanh(rho[[k]])
+    }
+  }
   # Heavy-tailed classes (the default starting values when `tail` is NULL)
   if (length(map$tail_all)) theta <- .fsur_tail_pack(theta, map, tail)
+  # Skewed classes (zero skewness when `skew` is NULL)
+  theta <- .fsur_skew_pack(theta, map, skew)
   # Cluster-weighted covariates (the overall moments when `cw` is NULL)
   if (!is.null(map$cw_cols)) theta <- .fsur_cw_pack(theta, map, cw)
   theta
@@ -947,6 +1004,10 @@
   if (length(map$tail_all)) {
     i <- map$tail_all
     out[map$nat_pos[i]] <- .fsur_tail_natural(theta[i], tab$transform[i])
+  }
+  if (length(map$ar_all)) {
+    i <- map$ar_all
+    out[map$nat_pos[i]] <- tanh(theta[i])
   }
   if (!is.null(map$cw_cols)) {
     cw <- .fsur_cw_unpack(theta, map)
@@ -1015,6 +1076,7 @@
     J[map$nat_pos[i], i] <- .fsur_tail_natural(theta[i], tab$transform[i],
                                                deriv = TRUE)
   }
+  for (i in map$ar_all) J[map$nat_pos[i], i] <- 1 - tanh(theta[i])^2
   if (!is.null(map$cw_cols)) {
     cw <- .fsur_cw_unpack(theta, map)
     for (k in if (map$cw_equal) 1L else seq_len(map$K)) {

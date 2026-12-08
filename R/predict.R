@@ -84,7 +84,8 @@
           stop("Could not build the membership design from the data: ",
                conditionMessage(e), call. = FALSE)
         })
-      Wk <- stats::model.matrix(tt, mf, contrasts.arg = inf$contrasts)
+      Wk <- .fsur_tv_finish(
+        stats::model.matrix(tt, mf, contrasts.arg = inf$contrasts), tt)
       if (!identical(colnames(Wk), inf$columns)) {
         stop("The membership design from the data does not have the ",
              "columns of the fit.", call. = FALSE)
@@ -98,6 +99,15 @@
       stop("The data need the `group_var` column `", g, "`.", call. = FALSE)
     }
     ok <- ok & !is.na(newdata[[g]])
+  }
+  # Serial correlation: the period of each row (not needed when each row
+  # is its own unit)
+  tv <- st$time_var
+  if (!is.null(tv) && !by_row) {
+    if (!tv %in% names(newdata)) {
+      stop("The data need the `time_var` column `", tv, "`.", call. = FALSE)
+    }
+    ok <- ok & !is.na(newdata[[tv]])
   }
   # Variables of the heterogeneity in the random-parameter scales
   # Cluster-weighted covariates
@@ -156,6 +166,15 @@
     }
   }
   prob <- .fsur_problem(st2, design, m$pmap)
+  # Serial correlation: each row's previous period (with rows as units,
+  # every row is a first period, with the stationary covariance)
+  if (!is.null(tv)) {
+    prob$ar <- if (by_row) {
+      .fsur_ar_setup(prob, numeric(prob$n), tv, first = TRUE)
+    } else {
+      .fsur_ar_setup(prob, newdata[[tv]][rows], tv)
+    }
+  }
   if (identical(prob$rp$engine, "simulation")) {
     prob$rp$signs <- m$rp_design$signs
   }
@@ -291,11 +310,21 @@
   mu <- S <- cm <- vector("list", K)
   for (k in seq_len(K)) {
     mu[[k]] <- .fsur_means(pars$beta[[k]], pp$X[[k]], pp$offset[[k]], pp$n)
+    skewed <- .fsur_is_skew(pp$map$family)
+    if (skewed) {
+      # Skewed classes: the mean is the location plus kappa delta
+      kap <- .fsur_skew_kappa(pp$map$family, pars$tail[[k]])
+      mu[[k]] <- sweep(mu[[k]], 2L, kap * pars$skew[[k]], `+`)
+    }
     if (var) {
       # Heavy-tailed classes: the error covariance is a multiple of Sigma
-      vm <- .fsur_tail_varmult(pars$tail[[k]], pp$map$family)
-      S[[k]] <- matrix(vm * as.vector(pars$Sigma[[k]]), pp$n, M * M,
-                       byrow = TRUE)
+      Sk <- if (skewed) {
+        .fsur_skew_cov(pars$Sigma[[k]], pars$skew[[k]], pp$map$family,
+                       pars$tail[[k]])
+      } else {
+        .fsur_tail_varmult(pars$tail[[k]], pp$map$family) * pars$Sigma[[k]]
+      }
+      S[[k]] <- matrix(as.vector(Sk), pp$n, M * M, byrow = TRUE)
     }
     if (is.null(pp$rp) || !pp$rp$Q[k]) next
     Q <- pp$rp$Q[k]
@@ -784,6 +813,11 @@ residuals.fsur <- function(object,
       d2 <- d2 + parts$W[, k] * dk
     }
     return(d2)
+  }
+  if (.fsur_is_skew(pp$map$family)) {
+    stop("Quantile residuals are not available for skewed classes ",
+         "(family = \"", pp$map$family, "\"); use type = \"response\" or ",
+         "\"mahalanobis\".", call. = FALSE)
   }
   out <- .fsur_quantile_residuals(theta, pp)
   out[is.na(Y)] <- NA
