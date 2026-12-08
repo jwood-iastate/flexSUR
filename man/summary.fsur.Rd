@@ -22,14 +22,17 @@
 \code{summary()}: an object of class \code{summary.fsur}, a list with
 \code{call}, \code{coefficients} (a data frame with one row per parameter:
 \code{term}, \code{block}, \code{component}, \code{equation}, \code{variable}, \code{estimate},
-\code{std.error}, \code{statistic}, \code{p.value}, \code{shared}, \code{dependent}), \code{rows}
+\code{std.error}, \code{statistic}, \code{p.value}, \code{shared}, \code{dependent}, \code{zero}
+(set to zero by \code{penalty}, with no standard error)), \code{rows}
 (the rows of each class's equation tables), \code{classes} (the class
 sizes and
 flags), \code{Sigma} and \code{correlation} (lists by class), \code{fit}
 (log-likelihood, df, AIC, BIC, ICL, entropy, relative entropy, number
 of units), \code{starts} (number of starts and how many reached the best
 log-likelihood), \code{rpar} (the \code{\link[=rpar_summary]{rpar_summary()}} of a model with random
-parameters, else \code{NULL}) and \code{rpar_info}, \code{warnings}, \code{vcov_type},
+parameters, else \code{NULL}) and \code{rpar_info}, \code{lasso} (with \code{penalty}: the
+penalty, \code{lambda}, how it was chosen, the penalized coefficients, those
+set to zero and the path), \code{warnings}, \code{vcov_type},
 \code{converged}, \code{reference} and the specification (\code{spec}). \code{print()}
 returns \code{x} invisibly.
 }

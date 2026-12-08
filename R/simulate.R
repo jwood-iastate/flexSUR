@@ -77,10 +77,18 @@
     if (!length(ug)) next
     mu <- .fsur_means(pars$beta[[k]], prob$X[[k]], prob$offset[[k]],
                       n)[i, , drop = FALSE]
-    E <- matrix(stats::rnorm(length(i) * M), length(i), M) %*%
-      t(pars$L[[k]])
+    E <- if (!is.null(prob$ar)) {
+      # Serial correlation: each row from the unit's previous period
+      .fsur_ar_draw(prob, i, pars$Sigma[[k]], pars$rho[[k]])
+    } else if (.fsur_is_skew(prob$map$family)) {
+      # Skewed classes: delta |U0| + U1 (divided by sqrt(w) for st)
+      .fsur_skew_draw(length(i), pars$L[[k]], pars$skew[[k]],
+                      prob$map$family, pars$tail[[k]])
+    } else {
+      matrix(stats::rnorm(length(i) * M), length(i), M) %*% t(pars$L[[k]])
+    }
     # Heavy-tailed classes: each row's errors scaled by its latent scale
-    if (!is.null(pars$tail[[k]])) {
+    if (!is.null(pars$tail[[k]]) && !.fsur_is_skew(prob$map$family)) {
       E <- E * .fsur_tail_draw(length(i), pars$tail[[k]], prob$map$family)
     }
     if (!is.null(prob$rp) && prob$rp$Q[k]) {

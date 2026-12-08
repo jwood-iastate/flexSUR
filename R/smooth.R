@@ -66,9 +66,13 @@
   mf <- stats::model.frame(sp$pf, dk, drop.unused.levels = TRUE,
                            na.action = stats::na.pass)
   tt <- attr(mf, "terms")
-  Xp <- stats::model.matrix(tt, mf)
+  Xp <- .fsur_tv_finish(stats::model.matrix(tt, mf), tt)
   p_terms <- c("(Intercept)", attr(tt, "term.labels"))[
     attr(Xp, "assign") + 1L]
+  # Variables that are expressions, as log(x): evaluated here in the
+  # formula's environment, in columns named by them, which mgcv uses as
+  # they are (it would look for the functions in its own environment)
+  dk <- .fsur_smooth_eval_cols(dk, sp$specs, environment(f))
   sms <- unlist(lapply(sp$specs, function(s)
     mgcv::smoothCon(s, data = dk, absorb.cons = TRUE,
                     scale.penalty = TRUE)), recursive = FALSE)
@@ -83,9 +87,11 @@
     X <- cbind(X, Xs)
     col_terms <- c(col_terms, rep(sm$label, ncol(Xs)))
     vars <- sm$term
+    # A variable can be an expression, as log(x): its values decide the
+    # range of the smooth_estimates() grid
     ranges <- lapply(vars, function(v) {
-      x <- dk[[v]]
-      if (is.numeric(x)) range(x, na.rm = TRUE)
+      x <- .fsur_smooth_var(v, dk, environment(f))
+      if (is.numeric(x)) range(x[is.finite(x)])
     })
     names(ranges) <- vars
     sm$X <- NULL
@@ -102,16 +108,57 @@
        smooths = info)
 }
 
-# The basis of a smooth on new data (NA rows where its variables are
-# missing).
-.fsur_smooth_basis <- function(si, newdata) {
-  vars <- c(si$vars, if (!identical(si$by, "NA")) si$by)
-  miss <- setdiff(vars, names(newdata))
-  if (length(miss)) {
-    stop("`newdata` lacks the variable(s) ", toString(miss), " of the ",
-         "smooth ", si$label, ".", call. = FALSE)
+# The values in `data` of a smooth's variable `v`, a name or an expression
+# such as log(x) or qlogis(x) (a column of that name first, as mgcv's
+# get.var() does), evaluated with the environment of the formula `env`
+# as enclosure (so functions of stats or the user's are found); NULL if it
+# cannot be evaluated.
+.fsur_smooth_var <- function(v, data, env = globalenv()) {
+  x <- data[[v]]
+  if (is.null(x)) {
+    x <- tryCatch(eval(str2lang(v), data, enclos = env %||% globalenv()),
+                  error = function(e) NULL)
   }
-  ok <- stats::complete.cases(newdata[vars])
+  x
+}
+
+# `data` with a column for each variable of the smooth specifications
+# `specs` that is an expression (as log(x)), named by it and evaluated with
+# the enclosure `env`; expressions that cannot be evaluated are left to
+# mgcv.
+.fsur_smooth_eval_cols <- function(data, specs, env) {
+  vars <- unique(unlist(lapply(specs, function(s)
+    c(s$term, if (!identical(s$by, "NA")) s$by))))
+  for (v in setdiff(vars, names(data))) {
+    x <- .fsur_smooth_var(v, data, env)
+    if (!is.null(x)) data[[v]] <- x
+  }
+  data
+}
+
+# The basis of a smooth on new data (NA rows where its variables, or the
+# expressions of them, are missing or not finite); `env` is the
+# environment of the equation's formula.
+.fsur_smooth_basis <- function(si, newdata, env = globalenv()) {
+  vars <- c(si$vars, if (!identical(si$by, "NA")) si$by)
+  need <- unlist(lapply(vars, function(v) {
+    if (v %in% names(newdata)) character(0) else all.vars(str2lang(v))
+  }))
+  miss <- setdiff(need, names(newdata))
+  if (length(miss)) {
+    stop("`newdata` lacks the variable(s) ", toString(unique(miss)),
+         " of the smooth ", si$label, ".", call. = FALSE)
+  }
+  ok <- rep(TRUE, nrow(newdata))
+  for (v in vars) {
+    x <- .fsur_smooth_var(v, newdata, env)
+    if (is.null(x)) {
+      stop("Cannot evaluate `", v, "` of the smooth ", si$label,
+           " in `newdata`.", call. = FALSE)
+    }
+    ok <- ok & if (is.numeric(x)) is.finite(x) else !is.na(x)
+    newdata[[v]] <- x
+  }
   X <- matrix(NA_real_, nrow(newdata), length(si$columns),
               dimnames = list(NULL, si$columns))
   if (any(ok)) {
@@ -163,6 +210,7 @@
   blocks <- list()
   sp_names <- character(0)
   seen <- character(0)
+  first <- list()
   lab <- gsub(" ", "", labels)
   for (k in seq_along(design$info)) {
     for (m in seq_along(design$info[[k]])) {
@@ -175,8 +223,30 @@
         eq <- map$eq_names[m]
         key <- paste0(if (shared) "Shared" else lab[k], ":", eq, ":",
                       si$label)
-        if (key %in% seen) next
+        Xs <- design$X[[k]][[m]][, si$columns, drop = FALSE]
+        if (key %in% seen) {
+          # A shared smooth has one set of coefficients and one penalty,
+          # so every class must build the same basis (the same label does
+          # not ensure it: s(x, k = 5) and s(x, k = 7))
+          prev <- first[[key]]
+          same <- identical(si$columns, prev$si$columns) &&
+            length(si$S) == length(prev$si$S) &&
+            all(mapply(function(a, b) isTRUE(all.equal(a, b)), si$S,
+                       prev$si$S)) &&
+            isTRUE(all.equal(unname(Xs), unname(prev$X)))
+          if (!same) {
+            stop("`shared`: the smooth ", si$label, " of equation `", eq,
+                 "` has a different basis in ", labels[k], " than in ",
+                 labels[prev$k], " (its specification differs between ",
+                 "the formulas). A shared smooth needs the same ",
+                 "specification (k, bs, by, ...) in every class: make ",
+                 "them identical, or remove it from `shared`.",
+                 call. = FALSE)
+          }
+          next
+        }
         seen <- c(seen, key)
+        first[[key]] <- list(si = si, X = Xs, k = k)
         nr <- length(si$S)
         nm <- if (nr == 1L) key else paste0(key, ":", seq_len(nr))
         blocks[[length(blocks) + 1L]] <- list(
@@ -193,6 +263,19 @@
   n_sp <- length(sp_names)
   estimate <- is.null(sp)
   if (estimate) {
+    # Restrictions on smooth coefficients turn the penalty into B' S B in
+    # the free coordinates, while the Fellner-Schall update uses the
+    # blocks' own S_j and |S_lambda|_+, so it would not maximize the
+    # marginal likelihood of the restricted model
+    rg <- map$natural_table$restricted[map$g_index]
+    hit <- vapply(blocks, function(b) any(rg[b$idx]), logical(1))
+    if (any(hit)) {
+      stop("Estimated smoothing parameters (sp = NULL) are not available ",
+           "when `restrictions` involve the coefficients of a smooth (",
+           toString(vapply(blocks[hit], `[[`, character(1), "name")),
+           "). Give fixed smoothing parameters with `sp`, or restrict ",
+           "other coefficients.", call. = FALSE)
+    }
     sp <- rep(1, n_sp)
   } else {
     if (!is.numeric(sp) || anyNA(sp) || any(!is.finite(sp)) ||
@@ -232,19 +315,24 @@
   Reduce(`+`, lapply(seq_along(b$S), function(r) sp[b$sp[r]] * b$S[[r]]))
 }
 
-# The penalty and its gradient and Hessian in theta.
+# The penalty and its gradient and Hessian in theta: the quadratic
+# penalty of smooth terms plus the L1 penalty of `penalty` (R/lasso.R),
+# whose gradient is taken at nonzero coefficients (and is zero at zero)
+# and whose Hessian is zero.
 .fsur_pen_value <- function(theta, prob) {
-  if (is.null(prob$pen)) return(0)
+  out <- .fsur_lasso_value(theta, prob)
+  if (is.null(prob$pen)) return(out)
   bf <- .fsur_beta_full(theta, prob$map)
-  0.5 * sum(bf * drop(prob$pen$Sfull %*% bf))
+  out + 0.5 * sum(bf * drop(prob$pen$Sfull %*% bf))
 }
 
 .fsur_pen_grad <- function(theta, prob) {
-  g <- numeric(length(theta))
+  g <- .fsur_lasso_grad(theta, prob)
   if (is.null(prob$pen)) return(g)
   map <- prob$map
   gf <- drop(prob$pen$Sfull %*% .fsur_beta_full(theta, map))
-  g[map$reg_theta] <- if (map$simple) gf else drop(crossprod(map$B, gf))
+  g[map$reg_theta] <- g[map$reg_theta] +
+    if (map$simple) gf else drop(crossprod(map$B, gf))
   g
 }
 
@@ -259,16 +347,19 @@
 }
 
 # The objective maximized: the log-likelihood, penalized when the model has
-# smooth terms; its gradient and Hessian.
+# smooth terms or `penalty`; its gradient and Hessian.
 .fsur_objective <- function(theta, prob) {
   ll <- .fsur_loglik(theta, prob)
-  if (is.null(prob$pen) || !is.finite(ll)) return(ll)
+  if ((is.null(prob$pen) && is.null(prob$lasso)) || !is.finite(ll)) {
+    return(ll)
+  }
   ll - .fsur_pen_value(theta, prob)
 }
 
 .fsur_obj_gradient <- function(theta, prob) {
   g <- .fsur_gradient(theta, prob)
-  if (is.null(prob$pen)) g else g - .fsur_pen_grad(theta, prob)
+  if (is.null(prob$pen) && is.null(prob$lasso)) g else
+    g - .fsur_pen_grad(theta, prob)
 }
 
 .fsur_obj_hessian <- function(theta, prob, method) {
@@ -437,6 +528,8 @@
 #' Each smooth is evaluated without the intercept of its equation (the
 #' bases are centered), on `n` equally spaced values of its variable (a
 #' grid of about `n` points for a smooth of several variables). A smooth
+#' of an expression, as `s(log(x))`, is evaluated on a grid of the
+#' expression's values, in a column named by it (`log(x)`). A smooth
 #' with a factor `by` variable is evaluated for its level; with a numeric
 #' `by` variable, at `by = 1`. The pointwise bands are
 #' estimate \eqn{\pm z_{(1+level)/2}} SE; the simultaneous bands use the
@@ -523,8 +616,11 @@ smooth_estimates <- function(object, term = NULL, n = 100L, level = 0.95,
     })
     names(grid) <- si$vars
     nd <- expand.grid(grid, KEEP.OUT.ATTRS = FALSE)
+    # A factor by variable: its level as a factor (mgcv::PredictMat()
+    # takes numeric or factor variables only); a numeric one: 1
     if (!identical(si$by, "NA")) {
-      nd[[si$by]] <- if (is.null(si$by_level)) 1 else si$by_level
+      nd[[si$by]] <- if (is.null(si$by_level)) 1 else
+        factor(rep(si$by_level, nrow(nd)))
     }
     X <- mgcv::PredictMat(si$smooth, nd)
     beta <- bf[b$idx]

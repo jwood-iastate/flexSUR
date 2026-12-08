@@ -72,6 +72,13 @@
   gamma <- if (K > 1L) .fsur_gamma_update(prob, (prob$wu %||% prob$w) * tau)
   rs <- .fsur_rpar_start(prob, beta, Sigma)
   cw <- if (!is.null(prob$cw)) .fsur_cw_update(prob, V)
+  # Skewed classes: moment starting values of the skewness (delta = 0 is a
+  # stationary point of the ECM, so it must not start there)
+  if (.fsur_is_skew(prob$map$family)) {
+    sk <- .fsur_skew_start(prob, rs$beta, Sigma, V)
+    return(.fsur_pack(sk$beta, sk$Sigma, prob$map, gamma, rs$Lr, cw = cw,
+                      skew = sk$skew))
+  }
   .fsur_pack(rs$beta, Sigma, prob$map, gamma, rs$Lr, cw = cw)
 }
 
@@ -264,6 +271,10 @@
 # starts only, so that tasks sent to parallel workers do not carry the
 # settings (whose formulas hold the user's environments).
 .fsur_search_tasks <- function(prob, control, starts = NULL) {
+  # Forced here: an unforced argument is a promise that would carry the
+  # caller's frame (and the settings) to the workers
+  force(prob)
+  force(starts)
   ecm <- control$algorithm == "ecm"
   run_full <- function(theta, maxit, cache = NULL) {
     if (ecm) return(.fsur_ecm(theta, prob, control, maxit, cache))
@@ -427,7 +438,8 @@
   if (identical(as.integer(perm), seq_len(map$K))) return(theta)
   p <- .fsur_unpack(theta, map)
   .fsur_pack(p$beta[perm], p$Sigma[perm], map, p$gamma[perm], p$Lr[perm],
-             p$phi[perm], p$tail[perm], p$cw[perm])
+             p$phi[perm], p$tail[perm], p$cw[perm], p$rho[perm],
+             p$skew[perm])
 }
 
 # All permutations of 1..K (one per row).

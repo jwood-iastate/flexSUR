@@ -294,6 +294,7 @@
   pb$Y <- prob$Y[rows, , drop = FALSE]
   if (!is.null(prob$miss)) pb$miss <- .fsur_miss_rows(prob$miss, rows)
   if (!is.null(prob$cw)) pb$cw$X <- prob$cw$X[rows, , drop = FALSE]
+  if (!is.null(prob$ar)) pb$ar <- .fsur_ar_rows(prob$ar, rows)
   if (!is.null(prob$W)) {
     pb$W <- lapply(prob$W, function(Wk) Wk[i, , drop = FALSE])
   }

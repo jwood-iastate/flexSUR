@@ -145,6 +145,85 @@ test_that("a smooth shared by the classes has one penalty", {
                b$Component2$y2[grepl("^s\\(x3\\)", names(b$Component2$y2))])
 })
 
+test_that("smooths of expressions and factor-by smooths predict and give
+          estimates consistent with predict() (fix)", {
+  skip_if_not_installed("mgcv")
+  d <- sm_data(200)
+  d$x1p <- d$x1 + 0.1
+  fit <- lcsur(list(y1 = y1 ~ x2 + s(log(x1p), k = 5), y2 = y2 ~ x2), d,
+               classes = 1, sp = 1, stderr = "none")
+  expect_equal(unname(predict(fit, newdata = d[1:5, c("x1p", "x2")])),
+               unname(predict(fit)[1:5, ]), tolerance = 1e-10)
+  expect_error(predict(fit, newdata = d[1:5, "x2", drop = FALSE]),
+               "lacks the variable(s) x1p", fixed = TRUE)
+  se <- smooth_estimates(fit, n = 7, seed = 1)
+  expect_true("log(x1p)" %in% names(se))
+  expect_equal(range(se[["log(x1p)"]]), range(log(d$x1p)))
+  # The smooth at the grid, against predict() at x1p = exp(grid)
+  p <- predict(fit, newdata = data.frame(x1p = exp(se[["log(x1p)"]]),
+                                         x2 = 0))[, "y1"]
+  expect_equal(p - p[1], se$estimate - se$estimate[1], tolerance = 1e-8)
+
+  # A transformation outside base R (stats::qlogis) and a user's function
+  d$x1q <- 0.05 + 0.9 * d$x1
+  sq <- function(x) sqrt(x)
+  fq <- lcsur(list(y1 = y1 ~ x2 + s(qlogis(x1q), k = 5) + s(sq(x3), k = 4),
+                   y2 = y2 ~ x2), d, classes = 1, sp = 1, stderr = "none")
+  expect_equal(unname(predict(fq, newdata = d[1:5, c("x1q", "x2", "x3")])),
+               unname(predict(fq)[1:5, ]), tolerance = 1e-10)
+  sq_est <- smooth_estimates(fq, n = 5, seed = 1)
+  expect_equal(range(sq_est[["qlogis(x1q)"]], na.rm = TRUE),
+               range(stats::qlogis(d$x1q)))
+  expect_equal(range(sq_est[["sq(x3)"]], na.rm = TRUE), range(sqrt(d$x3)))
+
+  d$g <- factor(ifelse(d$x3 > 0.5, "a", "b"))
+  fit2 <- lcsur(list(y1 = y1 ~ g + s(x1, by = g, k = 5), y2 = y2 ~ x2), d,
+                classes = 1, sp = 1, stderr = "none")
+  se2 <- smooth_estimates(fit2, n = 6, seed = 1)
+  expect_identical(nrow(se2), 12L)
+  for (lv in c("a", "b")) {
+    s2 <- se2[grepl(paste0("g", lv, "$"), se2$term), ]
+    nd <- data.frame(x1 = s2$x1, g = factor(lv, levels = c("a", "b")),
+                     x2 = 0)
+    p2 <- predict(fit2, newdata = nd)[, "y1"]
+    expect_equal(p2 - p2[1], s2$estimate - s2$estimate[1],
+                 tolerance = 1e-8, label = lv)
+  }
+})
+
+test_that("estimated smoothing parameters are refused with restrictions on
+          smooth coefficients (fix)", {
+  skip_if_not_installed("mgcv")
+  d <- sm_data(150)
+  r <- "Class1:y2:s(x3).1 = Class2:y2:s(x3).1"
+  expect_error(make_prob(sm_forms(), d, K = 2, restrictions = r),
+               "Give fixed smoothing parameters with `sp`")
+  prob <- make_prob(sm_forms(), d, K = 2, restrictions = r, sp = 1)
+  expect_false(prob$pen$estimate)
+  # Restrictions on other coefficients leave sp = NULL available
+  prob <- make_prob(sm_forms(), d, K = 2,
+                    restrictions = "Class1:y2:x2 = Class2:y2:x2")
+  expect_true(prob$pen$estimate)
+})
+
+test_that("a shared smooth must have the same basis in every class (fix)", {
+  skip_if_not_installed("mgcv")
+  d <- sm_data(150)
+  for (cf in list(~ x2 + s(x3, k = 7), ~ x2 + s(x3, k = 5, bs = "cr"))) {
+    expect_error(make_prob(sm_forms(), d, K = 2, shared = list(y2 = "s(x3)"),
+                           class_formula = list(Class2 = list(y2 = cf)),
+                           sp = 1),
+                 "different basis in Class 2 than in Class 1")
+  }
+  # The same specification written again in class_formula is accepted
+  prob <- make_prob(sm_forms(), d, K = 2, shared = list(y2 = "s(x3)"),
+                    class_formula = list(Class2 = list(y2 = ~ x2 +
+                                                         s(x3, k = 5))),
+                    sp = 1)
+  expect_identical(sum(vapply(prob$pen$blocks, function(b)
+    identical(b$class, "Shared"), logical(1))), 1L)
+})
+
 test_that("smooth_estimates() evaluates the smooths with bands", {
   skip_if_not_installed("mgcv")
   d <- sm_data(200)

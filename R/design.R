@@ -107,6 +107,7 @@
       f <- forms[[k]][[m]]
       # Smooth terms: the parametric columns and the smooths' bases
       smd <- if (.fsur_has_smooth(f)) .fsur_smooth_design(f, dk)
+      smd <- .fsur_tv_smooth_times(smd, st$tv_smooth, f, dk)
       mf <- if (is.null(smd)) {
         stats::model.frame(f, dk, drop.unused.levels = TRUE,
                            na.action = stats::na.pass)
@@ -118,7 +119,9 @@
              "numeric vector.", call. = FALSE)
       }
       if (k == 1L) Y[, m] <- as.numeric(y)
-      Xm <- if (is.null(smd)) stats::model.matrix(tt, mf) else smd$X
+      Xm <- if (is.null(smd)) {
+        .fsur_tv_finish(stats::model.matrix(tt, mf), tt)
+      } else smd$X
       if (!ncol(Xm)) {
         stop("Equation `", st$eq_names[m], "` has no regressors. Give it at ",
              "least an intercept.", call. = FALSE)
@@ -256,7 +259,7 @@
     }
     mf <- stats::model.frame(f, dk, drop.unused.levels = TRUE)
     tt <- attr(mf, "terms")
-    Wk <- stats::model.matrix(tt, mf)
+    Wk <- .fsur_tv_finish(stats::model.matrix(tt, mf), tt)
     lab <- paste0("the ", st$mem_arg, " formula",
                   if (!isTRUE(st$symmetric)) paste0(" of ", st$labels[k]))
     if (!ncol(Wk)) {
@@ -336,9 +339,11 @@
                  " Factor levels must be among those seen in the fit.",
                call. = FALSE)
         })
-      Xm <- stats::model.matrix(tt, mf, contrasts.arg = inf$contrasts)
+      Xm <- .fsur_tv_finish(
+        stats::model.matrix(tt, mf, contrasts.arg = inf$contrasts), tt)
       for (si in inf$smooths) {
-        Xm <- cbind(Xm, .fsur_smooth_basis(si, newdata))
+        Xm <- cbind(Xm, .fsur_smooth_basis(si, newdata,
+                                           environment(inf$terms)))
       }
       if (!identical(colnames(Xm), inf$columns)) {
         stop("The design of equation `", eq_names[m], "` from `newdata` ",
