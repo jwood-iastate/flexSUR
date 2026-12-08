@@ -66,9 +66,11 @@ variables of other smooths), `estimate`, `std.error`, `conf.low`,
 
 Each smooth is evaluated without the intercept of its equation (the
 bases are centered), on `n` equally spaced values of its variable (a
-grid of about `n` points for a smooth of several variables). A smooth
-with a factor `by` variable is evaluated for its level; with a numeric
-`by` variable, at `by = 1`. The pointwise bands are estimate \\\pm
+grid of about `n` points for a smooth of several variables). A smooth of
+an expression, as `s(log(x))`, is evaluated on a grid of the
+expression's values, in a column named by it (`log(x)`). A smooth with a
+factor `by` variable is evaluated for its level; with a numeric `by`
+variable, at `by = 1`. The pointwise bands are estimate \\\pm
 z\_{(1+level)/2}\\ SE; the simultaneous bands use the critical value of
 the maximum absolute standardized deviation over the grid, simulated
 from the normal approximation of the coefficients (Ruppert et al. 2003)

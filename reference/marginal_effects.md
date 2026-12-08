@@ -91,13 +91,13 @@ fit <- lcsur(list(log_miles ~ worker + driver + rural,
 marginal_effects(fit)
 #>       variable    equation   estimate   std.error statistic      p.value
 #> 1       worker   log_miles 0.20921680 0.050747229  4.122724 3.744187e-05
-#> 2       worker log_minutes 0.11363938 0.036986341  3.072469 2.122959e-03
-#> 3       driver   log_miles 0.19984239 0.059897081  3.336429 8.486196e-04
+#> 2       worker log_minutes 0.11363938 0.036986341  3.072469 2.122960e-03
+#> 3       driver   log_miles 0.19984239 0.059897083  3.336429 8.486198e-04
 #> 4       driver log_minutes 0.00000000 0.000000000        NA           NA
-#> 5        rural   log_miles 0.21565009 0.045219161  4.768998 1.851444e-06
+#> 5        rural   log_miles 0.21565009 0.045219151  4.768999 1.851434e-06
 #> 6        rural log_minutes 0.00000000 0.000000000        NA           NA
 #> 7         rail   log_miles 0.00000000 0.000000000        NA           NA
-#> 8         rail log_minutes 0.12246174 0.025367422  4.827520 1.382437e-06
-#> 9  hh_vehicles   log_miles 0.15180039 0.021184622  7.165594 7.745012e-13
-#> 10 hh_vehicles log_minutes 0.05162721 0.008705442  5.930452 3.021011e-09
+#> 8         rail log_minutes 0.12246174 0.025367432  4.827518 1.382450e-06
+#> 9  hh_vehicles   log_miles 0.15180039 0.021184642  7.165587 7.745396e-13
+#> 10 hh_vehicles log_minutes 0.05162721 0.008705422  5.930466 3.020763e-09
 ```

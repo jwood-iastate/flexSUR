@@ -289,7 +289,8 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
   penalty (named as in
   [`summary()`](https://rdrr.io/r/base/summary.html)), fixes them. Each
   class's copy of a smooth has its own smoothing parameter; `te()` and
-  `t2()` terms have one per margin.
+  `t2()` terms have one per margin. When `restrictions` involve a
+  smooth's coefficients, the smoothing parameters must be given.
 
 - n_starts:
 
