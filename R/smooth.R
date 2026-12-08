@@ -83,9 +83,11 @@
     X <- cbind(X, Xs)
     col_terms <- c(col_terms, rep(sm$label, ncol(Xs)))
     vars <- sm$term
+    # A variable can be an expression, as log(x): its values decide the
+    # range of the smooth_estimates() grid
     ranges <- lapply(vars, function(v) {
-      x <- dk[[v]]
-      if (is.numeric(x)) range(x, na.rm = TRUE)
+      x <- .fsur_smooth_var(v, dk)
+      if (is.numeric(x)) range(x[is.finite(x)])
     })
     names(ranges) <- vars
     sm$X <- NULL
@@ -102,16 +104,39 @@
        smooths = info)
 }
 
-# The basis of a smooth on new data (NA rows where its variables are
-# missing).
+# The values in `data` of a smooth's variable `v`, a name or an expression
+# such as log(x) (a column of that name first, as mgcv's get.var() does);
+# NULL if it cannot be evaluated.
+.fsur_smooth_var <- function(v, data) {
+  x <- data[[v]]
+  if (is.null(x)) {
+    x <- tryCatch(eval(str2lang(v), data, enclos = baseenv()),
+                  error = function(e) NULL)
+  }
+  x
+}
+
+# The basis of a smooth on new data (NA rows where its variables, or the
+# expressions of them, are missing or not finite).
 .fsur_smooth_basis <- function(si, newdata) {
   vars <- c(si$vars, if (!identical(si$by, "NA")) si$by)
-  miss <- setdiff(vars, names(newdata))
+  need <- unlist(lapply(vars, function(v) {
+    if (v %in% names(newdata)) character(0) else all.vars(str2lang(v))
+  }))
+  miss <- setdiff(need, names(newdata))
   if (length(miss)) {
-    stop("`newdata` lacks the variable(s) ", toString(miss), " of the ",
-         "smooth ", si$label, ".", call. = FALSE)
+    stop("`newdata` lacks the variable(s) ", toString(unique(miss)),
+         " of the smooth ", si$label, ".", call. = FALSE)
   }
-  ok <- stats::complete.cases(newdata[vars])
+  ok <- rep(TRUE, nrow(newdata))
+  for (v in vars) {
+    x <- .fsur_smooth_var(v, newdata)
+    if (is.null(x)) {
+      stop("Cannot evaluate `", v, "` of the smooth ", si$label,
+           " in `newdata`.", call. = FALSE)
+    }
+    ok <- ok & if (is.numeric(x)) is.finite(x) else !is.na(x)
+  }
   X <- matrix(NA_real_, nrow(newdata), length(si$columns),
               dimnames = list(NULL, si$columns))
   if (any(ok)) {
@@ -163,6 +188,7 @@
   blocks <- list()
   sp_names <- character(0)
   seen <- character(0)
+  first <- list()
   lab <- gsub(" ", "", labels)
   for (k in seq_along(design$info)) {
     for (m in seq_along(design$info[[k]])) {
@@ -175,8 +201,30 @@
         eq <- map$eq_names[m]
         key <- paste0(if (shared) "Shared" else lab[k], ":", eq, ":",
                       si$label)
-        if (key %in% seen) next
+        Xs <- design$X[[k]][[m]][, si$columns, drop = FALSE]
+        if (key %in% seen) {
+          # A shared smooth has one set of coefficients and one penalty,
+          # so every class must build the same basis (the same label does
+          # not ensure it: s(x, k = 5) and s(x, k = 7))
+          prev <- first[[key]]
+          same <- identical(si$columns, prev$si$columns) &&
+            length(si$S) == length(prev$si$S) &&
+            all(mapply(function(a, b) isTRUE(all.equal(a, b)), si$S,
+                       prev$si$S)) &&
+            isTRUE(all.equal(unname(Xs), unname(prev$X)))
+          if (!same) {
+            stop("`shared`: the smooth ", si$label, " of equation `", eq,
+                 "` has a different basis in ", labels[k], " than in ",
+                 labels[prev$k], " (its specification differs between ",
+                 "the formulas). A shared smooth needs the same ",
+                 "specification (k, bs, by, ...) in every class: make ",
+                 "them identical, or remove it from `shared`.",
+                 call. = FALSE)
+          }
+          next
+        }
         seen <- c(seen, key)
+        first[[key]] <- list(si = si, X = Xs, k = k)
         nr <- length(si$S)
         nm <- if (nr == 1L) key else paste0(key, ":", seq_len(nr))
         blocks[[length(blocks) + 1L]] <- list(
@@ -193,6 +241,19 @@
   n_sp <- length(sp_names)
   estimate <- is.null(sp)
   if (estimate) {
+    # Restrictions on smooth coefficients turn the penalty into B' S B in
+    # the free coordinates, while the Fellner-Schall update uses the
+    # blocks' own S_j and |S_lambda|_+, so it would not maximize the
+    # marginal likelihood of the restricted model
+    rg <- map$natural_table$restricted[map$g_index]
+    hit <- vapply(blocks, function(b) any(rg[b$idx]), logical(1))
+    if (any(hit)) {
+      stop("Estimated smoothing parameters (sp = NULL) are not available ",
+           "when `restrictions` involve the coefficients of a smooth (",
+           toString(vapply(blocks[hit], `[[`, character(1), "name")),
+           "). Give fixed smoothing parameters with `sp`, or restrict ",
+           "other coefficients.", call. = FALSE)
+    }
     sp <- rep(1, n_sp)
   } else {
     if (!is.numeric(sp) || anyNA(sp) || any(!is.finite(sp)) ||
@@ -437,6 +498,8 @@
 #' Each smooth is evaluated without the intercept of its equation (the
 #' bases are centered), on `n` equally spaced values of its variable (a
 #' grid of about `n` points for a smooth of several variables). A smooth
+#' of an expression, as `s(log(x))`, is evaluated on a grid of the
+#' expression's values, in a column named by it (`log(x)`). A smooth
 #' with a factor `by` variable is evaluated for its level; with a numeric
 #' `by` variable, at `by = 1`. The pointwise bands are
 #' estimate \eqn{\pm z_{(1+level)/2}} SE; the simultaneous bands use the
@@ -523,8 +586,11 @@ smooth_estimates <- function(object, term = NULL, n = 100L, level = 0.95,
     })
     names(grid) <- si$vars
     nd <- expand.grid(grid, KEEP.OUT.ATTRS = FALSE)
+    # A factor by variable: its level as a factor (mgcv::PredictMat()
+    # takes numeric or factor variables only); a numeric one: 1
     if (!identical(si$by, "NA")) {
-      nd[[si$by]] <- if (is.null(si$by_level)) 1 else si$by_level
+      nd[[si$by]] <- if (is.null(si$by_level)) 1 else
+        factor(rep(si$by_level, nrow(nd)))
     }
     X <- mgcv::PredictMat(si$smooth, nd)
     beta <- bf[b$idx]

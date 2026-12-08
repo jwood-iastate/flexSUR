@@ -45,6 +45,8 @@ pointwise and simultaneous confidence bands.
 Each smooth is evaluated without the intercept of its equation (the
 bases are centered), on \code{n} equally spaced values of its variable (a
 grid of about \code{n} points for a smooth of several variables). A smooth
+of an expression, as \code{s(log(x))}, is evaluated on a grid of the
+expression's values, in a column named by it (\code{log(x)}). A smooth
 with a factor \code{by} variable is evaluated for its level; with a numeric
 \code{by} variable, at \code{by = 1}. The pointwise bands are
 estimate \eqn{\pm z_{(1+level)/2}} SE; the simultaneous bands use the

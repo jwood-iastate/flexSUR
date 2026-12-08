@@ -264,6 +264,10 @@
 # starts only, so that tasks sent to parallel workers do not carry the
 # settings (whose formulas hold the user's environments).
 .fsur_search_tasks <- function(prob, control, starts = NULL) {
+  # Forced here: an unforced argument is a promise that would carry the
+  # caller's frame (and the settings) to the workers
+  force(prob)
+  force(starts)
   ecm <- control$algorithm == "ecm"
   run_full <- function(theta, maxit, cache = NULL) {
     if (ecm) return(.fsur_ecm(theta, prob, control, maxit, cache))

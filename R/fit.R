@@ -168,7 +168,8 @@
 #'   estimates them by the Fellner-Schall method; one non-negative value,
 #'   or one per penalty (named as in `summary()`), fixes them. Each class's
 #'   copy of a smooth has its own smoothing parameter; `te()` and `t2()`
-#'   terms have one per margin.
+#'   terms have one per margin. When `restrictions` involve a smooth's
+#'   coefficients, the smoothing parameters must be given.
 #' @param n_starts number of starts (used with more than one class). The
 #'   starts cycle through `start_strategies` in [lcsur_control()]; a user
 #'   `start` counts as the first one.

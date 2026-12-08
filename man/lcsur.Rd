@@ -230,7 +230,8 @@ terms only) or \code{"simulation"} force one engine.}
 estimates them by the Fellner-Schall method; one non-negative value,
 or one per penalty (named as in \code{summary()}), fixes them. Each class's
 copy of a smooth has its own smoothing parameter; \code{te()} and \code{t2()}
-terms have one per margin.}
+terms have one per margin. When \code{restrictions} involve a smooth's
+coefficients, the smoothing parameters must be given.}
 
 \item{n_starts}{number of starts (used with more than one class). The
 starts cycle through \code{start_strategies} in \code{\link[=lcsur_control]{lcsur_control()}}; a user

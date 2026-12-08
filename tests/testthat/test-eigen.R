@@ -197,6 +197,64 @@ test_that("the EVE and VVE steps share one orientation and improve on a
   }
 })
 
+test_that("common axes survive a repeated eigenvalue of the mean (fix)", {
+  # [5, 4; 4, 5] and [5, -4; -4, 5] share axes but average to 5 I
+  S <- list(matrix(c(5, 4, 4, 5), 2), matrix(c(5, -4, -4, 5), 2))
+  D <- .fsur_eig_axes(S)
+  for (k in 1:2) {
+    B <- crossprod(D, S[[k]] %*% D)
+    expect_lt(abs(B[1, 2]), 1e-10)
+  }
+  # The CM step on exact scatter matrices returns the matrices
+  expect_equal(.fsur_eig_cm(Map(`*`, S, c(10, 20)), c(10, 20), "VVE"), S,
+               tolerance = 1e-8)
+  # Pack keeps the shared orientation (M = 3; the normalized mean has a
+  # repeated eigenvalue)
+  d <- eg_data()
+  R <- qr.Q(qr(matrix(c(1, 2, 0, -1, 1, 3, 2, 0, 1), 3)))
+  a <- list(c(2, 1, 0.5), c(0.5, 1, 2))
+  for (code in c("EVE", "VVE")) {
+    lam <- if (code == "EVE") c(2, 2) else c(2, 3)
+    S3 <- lapply(1:2, function(k) lam[k] * R %*% (a[[k]] * t(R)))
+    prob <- make_prob(eg_forms(), d, K = 2, covariance = code)
+    th <- .fsur_pack(.fsur_unpack(random_theta(prob), prob$map)$beta, S3,
+                     prob$map)
+    expect_equal(.fsur_unpack(th, prob$map)$Sigma, S3, tolerance = 1e-8,
+                 ignore_attr = TRUE, label = code)
+  }
+})
+
+test_that("the EVE and VVE steps never lose to the warm start or to a
+          cold start, also at the iteration limit (fix)", {
+  W <- withr::with_seed(11, lapply(1:2, function(k) {
+    X <- matrix(stats::rnorm(60 * 3), 60) %*%
+      matrix(stats::runif(9, -1, 1), 3)
+    crossprod(X)
+  }))
+  nk <- c(60, 40)
+  Qf <- function(S) sum(vapply(1:2, function(k) {
+    -0.5 * nk[k] * .fsur_logdet(S[[k]]) -
+      0.5 * sum(diag(solve(S[[k]], W[[k]])))
+  }, numeric(1)))
+  R <- qr.Q(qr(matrix(c(1, 2, 0, -1, 1, 3, 2, 0, 1), 3)))
+  a <- list(c(2, 1, 0.5), c(0.5, 1, 2))
+  for (code in c("EVE", "VVE")) {
+    lam <- if (code == "EVE") c(2, 2) else c(2, 3)
+    # A warm start whose normalized mean has a repeated eigenvalue
+    S0 <- lapply(1:2, function(k) lam[k] * R %*% (a[[k]] * t(R)))
+    for (m in 1:3) {
+      S1 <- .fsur_eig_cm(W, nk, code, maxit = m, Sigma0 = S0)
+      expect_gte(Qf(S1), Qf(S0) - 1e-10 * abs(Qf(S0)))
+      cold <- .fsur_eig_cm(W, nk, code, maxit = m)
+      expect_gte(Qf(S1), Qf(cold) - 1e-10 * abs(Qf(cold)))
+    }
+    # A warm start at the optimum is kept
+    opt <- .fsur_eig_cm(W, nk, code)
+    expect_equal(Qf(.fsur_eig_cm(W, nk, code, maxit = 1L, Sigma0 = opt)),
+                 Qf(opt), tolerance = 1e-10)
+  }
+})
+
 test_that("the ECM is monotone for every family", {
   d <- eg_data(250)
   for (code in eg_codes) {
