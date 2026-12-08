@@ -26,6 +26,28 @@ test_that("tasks on two workers give the sequential results", {
                "task")
 })
 
+test_that("search tasks do not carry the caller's frame to workers", {
+  # Regression test: unforced `prob` and `starts` arguments of
+  # .fsur_search_tasks() were promises holding the caller's frame, whose
+  # settings held formulas in the user's environment (here chained to an
+  # environment named like an attached package, which serialize() warns
+  # about, as under devtools::test())
+  fake <- new.env(parent = globalenv())
+  attr(fake, "name") <- "package:fsurfake"
+  user <- new.env(parent = fake)
+  forms <- eval(quote(list(y1 ~ x1, y2 ~ x2)), user)
+  prob <- make_prob(forms, sim_mix(60), K = 2)
+  caller <- function(st, p0) {
+    p <- p0
+    s <- list(list(theta = NULL))
+    .fsur_search_tasks(p, lcsur_control(), s)
+  }
+  tasks <- caller(list(formulas = forms), prob)
+  expect_no_warning(serialize(tasks$screen, NULL))
+  expect_no_warning(serialize(tasks$finish, NULL))
+  expect_warning(serialize(forms, NULL), "may not be available")
+})
+
 test_that("the fit, start table and bootstrap do not depend on `cores`", {
   skip_on_cran()
   skip_if(parallel::detectCores() < 2L, "fewer than two cores")

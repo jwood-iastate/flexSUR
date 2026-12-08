@@ -227,17 +227,20 @@
     llam <- mean(log(v))
     list(llam = llam, la = log(v) - llam, D = D)
   })
-  # A common orientation: from the mean of the normalized matrices
+  # A common orientation: the candidate axes that come closest to
+  # diagonalizing every matrix (.fsur_eig_axes(); the eigenvectors of the
+  # mean normalized matrix alone are arbitrary when it has a repeated
+  # eigenvalue, as for [5, 4; 4, 5] and [5, -4; -4, 5], whose mean is 5 I)
   if (ty$rot == "E") {
+    D <- .fsur_eig_axes(Sigma)
     C <- Reduce(`+`, lapply(seq_len(K), function(k)
       Sigma[[k]] / exp(dec[[k]]$llam))) / K
-    ev <- eigen((C + t(C)) / 2, symmetric = TRUE)
-    lv <- log(ev$values)
+    lv <- log(diag(crossprod(D, C %*% D)))
     for (k in seq_len(K)) {
-      dec[[k]]$D <- ev$vectors
+      dec[[k]]$D <- D
       if (ty$shape == "V") {
         # EVE, VVE: each class's shape on the common axes
-        v <- log(diag(crossprod(ev$vectors, Sigma[[k]] %*% ev$vectors)))
+        v <- log(diag(crossprod(D, Sigma[[k]] %*% D)))
         dec[[k]]$llam <- mean(v)
         dec[[k]]$la <- v - mean(v)
       } else {
@@ -266,6 +269,40 @@
 # log |A| for a symmetric positive definite matrix.
 .fsur_logdet <- function(A) {
   2 * sum(log(diag(chol(A))))
+}
+
+# Common axes of the symmetric positive definite matrices `S` (a list),
+# with class weights `w`: among the eigenvectors of weighted sums of the
+# matrices normalized to unit determinant (equal weights first, then two
+# unequal sets) and of each matrix, the candidate D with the smallest
+# sum_k w_k sum_j log (D' S_k D)_jj. By Hadamard's inequality that sum is
+# at least sum_k w_k log |S_k|, with equality when D diagonalizes every
+# S_k, so matrices with a common orientation get it back even when one
+# weighted sum has a repeated eigenvalue. For VVE it is the objective
+# profiled over the volumes and shapes (Flury's common principal
+# components criterion). The equal-weight candidate is kept unless
+# another one is better beyond rounding.
+.fsur_eig_axes <- function(S, w = rep(1, length(S))) {
+  K <- length(S)
+  M <- nrow(S[[1L]])
+  S <- lapply(S, function(x) (x + t(x)) / 2)
+  Sn <- lapply(S, function(x) x / exp(.fsur_logdet(x) / M))
+  wts <- list(rep(1, K), seq_len(K), exp(-0.7 * seq_len(K)))
+  cand <- c(
+    lapply(wts, function(a) {
+      C <- Reduce(`+`, Map(`*`, Sn, a))
+      eigen((C + t(C)) / 2, symmetric = TRUE)$vectors
+    }),
+    if (K > 1L) lapply(S, function(x) eigen(x, symmetric = TRUE)$vectors))
+  crit <- vapply(cand, function(D) {
+    sum(w * vapply(Sn, function(x) {
+      v <- diag(crossprod(D, x %*% D))
+      if (any(v <= 0)) Inf else sum(log(v))
+    }, numeric(1)))
+  }, numeric(1))
+  j <- which.min(crit)
+  if (crit[1L] - crit[j] <= 1e-10 * M * sum(w)) j <- 1L
+  cand[[j]]
 }
 
 # Covariance CM-step of an eigen family from the weighted scatter matrices
@@ -350,9 +387,12 @@
 # McNicholas (2014) majorizes it through the largest eigenvalue w_k of
 # W_k: with F = sum_k (W_k - w_k I) D Omega_k = U S V' (singular value
 # decomposition), the update is D = -U V'. Every step lowers the
-# objective. The iteration starts from the eigenvectors of the mean
-# normalized scatter matrix and, when given, of the mean normalized
-# current covariance; the better solution is kept.
+# objective. The iteration starts from the common axes of the scatter
+# matrices (.fsur_eig_axes()) and, when given, of the current covariances
+# `Sigma0`; the solution with the smaller objective
+# sum_k [n_k log |Sigma_k| + tr(Sigma_k^{-1} W_k)] is kept, and `Sigma0`
+# itself (a member of the family) is returned if neither improves on it,
+# so the step never lowers the ECM objective.
 .fsur_eig_cm_common <- function(W, nk, code, Sigma0 = NULL, maxit = 500L,
                                 tol = 1e-10) {
   K <- length(W)
@@ -360,33 +400,45 @@
   n <- sum(nk)
   wmax <- vapply(W, function(x)
     eigen(x, symmetric = TRUE, only.values = TRUE)$values[1L], numeric(1))
-  axes <- function(S) {
-    C <- Reduce(`+`, lapply(S, function(x) x / exp(.fsur_logdet(x) / M)))
-    eigen((C + t(C)) / 2, symmetric = TRUE)$vectors
+  # The closed-form volumes and shapes given D, and the objective there
+  given <- function(D) {
+    b <- lapply(W, function(x) diag(crossprod(D, x %*% D)))
+    g <- vapply(b, function(v) exp(mean(log(v))), numeric(1))
+    lam <- if (code == "VVE") g / nk else rep(sum(g) / n, K)
+    om <- lapply(seq_len(K), function(k) g[k] / (lam[k] * b[[k]]))
+    obj <- sum(M * nk * log(lam)) + sum(vapply(seq_len(K), function(k)
+      sum(b[[k]] * om[[k]]), numeric(1)))
+    list(D = D, om = om, obj = obj)
   }
+  # The objective and orientation always refer to the same D (also when
+  # the iteration limit is reached)
   fit_from <- function(D) {
-    obj_old <- Inf
+    cur <- given(D)
     for (it in seq_len(maxit)) {
-      b <- lapply(W, function(x) diag(crossprod(D, x %*% D)))
-      g <- vapply(b, function(v) exp(mean(log(v))), numeric(1))
-      lam <- if (code == "VVE") g / nk else rep(sum(g) / n, K)
-      om <- lapply(seq_len(K), function(k) g[k] / (lam[k] * b[[k]]))
-      obj <- sum(M * nk * log(lam)) + sum(vapply(seq_len(K), function(k)
-        sum(b[[k]] * om[[k]]), numeric(1)))
-      if (obj_old - obj <= tol * abs(obj)) break
-      obj_old <- obj
       Fm <- Reduce(`+`, lapply(seq_len(K), function(k)
-        (W[[k]] - wmax[k] * diag(M)) %*% sweep(D, 2L, om[[k]], `*`)))
+        (W[[k]] - wmax[k] * diag(M)) %*%
+          sweep(cur$D, 2L, cur$om[[k]], `*`)))
       sv <- svd(Fm)
-      D <- -sv$u %*% t(sv$v)
+      nxt <- given(-sv$u %*% t(sv$v))
+      done <- cur$obj - nxt$obj <= tol * abs(nxt$obj)
+      if (nxt$obj <= cur$obj) cur <- nxt
+      if (done) break
     }
-    list(obj = obj, Sigma = lapply(seq_len(K), function(k)
-      D %*% ((1 / om[[k]]) * t(D))))
+    list(obj = cur$obj, Sigma = lapply(seq_len(K), function(k)
+      cur$D %*% ((1 / cur$om[[k]]) * t(cur$D))))
   }
-  best <- fit_from(axes(lapply(seq_len(K), function(k) W[[k]] / nk[k])))
+  best <- fit_from(.fsur_eig_axes(lapply(seq_len(K), function(k)
+    W[[k]] / nk[k]), nk))
   if (!is.null(Sigma0)) {
-    warm <- fit_from(axes(Sigma0))
+    warm <- fit_from(.fsur_eig_axes(Sigma0))
     if (warm$obj < best$obj) best <- warm
+    obj0 <- tryCatch(sum(vapply(seq_len(K), function(k) {
+      R <- chol((Sigma0[[k]] + t(Sigma0[[k]])) / 2)
+      nk[k] * 2 * sum(log(diag(R))) + sum(diag(chol2inv(R) %*% W[[k]]))
+    }, numeric(1))), error = function(e) Inf)
+    if (is.finite(obj0) && obj0 < best$obj) {
+      best <- list(obj = obj0, Sigma = Sigma0)
+    }
   }
   best$Sigma
 }

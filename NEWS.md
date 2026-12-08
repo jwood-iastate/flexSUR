@@ -36,6 +36,34 @@
   equations only (not in the membership and other auxiliary formulas),
   and bootstrap standard errors are not available with them (documented
   in `?lcsur`, `?smooth_estimates` and the inference vignette).
+* Fixes from review of the above:
+  * EVE and VVE find the common orientation among several candidates
+    (weighted sums of the normalized matrices, and each matrix), so
+    covariances that share axes keep them when their mean has a repeated
+    eigenvalue (as `[5, 4; 4, 5]` and `[5, -4; -4, 5]`, which became 5 I
+    in the parameters). The covariance step scores its candidates by the
+    objective at the orientation it returns, also when the iteration
+    limit is reached, and keeps the current covariances when neither
+    improves on them, so ECM stays monotone. Fits of the test fixtures
+    change by less than 1e-9.
+  * A smooth in `shared` must have the same basis in every class; a
+    different specification (as `s(x, k = 5)` and `s(x, k = 7)` through
+    `class_formula`) is an error, where it left coefficients
+    unpenalized.
+  * Smooths of expressions, as `s(log(x))`, predict on new data (which
+    needs `x`), and `smooth_estimates()` evaluates them on a grid of the
+    expression's range, in a column named `log(x)`.
+  * `smooth_estimates()` passes the level of a factor `by` variable as
+    a factor.
+  * Estimated smoothing parameters are refused when `restrictions`
+    involve the coefficients of a smooth (the Fellner-Schall update
+    does not account for the restriction); give `sp`.
+  * With `cores > 1` on Windows, the start-search tasks sent to the
+    workers no longer carry the settings (through unforced arguments),
+    whose formulas' environments made `serialize()` warn
+    "'package:flexSUR' may not be available when loading" when they were
+    under an attached package (as in `devtools::test()`). Results were
+    not affected.
 
 ## Portability
 
