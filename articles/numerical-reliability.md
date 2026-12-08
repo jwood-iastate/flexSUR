@@ -40,9 +40,14 @@ Every likelihood is checked against an independent computation (direct
 multivariate normal densities; numerical integration for simulated
 likelihoods), every gradient against numerical derivatives, and special
 cases against other packages: iterated SUR in systemfit, diagonal
-mixtures in flexmix, unrestricted mixtures of experts in MoEClust and
-one-class random-parameter models in lme4 (see
+mixtures in flexmix, unrestricted mixtures of experts in MoEClust,
+one-class random-parameter models in lme4, penalized smooths with fixed
+smoothing parameters in mgcv, and one autoregressive series in
+[`stats::arima()`](https://rdrr.io/r/stats/arima.html) (see
 [`vignette("other-software")`](https://jwood-iastate.github.io/flexSUR/articles/other-software.md)).
+The skew-normal and skew-t densities are checked against numerical
+integration over their latent variable, and fits with time-varying
+effects against fits with the same basis columns built by hand.
 Predictions, unit-level coefficients and residuals are checked against
 hand computations, including brute-force generalized least squares for
 the posterior of random coefficients.

@@ -145,6 +145,17 @@ study
 ([`vignette("numerical-reliability")`](https://jwood-iastate.github.io/flexSUR/articles/numerical-reliability.md))
 reports how often BIC and ICL pick the true structure.
 
+## Classes or non-normal errors
+
+A normal mixture approximates any non-normal shape, so skewness or heavy
+tails within one population can make BIC prefer an extra class. Before
+reading an extra class as a distinct group, compare it with fewer
+classes of a non-normal family (`family = "t"`, `"cn"`, `"sn"` or
+`"st"`): BIC and ICL can disagree here too, ICL leaning toward the
+non-normal model when the extra normal classes overlap.
+[`vignette("error-distributions")`](https://jwood-iastate.github.io/flexSUR/articles/error-distributions.md)
+works through this comparison on the travel data.
+
 ## Label switching and ordering
 
 The class numbers of a mixture are arbitrary. flexSUR orders

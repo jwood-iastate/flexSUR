@@ -374,108 +374,21 @@ predict(m6, newdata = dm[1:10, ], type = "impute")[c(2, 5, 9), ]
 #> [3,]  3.425337 -2.495520
 ```
 
-## Heavy-tailed classes
+## Covariance families and non-normal errors
 
-Outlying rows pull normal mixtures toward extra classes or inflated
-covariances. `family = "cn"` gives each class a contaminated normal
-error: a proportion `alpha` of its rows has its covariance inflated by
-`eta` (Mazza and Punzo 2020; Perrone and Soffritti 2023). `family = "t"`
-gives each class a multivariate t error with `df` degrees of freedom
-(Peel and McLachlan 2000). Both are estimated for each class. With
-contaminated normal classes, `predict(type = "outlier")` (or the
-`.outlier` column of
-[`augment()`](https://generics.r-lib.org/reference/augment.html)) gives
-each row’s posterior probability of being contaminated.
-
-``` r
-
-dc <- lcsur_example
-bad <- c(3, 50, 101, 140, 175)
-dc$y1[bad] <- dc$y1[bad] + 8
-m7 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), dc, classes = 2,
-            membership = ~ z, group_var = "id", family = "cn",
-            n_starts = 3, seed = 1)
-coef(m7, block = "tail")
-#> Component1:alpha   Component1:eta Component2:alpha   Component2:eta 
-#>      0.016066664     18.524111457      0.004355883     55.920157864
-round(predict(m7, type = "outlier")[bad], 3)
-#> [1] 1 1 1 1 1
-```
-
-On the travel data
-([`?nhts_travel`](https://jwood-iastate.github.io/flexSUR/reference/nhts_travel.md)),
-a contaminated normal error flags adults whose distance or time is
-unusual given the regressors, for example a day with one very long trip:
-
-``` r
-
-f_nhts <- list(log_miles ~ worker + driver + rural,
-               log_minutes ~ worker + rail)
-m_n <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household")
-m_cn <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household",
-              family = "cn")
-coef(m_cn, block = "tail")
-#> Component1:alpha   Component1:eta 
-#>        0.1158089        8.2850602
-c(normal = logLik(m_n), cn = logLik(m_cn))
-#>    normal        cn 
-#> -6492.725 -6084.722
-sum(predict(m_cn, type = "outlier") > 0.5)
-#> [1] 189
-```
-
-## Skewed classes
-
-When the errors within a class are skewed, a normal mixture adds classes
-to absorb the asymmetry. `family = "sn"` gives each class a multivariate
-skew-normal error and `family = "st"` a skew-t error (Azzalini and Dalla
-Valle 1996; Azzalini and Capitanio 2003), in the restricted form of Pyne
-et al. (2009): the errors of a row in class k are `delta_k |U0| + U1`
-(divided by the square root of a gamma variable for the skew-t), with
-one half-normal variable `U0` shared by the equations, so `delta_k`
-(block `"skew"` of [`coef()`](https://rdrr.io/r/stats/coef.html)) sets
-the skewness of each equation. The coefficients are those of the
-location, the class mean is the location plus a shift in the direction
-of `delta_k`, and [`predict()`](https://rdrr.io/r/stats/predict.html)
-and [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) give means.
-ECM uses the closed-form conditional expectations of the latent
-variables (Lin 2009, 2010; Lee and McLachlan 2014). Trip distances are
-skewed to the left even on the log scale:
-
-``` r
-
-m_sn <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household",
-              family = "sn")
-coef(m_sn, block = "skew")
-#>   Component1:delta:log_miles Component1:delta:log_minutes 
-#>                   -1.2979228                   -0.1134994
-c(normal = BIC(m_n), skew_normal = BIC(m_sn))
-#>      normal skew_normal 
-#>    13058.58    12473.97
-```
-
-## Covariance families
-
-Besides `"unrestricted"`, `"equal"`, `"diagonal"` and
-`"diagonal_equal"`, `covariance` takes the three-letter codes of the
-eigen-decomposition families (Celeux and Govaert 1995), which constrain
-the volume, shape and orientation of each class’s error covariance
-(equal, variable or the identity): for example `"VEV"` (variable volume
-and orientation, common shape) or `"EVE"` (common volume and
-orientation, variable shape). Compare them by BIC. The spherical
-families and those that share only the shape or only the orientation
-depend on the units of the responses, so rescale equations measured in
-different units first.
-
-``` r
-
-m9 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
-            membership = ~ z, group_var = "id", covariance = "VEV",
-            n_starts = 3, seed = 1)
-c(VEV = BIC(m9), unrestricted = BIC(m5))
-#>          VEV unrestricted 
-#>     3527.544     3532.768
-```
+Besides the four structures above, `covariance` takes the three-letter
+codes of the eigen-decomposition families (Celeux and Govaert 1995) (as
+`"VEV"` or `"VVE"`), which constrain the volume, shape and orientation
+of each class covariance. `family` sets the shape of the error
+distribution within the classes: `"normal"` (default), the heavy-tailed
+`"cn"` (contaminated normal, with each row’s probability of being an
+outlier; Mazza and Punzo (2020); Perrone and Soffritti (2023)) and `"t"`
+(Peel and McLachlan 2000), and the skewed `"sn"` (skew-normal) and
+`"st"` (skew-t) (Azzalini and Capitanio 2003; Pyne et al. 2009).
+Non-normal errors within a class are a common reason for spurious extra
+classes.
+[`vignette("error-distributions")`](https://jwood-iastate.github.io/flexSUR/articles/error-distributions.md)
+describes them all, with examples on the travel data.
 
 ## Cluster-weighted covariates
 
@@ -509,119 +422,41 @@ head(class_probs(m8))
 #> 6 0.6947887 0.3052113
 ```
 
-## Smooth terms
+## Smooth, time-varying and selected effects
 
-Smooth functions of the regressors enter the equations as in generalized
-additive models, with the `s()`, `te()`, `ti()` and `t2()` terms of the
-mgcv package (which builds their bases; it must be installed). Each
-class gets its own smooth and its own smoothing parameter, estimated by
-the Fellner-Schall method (Wood and Fasiolo 2017) unless `sp` fixes it.
-[`summary()`](https://rdrr.io/r/base/summary.html) reports each smooth
-by its effective degrees of freedom (EDF) and a test that it is zero
-(Wood 2013), and
-[`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
-evaluates the smooths with confidence bands. Here the effect of `x1` is
-linear in both classes, so the smooths use few effective degrees of
-freedom (a straight line has one):
+Three tools make the equations of each class more flexible; they are
+described with examples in
+[`vignette("flexible-effects")`](https://jwood-iastate.github.io/flexSUR/articles/flexible-effects.md):
 
-``` r
+- **Smooth terms**: `s()`, `te()`, `ti()` and `t2()` of the mgcv package
+  (which must be installed) give penalized smooth functions of
+  regressors, with a curve and a smoothing parameter for each class
+  (Wood and Fasiolo 2017).
+  [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
+  evaluates them with confidence bands.
+- **Time-varying effects**: `tv(x, time = t)` gives `x` one effect per
+  period of `t`, in the equations, `class_formula` and the membership
+  formula (where `tv(1, time = t)` lets the class shares change over
+  time).
+  [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+  and
+  [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+  report and test the period effects (Shabab et al. 2026).
+- **Variable selection**: `penalty = "lasso"` (Tibshirani 1996) or
+  `"adaptive"` (Zou 2006) sets some coefficients of each class exactly
+  to zero, with the penalty level chosen by BIC (Khalili and Chen 2007;
+  Städler et al. 2010).
 
-m10 <- lcsur(list(y1 = y1 ~ s(x1, k = 5), y2 = y2 ~ x2 + x3), d,
-             classes = 2, membership = ~ z, n_starts = 3, seed = 1)
-m10$smooth$table[, c("class", "term", "edf", "lambda", "p.value")]
-#>     class  term      edf lambda      p.value
-#> 1 Class 1 s(x1) 1.834715  1.801 3.742012e-13
-#> 2 Class 2 s(x1) 1.001583   2626 1.941785e-14
-head(smooth_estimates(m10, n = 20, seed = 1))
-#> # A tibble: 6 × 11
-#>   smooth        class equation term     x1 estimate std.error conf.low conf.high
-#>   <chr>         <chr> <chr>    <chr> <dbl>    <dbl>     <dbl>    <dbl>     <dbl>
-#> 1 Class1:y1:s(… Clas… y1       s(x1) -2.72   -1.17      0.347   -1.85     -0.486
-#> 2 Class1:y1:s(… Clas… y1       s(x1) -2.44   -1.08      0.286   -1.64     -0.519
-#> 3 Class1:y1:s(… Clas… y1       s(x1) -2.15   -0.993     0.229   -1.44     -0.544
-#> 4 Class1:y1:s(… Clas… y1       s(x1) -1.87   -0.903     0.179   -1.25     -0.552
-#> 5 Class1:y1:s(… Clas… y1       s(x1) -1.58   -0.808     0.139   -1.08     -0.536
-#> 6 Class1:y1:s(… Clas… y1       s(x1) -1.30   -0.705     0.108   -0.917    -0.494
-#> # ℹ 2 more variables: conf.low.sim <dbl>, conf.high.sim <dbl>
-```
-
-## Time-varying effects
-
-`tv(x, time = t)` in a formula lets the effect of `x` change between the
-periods of `t`, in the equation formulas, `class_formula` and the
-membership formula, and `tv(1, time = t)` gives a time-varying
-intercept. The `basis` sets what the coefficients mean: `"step"` (the
-default) gives the first period’s effect and the change at each later
-period, `"level"` one effect per period, `"hinge"` the trend breaks of
-Shabab et al. (2026), and `"smooth"` a penalized spline in time
-(`s(t, by = x)` of mgcv). The first three give the same fit.
-[`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
-reports the effect in each period with its standard error, and
-[`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
-tests whether the effects are equal in all periods and between adjacent
-periods. Here the income effect on the food share stays the same across
-the four interview quarters of `ce_budget`:
+For example, a smooth effect of `x1` in the first equation, a change in
+the effect of `x2` after the first half of the sample, and a lasso
+penalty, all at once:
 
 ``` r
 
-m_tv <- lcsur(list(w_food ~ tv(log_exp, time = interview) + log_size,
-                   w_housing ~ log_exp + log_size),
-              ce_budget, classes = 1, group_var = "cu")
-temporal_effects(m_tv)[, c("term", "period", "estimate", "std.error")]
-#> # A tibble: 4 × 4
-#>   term    period estimate std.error
-#>   <chr>   <chr>     <dbl>     <dbl>
-#> 1 log_exp 1       -0.0681   0.00254
-#> 2 log_exp 2       -0.0681   0.00254
-#> 3 log_exp 3       -0.0682   0.00253
-#> 4 log_exp 4       -0.0679   0.00253
-temporal_tests(m_tv)[, c("test", "statistic", "df", "p.value")]
-#> # A tibble: 4 × 4
-#>   test      statistic    df p.value
-#>   <chr>         <dbl> <dbl>   <dbl>
-#> 1 all equal    0.468      3   0.926
-#> 2 2 vs 1       0.0276     1   0.978
-#> 3 3 vs 2      -0.119      1   0.905
-#> 4 4 vs 3       0.640      1   0.522
-```
-
-In a panel the whole unit belongs to one class, so a
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) term
-in the membership formula needs a time variable that is constant within
-units (such as the period a unit entered the sample).
-
-## Variable selection within classes
-
-`penalty = "lasso"` (Tibshirani 1996) or `"adaptive"` (Zou 2006) adds an
-L1 penalty on the regression coefficients of the classes (not the
-intercepts), which sets some of them exactly to zero, class by class
-(Khalili and Chen 2007; Städler et al. 2010). The regression step of ECM
-solves the penalized problem by coordinate descent (Friedman et al.
-2010). With `lambda = NULL` the penalty level is chosen by BIC over a
-grid (`n_lambda` values in
-[`lcsur_control()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur_control.md)),
-and the path is kept in `lasso$path`. Standard errors are those of the
-nonzero coefficients given the selection. Here every equation gets all
-three regressors, of which the data use only some:
-
-``` r
-
-m11 <- lcsur(list(y1 = y1 ~ x1 + x2 + x3, y2 = y2 ~ x1 + x2 + x3), d,
-             classes = 2, membership = ~ z, n_starts = 3, seed = 1,
-             penalty = "adaptive", control = lcsur_control(n_lambda = 8))
-m11$lasso$zero
-#> [1] "Component1:y1:x2" "Component1:y1:x3" "Component1:y2:x1" "Component2:y1:x2"
-#> [5] "Component2:y1:x3" "Component2:y2:x1" "Component2:y2:x3"
-m11$lasso$path[, c("lambda", "nonzero", "BIC", "selected")]
-#>        lambda nonzero      BIC selected
-#> 1  0.07266416      11 2578.876    FALSE
-#> 2  0.19493583      10 2573.204    FALSE
-#> 3  0.52295354       8 2562.599    FALSE
-#> 4  1.40292526       5 2546.701     TRUE
-#> 5  3.76362170       5 2547.454    FALSE
-#> 6 10.09665211       5 2552.977    FALSE
-#> 7 27.08624617       5 2599.833    FALSE
-#> 8 72.66415871       0 2852.474    FALSE
+d$half <- rep(1:2, length.out = nrow(d))
+lcsur(list(y1 = y1 ~ s(x1, k = 5) + x2 + x3,
+           y2 = y2 ~ tv(x2, time = half) + x3),
+      d, classes = 2, membership = ~ z, penalty = "lasso", seed = 1)
 ```
 
 ## Two vocabularies
@@ -638,10 +473,6 @@ Generated by Perturbation of Symmetry with Emphasis on a Multivariate
 Skew *t*-Distribution.” *Journal of the Royal Statistical Society:
 Series B (Statistical Methodology)* 65 (2): 367–89.
 <https://doi.org/10.1111/1467-9868.00391>.
-
-Azzalini, Adelchi, and Alessandra Dalla Valle. 1996. “The Multivariate
-Skew-Normal Distribution.” *Biometrika* 83 (4): 715–26.
-<https://doi.org/10.1093/biomet/83.4.715>.
 
 Beach, Charles M., and James G. MacKinnon. 1978. “A Maximum Likelihood
 Procedure for Regression with Autocorrelated Errors.” *Econometrica* 46
@@ -660,28 +491,10 @@ Diani, Cecilia, Giuliano Galimberti, and Gabriele Soffritti. 2022.
 Linear Regression.” *Computational Statistics & Data Analysis* 171:
 107451. <https://doi.org/10.1016/j.csda.2022.107451>.
 
-Friedman, Jerome, Trevor Hastie, and Robert Tibshirani. 2010.
-“Regularization Paths for Generalized Linear Models via Coordinate
-Descent.” *Journal of Statistical Software* 33 (1): 1–22.
-<https://doi.org/10.18637/jss.v033.i01>.
-
 Khalili, Abbas, and Jiahua Chen. 2007. “Variable Selection in Finite
 Mixture of Regression Models.” *Journal of the American Statistical
 Association* 102 (479): 1025–38.
 <https://doi.org/10.1198/016214507000000590>.
-
-Lee, Sharon, and Geoffrey J. McLachlan. 2014. “Finite Mixtures of
-Multivariate Skew *t*-Distributions: Some Recent and New Results.”
-*Statistics and Computing* 24 (2): 181–202.
-<https://doi.org/10.1007/s11222-012-9362-4>.
-
-Lin, Tsung-I. 2009. “Maximum Likelihood Estimation for Multivariate Skew
-Normal Mixture Models.” *Journal of Multivariate Analysis* 100 (2):
-257–65. <https://doi.org/10.1016/j.jmva.2008.04.010>.
-
-Lin, Tsung-I. 2010. “Robust Mixture Modeling Using Multivariate Skew *t*
-Distributions.” *Statistics and Computing* 20 (3): 343–56.
-<https://doi.org/10.1007/s11222-009-9128-9>.
 
 Mazza, Angelo, and Antonio Punzo. 2020. “Mixtures of Multivariate
 Contaminated Normal Regression Models.” *Statistical Papers* 61 (2):
@@ -724,10 +537,6 @@ Tibshirani, Robert. 1996. “Regression Shrinkage and Selection via the
 Lasso.” *Journal of the Royal Statistical Society: Series B
 (Methodological)* 58 (1): 267–88.
 <https://doi.org/10.1111/j.2517-6161.1996.tb02080.x>.
-
-Wood, Simon N. 2013. “On p-Values for Smooth Components of an Extended
-Generalized Additive Model.” *Biometrika* 100 (1): 221–28.
-<https://doi.org/10.1093/biomet/ass048>.
 
 Wood, Simon N., and Matteo Fasiolo. 2017. “A Generalized Fellner-Schall
 Method for Smoothing Parameter Optimization with Application to Tweedie

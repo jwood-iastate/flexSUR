@@ -405,7 +405,13 @@ mixsur(f, lcsur_example, components = 2, mixing_formula = ~ z,
 
 - [`vignette("specifying-models")`](https://jwood-iastate.github.io/flexSUR/articles/specifying-models.md):
   different equations by class, class-specific membership formulas,
-  shared coefficients, restrictions and covariance structures.
+  shared coefficients, restrictions, covariance structures, panels,
+  serial correlation and missing responses.
+- [`vignette("error-distributions")`](https://jwood-iastate.github.io/flexSUR/articles/error-distributions.md):
+  covariance families and heavy-tailed or skewed errors within classes.
+- [`vignette("flexible-effects")`](https://jwood-iastate.github.io/flexSUR/articles/flexible-effects.md):
+  smooth terms, effects that change over time and the selection of
+  regressors.
 - [`vignette("random-parameters")`](https://jwood-iastate.github.io/flexSUR/articles/random-parameters.md):
   coefficients that vary across units within classes.
 - [`vignette("choosing-classes")`](https://jwood-iastate.github.io/flexSUR/articles/choosing-classes.md):

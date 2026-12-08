@@ -30,7 +30,11 @@ marginal_effects(
 - variables:
 
   the names of numeric variables (default: all numeric variables of the
-  equations and membership formulas).
+  equations and membership formulas, except the time variables of
+  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
+  terms, whose effects change in steps between periods: see
+  [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+  for those).
 
 - newdata:
 

@@ -73,6 +73,13 @@ confint(fit, block = "membership")
 - [`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md)
   is the parametric bootstrap likelihood ratio test for any nested pair,
   including different numbers of classes (McLachlan 1987).
+- [`summary()`](https://rdrr.io/r/base/summary.html) tests each smooth
+  term against zero (Wood 2013), and
+  [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+  tests whether time-varying effects
+  ([`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
+  terms) change between periods (see
+  [`vignette("flexible-effects")`](https://jwood-iastate.github.io/flexSUR/articles/flexible-effects.md)).
 
 ``` r
 
@@ -90,13 +97,19 @@ anova(fit, fit_x)
 [`predict()`](https://rdrr.io/r/stats/predict.html) returns, for each
 row:
 
-| `type`         | result                                        |
-|----------------|-----------------------------------------------|
-| `"response"`   | mixture means of the equations (n x M)        |
-| `"class"`      | class means (n x M x K)                       |
-| `"variance"`   | predictive covariance matrices (or variances) |
-| `"membership"` | class probabilities (n x K)                   |
-| `"density"`    | log predictive densities                      |
+| `type` | result |
+|----|----|
+| `"response"` | mixture means of the equations (n x M) |
+| `"class"` | class means (n x M x K) |
+| `"variance"` | predictive covariance matrices (or variances) |
+| `"membership"` | class probabilities (n x K) |
+| `"density"` | log predictive densities |
+| `"impute"` | the responses, with missing ones imputed (`missing = "mar"`) |
+| `"outlier"` | posterior probability that a row is contaminated (`family = "cn"`) |
+
+With skewed classes (`family = "sn"` or `"st"`) the means are those of
+the skewed distributions, not their locations, and the predictive
+covariances include the skewness.
 
 `conditioning = "prior"` uses the membership model only (a new unit);
 `"posterior"` also uses the unit’s responses.
@@ -168,7 +181,9 @@ predict(fit, nd, interval = "prediction", seed = 1)$y1
 [`residuals()`](https://rdrr.io/r/stats/residuals.html) gives response
 residuals (from the mixture means), class residuals, posterior-weighted
 Mahalanobis distances and quantile residuals. Quantile residuals are
-standard normal when the model is right, whatever the mixture:
+standard normal when the model is right, whatever the mixture (they are
+available for the normal, contaminated normal and t families, not for
+skewed classes):
 
 ``` r
 
@@ -226,7 +241,11 @@ marginal_effects(fit)
 
 With `conditioning = "posterior"` the posterior class probabilities are
 held fixed, which gives the within-class effects weighted by where the
-units belong.
+units belong. The time variables of
+[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) terms
+are left out: their effects change in steps between periods, which
+[`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+reports.
 
 ## Tidy output
 
@@ -273,3 +292,7 @@ Models.” *Journal of the Royal Statistical Society: Series B
 Stram, Daniel O., and Jae Won Lee. 1994. “Variance Components Testing in
 the Longitudinal Mixed Effects Model.” *Biometrics* 50 (4): 1171–77.
 <https://doi.org/10.2307/2533455>.
+
+Wood, Simon N. 2013. “On p-Values for Smooth Components of an Extended
+Generalized Additive Model.” *Biometrika* 100 (1): 221–28.
+<https://doi.org/10.1093/biomet/ass048>.

@@ -9,6 +9,10 @@
 
 - [Specifying
   models](https://jwood-iastate.github.io/flexSUR/articles/specifying-models.md):
+- [Error distributions within
+  classes](https://jwood-iastate.github.io/flexSUR/articles/error-distributions.md):
+- [Smooth, time-varying and selected
+  effects](https://jwood-iastate.github.io/flexSUR/articles/flexible-effects.md):
 - [Random parameters within
   classes](https://jwood-iastate.github.io/flexSUR/articles/random-parameters.md):
 - [Choosing the number of

@@ -42,6 +42,8 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Using flexSUR</h6></li>
     <li><a class="dropdown-item" href="../articles/specifying-models.html">Specifying models</a></li>
+    <li><a class="dropdown-item" href="../articles/error-distributions.html">Error distributions within classes</a></li>
+    <li><a class="dropdown-item" href="../articles/flexible-effects.html">Smooth, time-varying and selected effects</a></li>
     <li><a class="dropdown-item" href="../articles/random-parameters.html">Random parameters within classes</a></li>
     <li><a class="dropdown-item" href="../articles/choosing-classes.html">Choosing the number of classes</a></li>
     <li><a class="dropdown-item" href="../articles/inference-prediction.html">Inference and prediction</a></li>
@@ -133,11 +135,15 @@ Halton draws and the fit.</li>
 simulated likelihoods), every gradient against numerical derivatives,
 and special cases against other packages: iterated SUR in systemfit,
 diagonal mixtures in flexmix, unrestricted mixtures of experts in
-MoEClust and one-class random-parameter models in lme4 (see
-<code><a href="../articles/other-software.html">vignette("other-software")</a></code>). Predictions, unit-level
-coefficients and residuals are checked against hand computations,
-including brute-force generalized least squares for the posterior of
-random coefficients.</p>
+MoEClust, one-class random-parameter models in lme4, penalized smooths
+with fixed smoothing parameters in mgcv, and one autoregressive series
+in <code><a href="https://rdrr.io/r/stats/arima.html" class="external-link">stats::arima()</a></code> (see
+<code><a href="../articles/other-software.html">vignette("other-software")</a></code>). The skew-normal and skew-t
+densities are checked against numerical integration over their latent
+variable, and fits with time-varying effects against fits with the same
+basis columns built by hand. Predictions, unit-level coefficients and
+residuals are checked against hand computations, including brute-force
+generalized least squares for the posterior of random coefficients.</p>
 </div>
 <div class="section level2">
 <h2 id="simulation-study">Simulation study<a class="anchor" aria-label="anchor" href="#simulation-study"></a>

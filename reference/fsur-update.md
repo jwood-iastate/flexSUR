@@ -93,11 +93,11 @@ fit <- lcsur(list(log_miles ~ worker + driver, log_minutes ~ worker),
 formula(fit)
 #> $log_miles
 #> log_miles ~ worker + driver
-#> <environment: 0x5c719e559098>
+#> <environment: 0x5637bb916318>
 #> 
 #> $log_minutes
 #> log_minutes ~ worker
-#> <environment: 0x5c719e559098>
+#> <environment: 0x5637bb916318>
 #> 
 confint(fit, block = "regression")
 #>                                         2.5 %    97.5 %

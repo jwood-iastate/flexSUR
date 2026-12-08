@@ -42,6 +42,8 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Using flexSUR</h6></li>
     <li><a class="dropdown-item" href="../articles/specifying-models.html">Specifying models</a></li>
+    <li><a class="dropdown-item" href="../articles/error-distributions.html">Error distributions within classes</a></li>
+    <li><a class="dropdown-item" href="../articles/flexible-effects.html">Smooth, time-varying and selected effects</a></li>
     <li><a class="dropdown-item" href="../articles/random-parameters.html">Random parameters within classes</a></li>
     <li><a class="dropdown-item" href="../articles/choosing-classes.html">Choosing the number of classes</a></li>
     <li><a class="dropdown-item" href="../articles/inference-prediction.html">Inference and prediction</a></li>
@@ -102,7 +104,9 @@ their scales are the parameters
 <p>Random parameters need repeated observations of a unit
 (<code>group_var</code>). Without a panel, a random intercept is not
 identified, and random slopes are identified only through the
-heteroskedasticity they create (the package warns).</p>
+heteroskedasticity they create (the package warns). They need normal
+errors within the classes (the default
+<code>family = "normal"</code>).</p>
 </div>
 <div class="section level2">
 <h2 id="normal-random-parameters-the-analytic-engine">Normal random parameters: the analytic engine<a class="anchor" aria-label="anchor" href="#normal-random-parameters-the-analytic-engine"></a>

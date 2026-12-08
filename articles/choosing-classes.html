@@ -42,6 +42,8 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Using flexSUR</h6></li>
     <li><a class="dropdown-item" href="../articles/specifying-models.html">Specifying models</a></li>
+    <li><a class="dropdown-item" href="../articles/error-distributions.html">Error distributions within classes</a></li>
+    <li><a class="dropdown-item" href="../articles/flexible-effects.html">Smooth, time-varying and selected effects</a></li>
     <li><a class="dropdown-item" href="../articles/random-parameters.html">Random parameters within classes</a></li>
     <li><a class="dropdown-item" href="../articles/choosing-classes.html">Choosing the number of classes</a></li>
     <li><a class="dropdown-item" href="../articles/inference-prediction.html">Inference and prediction</a></li>
@@ -212,6 +214,19 @@ often a competitor of a model with more classes
 criteria; scenario S10 of the validation study
 (<code><a href="../articles/numerical-reliability.html">vignette("numerical-reliability")</a></code>) reports how often BIC
 and ICL pick the true structure.</p>
+</div>
+<div class="section level2">
+<h2 id="classes-or-non-normal-errors">Classes or non-normal errors<a class="anchor" aria-label="anchor" href="#classes-or-non-normal-errors"></a>
+</h2>
+<p>A normal mixture approximates any non-normal shape, so skewness or
+heavy tails within one population can make BIC prefer an extra class.
+Before reading an extra class as a distinct group, compare it with fewer
+classes of a non-normal family (<code>family = "t"</code>,
+<code>"cn"</code>, <code>"sn"</code> or <code>"st"</code>): BIC and ICL
+can disagree here too, ICL leaning toward the non-normal model when the
+extra normal classes overlap.
+<code><a href="../articles/error-distributions.html">vignette("error-distributions")</a></code> works through this
+comparison on the travel data.</p>
 </div>
 <div class="section level2">
 <h2 id="label-switching-and-ordering">Label switching and ordering<a class="anchor" aria-label="anchor" href="#label-switching-and-ordering"></a>

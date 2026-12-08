@@ -44,6 +44,8 @@
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Using flexSUR</h6></li>
     <li><a class="dropdown-item" href="articles/specifying-models.html">Specifying models</a></li>
+    <li><a class="dropdown-item" href="articles/error-distributions.html">Error distributions within classes</a></li>
+    <li><a class="dropdown-item" href="articles/flexible-effects.html">Smooth, time-varying and selected effects</a></li>
     <li><a class="dropdown-item" href="articles/random-parameters.html">Random parameters within classes</a></li>
     <li><a class="dropdown-item" href="articles/choosing-classes.html">Choosing the number of classes</a></li>
     <li><a class="dropdown-item" href="articles/inference-prediction.html">Inference and prediction</a></li>
@@ -75,11 +77,11 @@
 <p>flexSUR estimates latent class (finite mixture) seemingly unrelated regression models: several continuous outcomes, each with its own regression equation and regressors, whose errors are correlated within each latent class. Specifically:</p>
 <ul>
 <li>
-<strong>Equations</strong> can differ by outcome and by class, with coefficients shared across classes, linear restrictions, and smooth terms (<code>s()</code>, <code>te()</code>) as in generalized additive models; lasso or adaptive lasso penalties select the regressors of each class.</li>
+<strong>Equations</strong> can differ by outcome and by class, with coefficients shared across classes, linear restrictions, smooth terms (<code>s()</code>, <code>te()</code>) as in generalized additive models, and effects that change over time (<code><a href="reference/tv.html">tv()</a></code>); lasso or adaptive lasso penalties select the regressors of each class.</li>
 <li>
-<strong>Error covariances</strong> can be unrestricted, equal across classes, diagonal, or any of the 14 eigen-decomposition families (as <code>"VEV"</code>); the errors can be normal, contaminated normal or multivariate t within each class, with per-row outlier probabilities for contaminated normal classes.</li>
+<strong>Error covariances</strong> can be unrestricted, equal across classes, diagonal, or any of the 14 eigen-decomposition families (as <code>"VEV"</code>); the errors can be normal, contaminated normal, multivariate t, skew-normal or skew-t within each class, with per-row outlier probabilities for contaminated normal classes.</li>
 <li>
-<strong>Class membership</strong> follows a multinomial logit on concomitant variables, which can differ by class; cluster-weighted covariates can also inform it through their own distribution in each class.</li>
+<strong>Class membership</strong> follows a multinomial logit on concomitant variables, which can differ by class and change over time; cluster-weighted covariates can also inform it through their own distribution in each class.</li>
 <li>
 <strong>Random parameters</strong>: coefficients can also vary randomly across units within classes. Normal ones are integrated out exactly; lognormal, triangular, uniform and gamma ones use maximum simulated likelihood with Halton draws.</li>
 <li>
@@ -295,7 +297,7 @@
 <div class="section level2">
 <h2 id="learning-more">Learning more<a class="anchor" aria-label="anchor" href="#learning-more"></a>
 </h2>
-<p>The vignettes cover getting started, specifying models, random parameters within classes, choosing the number of classes, inference and prediction, numerical reliability, and the relation to other software:</p>
+<p>The vignettes cover getting started, specifying models, error distributions within classes, smooth, time-varying and selected effects, random parameters within classes, choosing the number of classes, inference and prediction, numerical reliability, and the relation to other software:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/browseVignettes.html" class="external-link">browseVignettes</a></span><span class="op">(</span><span class="st">"flexSUR"</span><span class="op">)</span></span></code></pre></div>
 </div>
