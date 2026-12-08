@@ -16,17 +16,19 @@ regression equation and regressors, whose errors are correlated within
 each latent class. Specifically:
 
 - **Equations** can differ by outcome and by class, with coefficients
-  shared across classes, linear restrictions, and smooth terms (`s()`,
-  `te()`) as in generalized additive models; lasso or adaptive lasso
-  penalties select the regressors of each class.
+  shared across classes, linear restrictions, smooth terms (`s()`,
+  `te()`) as in generalized additive models, and effects that change
+  over time (`tv()`); lasso or adaptive lasso penalties select the
+  regressors of each class.
 - **Error covariances** can be unrestricted, equal across classes,
   diagonal, or any of the 14 eigen-decomposition families (as `"VEV"`);
-  the errors can be normal, contaminated normal or multivariate t within
-  each class, with per-row outlier probabilities for contaminated normal
-  classes.
+  the errors can be normal, contaminated normal, multivariate t,
+  skew-normal or skew-t within each class, with per-row outlier
+  probabilities for contaminated normal classes.
 - **Class membership** follows a multinomial logit on concomitant
-  variables, which can differ by class; cluster-weighted covariates can
-  also inform it through their own distribution in each class.
+  variables, which can differ by class and change over time;
+  cluster-weighted covariates can also inform it through their own
+  distribution in each class.
 - **Random parameters**: coefficients can also vary randomly across
   units within classes. Normal ones are integrated out exactly;
   lognormal, triangular, uniform and gamma ones use maximum simulated
@@ -35,9 +37,9 @@ each latent class. Specifically:
   model is an ordinary SUR system or, with random parameters, a
   random-parameters SUR: the natural baselines for a latent class model.
 - **Panels, weights and missing responses**: units with several rows (a
-  unit’s rows share its class, and their errors can follow a
-  first-order autoregression within it), frequency or sampling
-  weights, and responses missing at random within a row.
+  unit’s rows share its class, and their errors can follow a first-order
+  autoregression within it), frequency or sampling weights, and
+  responses missing at random within a row.
 - **Inference**: observed-information, robust, cluster-robust and
   bootstrap standard errors; likelihood ratio tests (including boundary
   cases); a parametric bootstrap test for the number of classes.
@@ -51,8 +53,8 @@ each latent class. Specifically:
 Estimation is by maximum likelihood with an ECM algorithm from many
 starts (optionally on several cores), followed by direct maximization.
 The model extends the seemingly unrelated clusterwise linear regression
-of Galimberti and Soffritti
-(2020, <https://doi.org/10.1007/s11634-019-00369-4>).
+of Galimberti and Soffritti (2020,
+<https://doi.org/10.1007/s11634-019-00369-4>).
 
 ## Installation
 
@@ -296,9 +298,11 @@ head(tidy(fit_engine)[, c("term", "estimate", "std.error", "p.value")])
 
 ## Learning more
 
-The vignettes cover getting started, specifying models, random
-parameters within classes, choosing the number of classes, inference and
-prediction, numerical reliability, and the relation to other software:
+The vignettes cover getting started, specifying models, error
+distributions within classes, smooth, time-varying and selected effects,
+random parameters within classes, choosing the number of classes,
+inference and prediction, numerical reliability, and the relation to
+other software:
 
 ``` r
 browseVignettes("flexSUR")

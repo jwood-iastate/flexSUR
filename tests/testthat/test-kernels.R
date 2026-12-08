@@ -100,9 +100,12 @@ krn_expect_same <- function(ab, prob, th, info) {
 test_that("the compiled kernels equal their R references", {
   d <- sim_rpar(G = 30, seed = 41)
   d$x2 <- abs(d$x2)
+  # One parameter vector per configuration on CRAN (where this is the only
+  # check of the compiled code), two elsewhere
+  ss <- if (identical(Sys.getenv("NOT_CRAN"), "true")) 1:2 else 1L
   for (nm in names(krn_configs())) {
     prob <- krn_prob(krn_configs()[[nm]], d)
-    for (s in 1:2) {
+    for (s in ss) {
       th <- krn_theta(prob, s)
       sim <- identical(prob$rp$engine, "simulation")
       ab <- krn_both(th, prob, deriv = TRUE, keep_w = sim)

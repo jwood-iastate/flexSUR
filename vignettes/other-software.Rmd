@@ -14,8 +14,9 @@ correlated within a class, class membership on concomitant variables, and
 optional random parameters within classes. Each piece exists elsewhere;
 this vignette says how flexSUR relates to the R packages that cover parts
 of it. The comparisons are in prose. Where models coincide, the test suite
-uses these packages as independent checks (oracles); no code from them is
-used in flexSUR.
+uses these packages as independent checks (oracles). flexSUR copies no
+code from them; it calls one of them, mgcv, to build the bases of smooth
+terms.
 
 ## What is particular to flexSUR
 
@@ -47,16 +48,22 @@ specification written by hand (OpenMx):
 * **Restrictions within and across classes.** Coefficients shared by all
   classes, general linear restrictions across classes and equations, and
   class-specific membership formulas.
-* **Robust classes.** Contaminated normal [@mazza2020; @perrone2023] or
-  multivariate t [@peel2000] errors in each class, combined with
-  regressors, concomitant variables, panels, restrictions and the
-  eigen-decomposition covariance families [@celeux1995]. With contaminated
-  normal classes, each row also gets its posterior probability of being
-  an outlier.
+* **Flexible equations within classes.** Smooth terms with a curve and a
+  smoothing parameter for each class [@wood2017fs], effects that change
+  over time (`tv()`) with tests of when they change [@shabab2026], also in
+  the membership model, and lasso or adaptive lasso selection of the
+  regressors of each class [@khalili2007; @stadler2010].
+* **Non-normal classes.** Contaminated normal [@mazza2020; @perrone2023],
+  multivariate t [@peel2000], skew-normal and skew-t [@azzalini2003;
+  @pyne2009] errors in each class, combined with regressors, concomitant
+  variables, panels, restrictions and the 14 eigen-decomposition
+  covariance families [@celeux1995]. With contaminated normal classes,
+  each row also gets its posterior probability of being an outlier.
 * **Cluster-weighted covariates with a membership model.** Covariates
   whose class-specific distribution informs membership [@diani2022;
   @perrone2024], alongside a multinomial logit on other variables.
-* **Survey and panel data.** Units whose rows share a class, frequency or
+* **Survey and panel data.** Units whose rows share a class, first-order
+  autoregressive errors within a unit's class [@beach1978], frequency or
   sampling weights, cluster-robust (including multiway) standard errors
   [@cameron2011], and responses missing at random within a row, handled
   in the likelihood rather than by dropping rows.
@@ -92,9 +99,9 @@ drivers, lets the observations of a group share a component, and has
 drivers for linear mixed models with normal random effects for one
 response. flexSUR is specialized to continuous responses with correlated
 errors and equation-specific regressors, and adds class-specific
-equations, restrictions across classes and equations, heavy-tailed
-classes, and random parameters in several equations with non-normal and
-correlated distributions.
+equations, restrictions across classes and equations, heavy-tailed and
+skewed classes, and random parameters in several equations with
+non-normal and correlated distributions.
 
 ## MoEClust: Gaussian mixtures of experts
 
@@ -103,12 +110,24 @@ MoEClust [@murphy2020] fits Gaussian parsimonious clustering models
 in the expert network (the component means). When every response has the
 same regressors, a mixture of experts with an unrestricted covariance
 (`"VVV"`) is an LC-SUR model with identical equations; the test suite
-checks that both give the same maximum. Both offer the parsimonious
-covariance families (eigenvalue decompositions; flexSUR has all but EVE
-and VVE), and MoEClust adds a uniform noise component for outliers.
-flexSUR offers equation-specific and class-specific regressors (the SUR
-structure), shared coefficients, restrictions, contaminated normal and t
-classes, panels and random parameters.
+checks that both give the same maximum. Both offer the 14 parsimonious
+covariance families (eigenvalue decompositions), and MoEClust adds a
+uniform noise component for outliers. flexSUR offers equation-specific
+and class-specific regressors (the SUR structure), shared coefficients,
+restrictions, contaminated normal, t, skew-normal and skew-t classes,
+smooth and time-varying effects, panels and random parameters.
+
+## mgcv: smooth terms
+
+mgcv fits generalized additive models, including multivariate normal
+responses through its `mvn` family. flexSUR calls mgcv at run time to build the bases and penalties of its smooth
+terms (`s()`, `te()`, `ti()`, `t2()`), so they mean the same as in
+`mgcv::gam()`, and estimates the smoothing parameters by the generalized
+Fellner-Schall method [@wood2017fs]. With one class, one equation
+and fixed smoothing parameters, the test suite checks that flexSUR's
+estimates equal those of `mgcv::gam()`. flexSUR adds latent classes,
+with a smooth and a smoothing parameter for each class, in a system of
+correlated equations.
 
 ## lme4: random parameters without classes
 
@@ -144,11 +163,15 @@ The model is the seemingly unrelated clusterwise linear regression of
 data [@perrone2023] and to cluster-weighted models, in which the
 regressors are also modeled [@diani2022; @perrone2024]; both extensions
 are in flexSUR (`family = "cn"` and `cw_formula`), as are multivariate t
-classes [@peel2000] and the eigen-decomposition covariance families
-[@celeux1995]. flexSUR adds concomitant variables (a mixture of experts:
-@jacobs1991; @dayton1988), class-specific specifications, restrictions,
-panels, weights, responses missing at random and random parameters
-within classes [@greene2013]. Clusterwise linear regression goes back to
-@desarbo1988.
+classes [@peel2000], skew-normal and skew-t classes in the restricted
+form of @pyne2009 [with the estimation of @lin2009; @lin2010; @lee2014],
+and the eigen-decomposition covariance families [@celeux1995]. flexSUR
+adds concomitant variables (a mixture of experts: @jacobs1991;
+@dayton1988), class-specific specifications, restrictions, panels,
+autoregressive errors [@beach1978; @parks1967], weights, responses
+missing at random, random parameters within classes [@greene2013],
+smooth terms [@wood2017fs], time-varying effects [@shabab2026] and
+penalized selection [@khalili2007; @stadler2010]. Clusterwise linear
+regression goes back to @desarbo1988.
 
 ## References

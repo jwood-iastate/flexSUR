@@ -23,7 +23,7 @@ The slow tests (numerical-derivative, quadrature, oracle and recovery
 checks) are skipped on CRAN with `skip_on_cran()`; they run on GitHub
 Actions. The examples and vignettes use small numbers of starts and
 draws. Locally (Windows 11, R 4.6.2), `R CMD check --as-cran` with
-`NOT_CRAN=false` takes 5.7 minutes, mostly the tests, the examples (run
+`NOT_CRAN=false` takes 6.4 minutes, mostly the tests, the examples (run
 twice, the second time with `--run-donttest`) and re-building the
 vignette outputs.
 

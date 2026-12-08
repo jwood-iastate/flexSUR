@@ -129,6 +129,7 @@ test_that("mixture fits print and give their blocks", {
 })
 
 test_that("summary() gives full tables and prints every part", {
+  skip_on_cran()
   d <- sim_moe(300)
   fit <- lcsur(mix_forms(), d, classes = 2, membership = ~ z, n_starts = 3,
                seed = 1)

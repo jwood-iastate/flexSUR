@@ -1,0 +1,212 @@
+---
+title: "Error distributions within classes"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+vignette: >
+  %\VignetteIndexEntry{Error distributions within classes}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+```
+
+Within each class, the errors of the equations have a joint distribution:
+by default multivariate normal with a class-specific covariance matrix.
+Two choices shape it: the **covariance structure** (how the covariance
+matrices of the classes may differ) and the **family** (the shape of the
+distribution: normal, heavy-tailed or skewed). They matter beyond the
+standard errors. A normal mixture approximates any non-normal shape with
+extra classes, so a skewed or heavy-tailed population can look like
+several classes that are not real groups.
+
+```{r}
+library(flexSUR)
+f_nhts <- list(log_miles ~ worker + driver + rural,
+               log_minutes ~ worker + rail)
+```
+
+The examples use the travel data (`?nhts_travel`): the daily distance and
+travel time (both logged) of the adults of 1,500 households, with the
+household as the unit.
+
+## Covariance structures
+
+`covariance` takes four basic structures: `"unrestricted"` (a full matrix
+per class, the default), `"equal"` (one full matrix for all classes),
+`"diagonal"` (no correlation between the equations within a class, which
+makes them separate clusterwise regressions; `sur_test()` tests it) and
+`"diagonal_equal"`.
+
+Between these extremes lie the eigen-decomposition families of
+@celeux1995. Each class covariance is written as
+$\Sigma_k = \lambda_k D_k A_k D_k^\top$: a volume $\lambda_k$ (the size of
+the error ellipsoid), a shape $A_k$ (a diagonal matrix with determinant 1:
+how elongated it is) and an orientation $D_k$ (the eigenvectors: how it is
+tilted). A three-letter code says, in that order, how each part may differ
+between classes:
+
+| letter | volume | shape | orientation |
+|---|---|---|---|
+| `E` | equal | equal | equal |
+| `V` | variable | variable | variable |
+| `I` | | spherical | the coordinate axes |
+
+The 14 families are `"EII"` and `"VII"` (spherical), `"EEI"`, `"VEI"`,
+`"EVI"` and `"VVI"` (diagonal), `"EEE"`, `"VEE"`, `"EVE"` and `"VVE"`
+(common orientation), and `"EEV"`, `"VEV"`, `"EVV"` and `"VVV"`
+(variable orientation). Four of them are the basic structures:
+`"VVV"` is `"unrestricted"`, `"EEE"` `"equal"`, `"VVI"` `"diagonal"` and
+`"EEI"` `"diagonal_equal"`.
+
+The structures trade flexibility for parameters, and BIC chooses between
+them. Here, with two classes of households:
+
+```{r}
+covs <- c("unrestricted", "equal", "VEV", "VVE")
+fits <- lapply(covs, function(cv)
+  lcsur(f_nhts, nhts_travel, classes = 2, group_var = "household",
+        covariance = cv, n_starts = 1, seed = 1))
+data.frame(covariance = covs, df = sapply(fits, `[[`, "df"),
+           BIC = sapply(fits, BIC))
+```
+
+The classes need their own covariance matrices: a common one (`"equal"`)
+fits far worse. Sharing only the orientation (`"VVE"`) saves one
+parameter at almost no cost in fit, and BIC slightly prefers it to the
+unrestricted structure.
+
+Structures that constrain the shape or the orientation but not all of the
+matrix depend on the units of the responses: rescaling one equation
+changes which matrices are "equally shaped". Put equations measured in
+different units on comparable scales before using them. The four basic
+structures do not depend on the units.
+
+## Heavy-tailed classes
+
+Outlying rows pull a normal mixture toward extra classes or inflated
+covariances. Two families give each class heavier tails, both estimated
+class by class:
+
+* `family = "cn"`: a contaminated normal [@mazza2020; @perrone2023]. A
+  proportion `alpha` of the rows of a class has its covariance inflated
+  by `eta` > 1. Each row then also gets its posterior probability of being
+  contaminated, `predict(type = "outlier")` (or the `.outlier` column of
+  `augment()`).
+* `family = "t"`: a multivariate t [@peel2000] with `df` degrees of
+  freedom. Small `df` means heavy tails; as `df` grows the class becomes
+  normal.
+
+In `lcsur_example`, with outliers added to five rows of `y1`, the
+contaminated normal model finds them:
+
+```{r}
+dc <- lcsur_example
+bad <- c(3, 50, 101, 140, 175)
+dc$y1[bad] <- dc$y1[bad] + 8
+m_cn <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), dc, classes = 2,
+              membership = ~ z, group_var = "id", family = "cn",
+              n_starts = 3, seed = 1)
+coef(m_cn, block = "tail")
+round(predict(m_cn, type = "outlier")[bad], 3)
+```
+
+## Skewed classes
+
+When the errors within a class are skewed, `family = "sn"` gives each
+class a multivariate skew-normal error and `family = "st"` a skew-t error
+[@azzalini1996; @azzalini2003], in the restricted form of @pyne2009. The
+errors of a row in class $k$ are
+$$e = \delta_k |U_0| + U_1, \qquad U_0 \sim N(0, 1), \quad
+U_1 \sim N(0, \Sigma_k),$$
+divided by the square root of a gamma variable for the skew-t. One
+half-normal variable $U_0$ is shared by the equations, so the skewness
+vector $\delta_k$ (`Component<k>:delta:<equation>`, block `"skew"` of
+`coef()`) gives the direction and size of the skewness of each equation,
+and $\Sigma_k$ is a scale matrix rather than the covariance. ECM uses
+the closed-form conditional expectations of the latent variables
+[@lin2009; @lin2010; @lee2014].
+
+The regression coefficients are those of the location. The class mean
+adds $\sqrt{2/\pi}\,\delta_k$ for the skew-normal (a factor that depends
+on `df` for the skew-t), and `fitted()` and `predict()` give means:
+
+```{r}
+m_sn <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household",
+              family = "sn")
+coef(m_sn, block = "skew")
+sqrt(2 / pi) * coef(m_sn, block = "skew")
+```
+
+Distances are skewed to the left even on the log scale: a few adults
+travel much less than their regressors suggest. Travel times are nearly
+symmetric.
+
+## Comparing shapes
+
+With one class, the five families on the travel data:
+
+```{r}
+fams <- c("normal", "cn", "t", "sn", "st")
+one <- lapply(fams, function(fm)
+  if (fm == "sn") m_sn else  # fitted above
+    lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household",
+          family = fm))
+data.frame(family = fams, df = sapply(one, `[[`, "df"),
+           BIC = sapply(one, BIC))
+```
+
+Each departure from normality improves the fit, and the skew-t, which has
+both heavy tails and skewness, does best. Its tail and skewness
+parameters:
+
+```{r}
+m_st <- one[[5]]
+coef(m_st, block = "skew")
+coef(m_st, block = "tail")
+```
+
+## Non-normal classes or more classes?
+
+A mixture of normal classes can also describe a skewed population. On
+these data, two normal classes and one skew-t class compete:
+
+```{r}
+m_2n <- fits[[1]]  # the unrestricted two-class fit above
+data.frame(model = c("2 normal classes", "1 skew-t class"),
+           df = c(m_2n$df, m_st$df), BIC = c(BIC(m_2n), BIC(m_st)),
+           ICL = c(m_2n$ICL, m_st$ICL),
+           relative_entropy = c(m_2n$relative_entropy, NA))
+```
+
+BIC prefers two normal classes: they fit better. ICL, which also
+penalizes an uncertain classification [@biernacki2000], prefers the
+single skew-t class: the two normal classes overlap (their relative
+entropy is far from 1), as two classes that describe one skewed shape
+do. Which answer is right depends on the
+question. If the classes are meant to be groups of households with
+different behavior, the skew-t model warns that the second class may only
+be describing a skewed shape; a model with skewed classes (as
+`classes = 2, family = "st"`) tests whether distinct groups remain once
+the shape is allowed for. `vignette("choosing-classes")` discusses these
+criteria.
+
+## Practical notes
+
+* **Large degrees of freedom.** When a class has no heavy tails, its `df`
+  can grow very large, and the fit may warn that the final gradient is not
+  small (the likelihood is flat in `df` there). The class is then normal
+  for practical purposes, and the normal or skew-normal family is the
+  simpler model.
+* **Residuals.** Quantile residuals (`residuals(type = "quantile")`) are
+  available for the normal, contaminated normal and t families, not for
+  the skewed ones; use `type = "response"` or `"mahalanobis"` there.
+* **Combinations.** The non-normal families work with membership models,
+  panels, weights, restrictions and the covariance structures above. They
+  are not available with random parameters, and the skewed families not
+  with `missing = "mar"`.
+* **Speed.** ECM converges more slowly for skewed classes, especially the
+  skew-t; the fits above take seconds, not milliseconds.
+
+## References

@@ -229,83 +229,19 @@ m6 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), dm, classes = 1,
 predict(m6, newdata = dm[1:10, ], type = "impute")[c(2, 5, 9), ]
 ```
 
-## Heavy-tailed classes
+## Covariance families and non-normal errors
 
-Outlying rows pull normal mixtures toward extra classes or inflated
-covariances. `family = "cn"` gives each class a contaminated normal
-error: a proportion `alpha` of its rows has its covariance inflated by
-`eta` [@mazza2020; @perrone2023]. `family = "t"` gives each class a
-multivariate t error with `df` degrees of freedom [@peel2000]. Both are
-estimated for each class. With contaminated normal classes,
-`predict(type = "outlier")` (or the `.outlier` column of `augment()`)
-gives each row's posterior probability of being contaminated.
-
-```{r}
-dc <- lcsur_example
-bad <- c(3, 50, 101, 140, 175)
-dc$y1[bad] <- dc$y1[bad] + 8
-m7 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), dc, classes = 2,
-            membership = ~ z, group_var = "id", family = "cn",
-            n_starts = 3, seed = 1)
-coef(m7, block = "tail")
-round(predict(m7, type = "outlier")[bad], 3)
-```
-
-On the travel data (`?nhts_travel`), a contaminated normal error flags
-adults whose distance or time is unusual given the regressors, for
-example a day with one very long trip:
-
-```{r}
-f_nhts <- list(log_miles ~ worker + driver + rural,
-               log_minutes ~ worker + rail)
-m_n <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household")
-m_cn <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household",
-              family = "cn")
-coef(m_cn, block = "tail")
-c(normal = logLik(m_n), cn = logLik(m_cn))
-sum(predict(m_cn, type = "outlier") > 0.5)
-```
-
-## Skewed classes
-
-When the errors within a class are skewed, a normal mixture adds classes
-to absorb the asymmetry. `family = "sn"` gives each class a multivariate
-skew-normal error and `family = "st"` a skew-t error [@azzalini1996;
-@azzalini2003], in the restricted form of @pyne2009: the errors of a row
-in class k are `delta_k |U0| + U1` (divided by the square root of a gamma
-variable for the skew-t), with one half-normal variable `U0` shared by the
-equations, so `delta_k` (block `"skew"` of `coef()`) sets the skewness of
-each equation. The coefficients are those of the location, the class mean
-is the location plus a shift in the direction of `delta_k`, and
-`predict()` and `fitted()` give means. ECM uses the closed-form
-conditional expectations of the latent variables [@lin2009; @lin2010;
-@lee2014]. Trip distances are skewed to the left even on the log scale:
-
-```{r}
-m_sn <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household",
-              family = "sn")
-coef(m_sn, block = "skew")
-c(normal = BIC(m_n), skew_normal = BIC(m_sn))
-```
-
-## Covariance families
-
-Besides `"unrestricted"`, `"equal"`, `"diagonal"` and `"diagonal_equal"`,
-`covariance` takes the three-letter codes of the eigen-decomposition
-families [@celeux1995], which constrain the volume, shape and
-orientation of each class's error covariance (equal, variable or the
-identity): for example `"VEV"` (variable volume and orientation, common
-shape) or `"EVE"` (common volume and orientation, variable shape).
-Compare them by BIC. The spherical families and those that share only the
-shape or only the orientation depend on the units of the responses, so
-rescale equations measured in different units first.
-
-```{r}
-m9 <- lcsur(list(y1 = y1 ~ x1, y2 = y2 ~ x2), lcsur_example, classes = 2,
-            membership = ~ z, group_var = "id", covariance = "VEV",
-            n_starts = 3, seed = 1)
-c(VEV = BIC(m9), unrestricted = BIC(m5))
-```
+Besides the four structures above, `covariance` takes the three-letter
+codes of the eigen-decomposition families [@celeux1995] (as `"VEV"` or
+`"VVE"`), which constrain the volume, shape and orientation of each class
+covariance. `family` sets the shape of the error distribution within the
+classes: `"normal"` (default), the heavy-tailed `"cn"` (contaminated
+normal, with each row's probability of being an outlier;
+@mazza2020; @perrone2023) and `"t"` [@peel2000], and the skewed `"sn"`
+(skew-normal) and `"st"` (skew-t) [@azzalini2003; @pyne2009]. Non-normal
+errors within a class are a common reason for spurious extra classes.
+`vignette("error-distributions")` describes them all, with examples on
+the travel data.
 
 ## Cluster-weighted covariates
 
@@ -323,72 +259,34 @@ coef(m8, block = "cw")
 head(class_probs(m8))
 ```
 
-## Smooth terms
+## Smooth, time-varying and selected effects
 
-Smooth functions of the regressors enter the equations as in generalized
-additive models, with the `s()`, `te()`, `ti()` and `t2()` terms of the
-mgcv package (which builds their bases; it must be installed). Each class
-gets its own smooth and its own smoothing parameter, estimated by the
-Fellner-Schall method [@wood2017fs] unless `sp` fixes it. `summary()`
-reports each smooth by its effective degrees of freedom (EDF) and a test
-that it is zero [@wood2013p], and `smooth_estimates()` evaluates the
-smooths with confidence bands. Here the effect of `x1` is linear in both
-classes, so the smooths use few effective degrees of freedom (a straight
-line has one):
+Three tools make the equations of each class more flexible; they are
+described with examples in `vignette("flexible-effects")`:
 
-```{r, eval = requireNamespace("mgcv", quietly = TRUE)}
-m10 <- lcsur(list(y1 = y1 ~ s(x1, k = 5), y2 = y2 ~ x2 + x3), d,
-             classes = 2, membership = ~ z, n_starts = 3, seed = 1)
-m10$smooth$table[, c("class", "term", "edf", "lambda", "p.value")]
-head(smooth_estimates(m10, n = 20, seed = 1))
-```
+* **Smooth terms**: `s()`, `te()`, `ti()` and `t2()` of the mgcv package
+  (which must be installed) give penalized smooth functions of regressors,
+  with a curve and a smoothing parameter for each class [@wood2017fs].
+  `smooth_estimates()` evaluates them with confidence bands.
+* **Time-varying effects**: `tv(x, time = t)` gives `x` one effect per
+  period of `t`, in the equations, `class_formula` and the membership
+  formula (where `tv(1, time = t)` lets the class shares change over
+  time). `temporal_effects()` and `temporal_tests()` report and test the
+  period effects [@shabab2026].
+* **Variable selection**: `penalty = "lasso"` [@tibshirani1996] or
+  `"adaptive"` [@zou2006] sets some coefficients of each class exactly to
+  zero, with the penalty level chosen by BIC [@khalili2007;
+  @stadler2010].
 
-## Time-varying effects
+For example, a smooth effect of `x1` in the first equation, a change in
+the effect of `x2` after the first half of the sample, and a lasso
+penalty, all at once:
 
-`tv(x, time = t)` in a formula lets the effect of `x` change between the
-periods of `t`, in the equation formulas, `class_formula` and the
-membership formula, and `tv(1, time = t)` gives a time-varying intercept.
-The `basis` sets what the coefficients mean: `"step"` (the default) gives
-the first period's effect and the change at each later period, `"level"`
-one effect per period, `"hinge"` the trend breaks of @shabab2026, and
-`"smooth"` a penalized spline in time (`s(t, by = x)` of mgcv). The first
-three give the same fit. `temporal_effects()` reports the effect in each
-period with its standard error, and `temporal_tests()` tests whether the
-effects are equal in all periods and between adjacent periods. Here the
-income effect on the food share stays the same across the four interview
-quarters of `ce_budget`:
-
-```{r}
-m_tv <- lcsur(list(w_food ~ tv(log_exp, time = interview) + log_size,
-                   w_housing ~ log_exp + log_size),
-              ce_budget, classes = 1, group_var = "cu")
-temporal_effects(m_tv)[, c("term", "period", "estimate", "std.error")]
-temporal_tests(m_tv)[, c("test", "statistic", "df", "p.value")]
-```
-
-In a panel the whole unit belongs to one class, so a `tv()` term in the
-membership formula needs a time variable that is constant within units
-(such as the period a unit entered the sample).
-
-## Variable selection within classes
-
-`penalty = "lasso"` [@tibshirani1996] or `"adaptive"` [@zou2006] adds an
-L1 penalty on the regression coefficients of the classes (not the
-intercepts), which sets some of them exactly to zero, class by class
-[@khalili2007; @stadler2010]. The regression step of ECM solves the
-penalized problem by coordinate descent [@friedman2010]. With
-`lambda = NULL` the penalty level is chosen by BIC over a grid
-(`n_lambda` values in `lcsur_control()`), and the path is kept in
-`lasso$path`. Standard errors are those of the nonzero coefficients given
-the selection. Here every equation gets all three regressors, of which the
-data use only some:
-
-```{r}
-m11 <- lcsur(list(y1 = y1 ~ x1 + x2 + x3, y2 = y2 ~ x1 + x2 + x3), d,
-             classes = 2, membership = ~ z, n_starts = 3, seed = 1,
-             penalty = "adaptive", control = lcsur_control(n_lambda = 8))
-m11$lasso$zero
-m11$lasso$path[, c("lambda", "nonzero", "BIC", "selected")]
+```{r, eval = FALSE}
+d$half <- rep(1:2, length.out = nrow(d))
+lcsur(list(y1 = y1 ~ s(x1, k = 5) + x2 + x3,
+           y2 = y2 ~ tv(x2, time = half) + x3),
+      d, classes = 2, membership = ~ z, penalty = "lasso", seed = 1)
 ```
 
 ## Two vocabularies

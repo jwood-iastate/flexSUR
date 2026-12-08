@@ -192,6 +192,7 @@ test_that("the autocorrelations are recovered", {
 })
 
 test_that("methods work with serial correlation", {
+  skip_on_cran()
   d <- ar_data(G = 40, drop = 10)
   fit <- lcsur(ar_forms(), d, classes = 2, group_var = "id", time_var = "t",
                n_starts = 2, seed = 2)

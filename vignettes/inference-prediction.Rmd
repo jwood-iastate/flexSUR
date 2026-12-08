@@ -64,6 +64,9 @@ confint(fit, block = "membership")
   regressions within classes).
 * `boot_lrt()` is the parametric bootstrap likelihood ratio test for any
   nested pair, including different numbers of classes [@mclachlan1987].
+* `summary()` tests each smooth term against zero [@wood2013p], and
+  `temporal_tests()` tests whether time-varying effects (`tv()` terms)
+  change between periods (see `vignette("flexible-effects")`).
 
 ```{r}
 fit_x <- update(fit, formula = list(y1 = y1 ~ x1 + x2, y2 = y2 ~ x2))
@@ -81,6 +84,12 @@ anova(fit, fit_x)
 | `"variance"` | predictive covariance matrices (or variances) |
 | `"membership"` | class probabilities (n x K) |
 | `"density"` | log predictive densities |
+| `"impute"` | the responses, with missing ones imputed (`missing = "mar"`) |
+| `"outlier"` | posterior probability that a row is contaminated (`family = "cn"`) |
+
+With skewed classes (`family = "sn"` or `"st"`) the means are those of the
+skewed distributions, not their locations, and the predictive covariances
+include the skewness.
 
 `conditioning = "prior"` uses the membership model only (a new unit);
 `"posterior"` also uses the unit's responses.
@@ -123,7 +132,8 @@ predict(fit, nd, interval = "prediction", seed = 1)$y1
 `residuals()` gives response residuals (from the mixture means), class
 residuals, posterior-weighted Mahalanobis distances and quantile
 residuals. Quantile residuals are standard normal when the model is right,
-whatever the mixture:
+whatever the mixture (they are available for the normal, contaminated
+normal and t families, not for skewed classes):
 
 ```{r}
 q <- residuals(fit, type = "quantile")
@@ -156,7 +166,9 @@ marginal_effects(fit)
 
 With `conditioning = "posterior"` the posterior class probabilities are
 held fixed, which gives the within-class effects weighted by where the
-units belong.
+units belong. The time variables of `tv()` terms are left out: their
+effects change in steps between periods, which `temporal_effects()`
+reports.
 
 ## Tidy output
 

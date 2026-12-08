@@ -49,6 +49,7 @@ sk_num_logdens <- function(e, Sigma, delta, nu = NULL) {
 }
 
 test_that("the row log-density matches numerical integration", {
+  skip_on_cran()
   d <- sk_data(40)
   for (fam in c("sn", "st")) {
     prob <- make_prob(sk_forms(), d, K = 1, family = fam)
@@ -103,6 +104,7 @@ test_that("the gradient matches numDeriv", {
 })
 
 test_that("the ECM is monotone", {
+  skip_on_cran()
   d <- sk_data(200, K = 2)
   for (fam in c("sn", "st")) {
     for (cv in c("unrestricted", "equal")) {

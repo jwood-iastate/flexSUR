@@ -215,6 +215,7 @@ test_that("tv() works when tv is masked in the formula's environment", {
 })
 
 test_that("tv() in the membership formula equals hand-made columns", {
+  skip_on_cran()
   d <- tv_data2()
   forms <- list(y1 ~ x1, y2 ~ x2)
   fit <- lcsur(forms, d, classes = 2, membership = ~ tv(z, time = year),
@@ -240,6 +241,7 @@ test_that("tv() in the membership formula equals hand-made columns", {
 })
 
 test_that("tv() in class_formula and shared tv() terms", {
+  skip_on_cran()
   d <- tv_data2()
   fit <- lcsur(list(y1 ~ x1, y2 ~ x2), d, classes = 2, seed = 1,
                class_formula = list(Class1 = list(
@@ -258,6 +260,7 @@ test_that("tv() in class_formula and shared tv() terms", {
 })
 
 test_that("tv(basis = \"smooth\") is a varying-coefficient smooth", {
+  skip_on_cran()
   skip_if_not_installed("mgcv")
   d <- tv_data()
   fit <- lcsur(list(y1 ~ tv(x1, time = year, basis = "smooth"), y2 ~ x2),
@@ -284,6 +287,7 @@ test_that("tv(basis = \"smooth\") is a varying-coefficient smooth", {
 })
 
 test_that("tv() in a panel membership needs a unit-constant time", {
+  skip_on_cran()
   d <- tv_data2(n = 300)
   d$id <- rep(1:100, each = 3)
   d$cohort <- rep(sample(2019:2021, 100, TRUE), each = 3)
@@ -325,4 +329,19 @@ test_that("tv() errors and selections", {
   expect_equal(unique(te$term), "x1")
   fo <- lcsur(list(y1 ~ tv(x2, time = year):z, y2 ~ x2), d, classes = 1)
   expect_error(suppressWarnings(temporal_effects(fo)), "can be summarized")
+})
+
+test_that("marginal_effects() leaves out tv() time variables (fix)", {
+  d <- tv_data()
+  fit <- lcsur(list(y1 ~ tv(x1, time = year), y2 ~ x2), d, classes = 1)
+  me <- marginal_effects(fit)
+  expect_false("year" %in% me$variable)
+  # One class: the derivative of a row's mean in x1 is its period's
+  # effect, so the average is the row-weighted mean of the period effects
+  te <- temporal_effects(fit)
+  w <- table(factor(d$year, levels = 2019:2021)) / nrow(d)
+  est <- me$estimate[me$variable == "x1" & me$equation == "y1"]
+  expect_equal(est, sum(w * te$estimate), tolerance = 1e-6)
+  expect_error(marginal_effects(fit, variables = "year"),
+               "temporal_effects")
 })
