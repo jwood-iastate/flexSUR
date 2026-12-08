@@ -1,0 +1,295 @@
+---
+title: "Smooth, time-varying and selected effects"
+output: rmarkdown::html_vignette
+bibliography: ../inst/REFERENCES.bib
+vignette: >
+  %\VignetteIndexEntry{Smooth, time-varying and selected effects}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.width = 6,
+                      fig.height = 3.5)
+has_mgcv <- requireNamespace("mgcv", quietly = TRUE)
+```
+
+The regression part of each class need not be a fixed set of linear
+terms. This vignette covers three ways to make it more flexible, all of
+them class by class: smooth functions of a regressor, effects that change
+over time, and the selection of regressors by an L1 penalty.
+
+```{r}
+library(flexSUR)
+```
+
+## Smooth terms
+
+Smooth functions enter the equations as in generalized additive models,
+with the `s()`, `te()`, `ti()` and `t2()` terms of the mgcv package, which
+builds their bases (it must be installed). Each class gets its own smooth
+and its own smoothing parameter, estimated by the Fellner-Schall method
+[@wood2017fs] unless `sp` fixes it. The smoothing parameter decides how
+wiggly the function may be; the effective degrees of freedom (EDF) say
+what the data chose, 1 being a straight line.
+
+Budget shares are often modeled as linear in the log of total spending,
+as in the almost ideal demand system. The interviews of `ce_budget` let
+the data say whether the grocery and housing shares of consumer units
+follow that form:
+
+```{r, eval = has_mgcv}
+f_lin <- list(w_food ~ log_exp + log_size,
+              w_housing ~ log_exp + log_size + rural)
+f_sm <- list(w_food ~ s(log_exp, k = 6) + log_size,
+             w_housing ~ s(log_exp, k = 6) + log_size + rural)
+m_lin <- lcsur(f_lin, ce_budget, classes = 1, group_var = "cu")
+m_sm <- lcsur(f_sm, ce_budget, classes = 1, group_var = "cu")
+c(linear = BIC(m_lin), smooth = BIC(m_sm))
+m_sm$smooth$table[, c("term", "equation", "edf", "lambda", "p.value")]
+```
+
+`summary()` reports each smooth by its EDF and a test that it is zero
+[@wood2013p]. Both shares bend: the EDFs are well above one, and BIC
+prefers the smooth model. `smooth_estimates()` evaluates the smooths on a
+grid with pointwise and simultaneous confidence bands (the simultaneous
+ones cover the whole curve with the stated probability). The smooths are
+centered, so they show the shape of the effect, not its level:
+
+```{r, eval = has_mgcv}
+se <- smooth_estimates(m_sm, term = "s(log_exp)", n = 50, seed = 1)
+food <- se[se$equation == "w_food", ]
+plot(food$log_exp, food$estimate, type = "l",
+     ylim = range(food$conf.low.sim, food$conf.high.sim),
+     xlab = "log total spending", ylab = "s(log_exp)",
+     main = "Grocery share")
+lines(food$log_exp, food$conf.low, lty = 2)
+lines(food$log_exp, food$conf.high, lty = 2)
+lines(food$log_exp, food$conf.low.sim, lty = 3)
+lines(food$log_exp, food$conf.high.sim, lty = 3)
+```
+
+Over most of the range the grocery share falls as spending grows, as
+Engel's law says. Among the consumer units that spend least it rises
+instead (where the data are sparse and the bands wide), which a straight
+line in log spending cannot show.
+
+Some notes on smooth terms:
+
+* Any mgcv basis and smooth type works: `s(x, bs = "cr")`, tensor products
+  `te(x, z)`, smooths by a factor (`s(x, by = f)`, one curve per level) and
+  smooths of expressions such as `s(log(x))`. They are available in the
+  equation formulas and `class_formula`, not in the membership formula.
+* With more classes, each class has its own curve and smoothing parameter,
+  so a class can be wiggly while another is linear.
+* The covariance of the estimates is the Bayesian one of the penalized
+  fit, which accounts for the smoothing bias; `stderr = "robust"` and
+  `"cluster"` are built on it. The bootstrap is not available, because the
+  smoothing parameters would have to be re-estimated in every replicate.
+* `sp` fixes the smoothing parameters (one value, or one per penalty):
+  a large value forces a nearly linear curve.
+
+## Time-varying effects
+
+`tv(x, time = t)` in a formula replaces the single coefficient of `x` by
+one effect for each period of `t` (temporal instability). It works in the
+equation formulas, `class_formula` and the membership formula, and
+`tv(1, time = t)` gives a time-varying intercept, which in the membership
+formula lets the class shares change between periods. The periods are the
+distinct values of `t` in the estimation data.
+
+The `basis` sets what the coefficients of a `tv()` term mean:
+
+| `basis` | coefficients | a zero coefficient means |
+|---|---|---|
+| `"step"` (default) | the first period's effect, then the change at each later period (`x:t_step<k>`) | no change at that period |
+| `"level"` | one effect per period (`x:t<k>`) | no effect in that period |
+| `"hinge"` | trend breaks [@shabab2026] (`x:t_hinge<k>`) | the earlier trend continues |
+| `"smooth"` | a penalized spline in time, `s(t, by = x)` | (no single coefficient) |
+
+The step, level and hinge bases give the same fit and the same period
+effects; only the meaning of the coefficients, and so of their tests,
+differs. The smooth basis shrinks the path toward a straight line in time,
+which helps with many periods.
+
+Here are simulated data with two classes. In class 1 the slope of `x1`
+rises after 2020; in class 2 it stays at 0.5. Class 1 also grows over the
+five years.
+
+```{r}
+set.seed(3)
+n <- 1000
+d <- data.frame(year = sample(2019:2023, n, TRUE), x1 = rnorm(n),
+                x2 = rnorm(n))
+cl <- ifelse(runif(n) < plogis(-0.8 + 0.4 * (d$year - 2019)), 1L, 2L)
+b1 <- c(0.5, 0.5, 1, 1.25, 1.5)[d$year - 2018]
+e <- matrix(rnorm(2 * n), n) %*% chol(matrix(c(1, 0.4, 0.4, 1), 2))
+d$y1 <- ifelse(cl == 1L, 2 + b1 * d$x1, -1 + 0.5 * d$x1) + 0.6 * e[, 1]
+d$y2 <- ifelse(cl == 1L, 1 + d$x2, -1 - 0.5 * d$x2) + 0.6 * e[, 2]
+```
+
+The slope of `x1` varies by year in the first equation, and the class
+shares vary by year through a time-varying intercept in the membership
+logit:
+
+```{r}
+m_tv <- lcsur(list(y1 ~ tv(x1, time = year), y2 ~ x2), d, classes = 2,
+              membership = ~ tv(1, time = year), n_starts = 3, seed = 1)
+coef(m_tv)[grepl("year", names(coef(m_tv)))]
+```
+
+`temporal_effects()` turns the coefficients into the effect in each
+period, with delta-method standard errors and confidence intervals:
+
+```{r}
+te <- temporal_effects(m_tv)
+te[te$part == "equation", c("class", "period", "estimate", "std.error")]
+```
+
+```{r}
+eq <- te[te$part == "equation", ]
+yrs <- as.numeric(eq$period)
+plot(yrs, eq$estimate, type = "n", ylim = range(eq$conf.low, eq$conf.high),
+     xlab = "year", ylab = "effect of x1 on y1")
+for (k in unique(eq$class)) {
+  i <- eq$class == k
+  lines(yrs[i], eq$estimate[i], type = "b", pch = 19,
+        lty = match(k, unique(eq$class)))
+  arrows(yrs[i], eq$conf.low[i], yrs[i], eq$conf.high[i], angle = 90,
+         code = 3, length = 0.03)
+}
+legend("topleft", legend = unique(eq$class), lty = 1:2, pch = 19,
+       bty = "n")
+```
+
+`temporal_tests()` tests, for each class, equation and term, whether the
+effects are equal in all periods (a joint Wald test) and whether they
+change between adjacent periods. The slope changes in class 1 only, and
+the membership logit of class 1 (relative to class 2, the reference)
+grows:
+
+```{r}
+temporal_tests(m_tv)[, c("part", "class", "test", "statistic", "df",
+                         "p.value")]
+```
+
+The adjacent-period tests are several tests at once; `adjust` applies a
+multiplicity correction such as `adjust = "holm"`. `term` selects terms
+and `vcov` takes another covariance matrix, such as
+`vcov(m_tv, type = "robust")`.
+
+The level basis gives the same fit, with one coefficient per year:
+
+```{r}
+m_lev <- update(m_tv, formula = list(y1 ~ tv(x1, time = year,
+                                             basis = "level"),
+                                     y2 ~ x2))
+c(step = logLik(m_tv), level = logLik(m_lev))
+```
+
+Predictions for new data use the periods of the fit. A period that was
+not in the data is an error, unless the term was written with
+`new_time = "nearest"`, which uses the effect of the nearest period (for
+example, the last year's effect for a forecast):
+
+```{r}
+m_near <- lcsur(list(y1 ~ tv(x1, time = year, new_time = "nearest"),
+                     y2 ~ x2), d, classes = 2,
+                membership = ~ tv(1, time = year, new_time = "nearest"),
+                n_starts = 3, seed = 1)
+predict(m_near, data.frame(year = 2024, x1 = 1, x2 = 0))
+```
+
+The smooth basis is written the same way. It is not run here, to keep
+this vignette fast:
+
+```{r, eval = FALSE}
+lcsur(list(y1 ~ tv(x1, time = year, basis = "smooth"), y2 ~ x2), d,
+      classes = 2, membership = ~ tv(1, time = year), n_starts = 3,
+      seed = 1)
+```
+
+Some notes on time-varying effects:
+
+* In a panel (`group_var`) the whole unit belongs to one class, so a
+  `tv()` term in the membership formula needs a time variable that is
+  constant within units, such as the year a unit entered the sample.
+* A variable should appear either alone or in `tv()`, not both: its
+  first-period column would duplicate it.
+* `temporal_effects()` summarizes `tv()` terms on their own. For an
+  interaction, write the product inside `tv()`, as `tv(x * z, time = t)`.
+* `marginal_effects()` leaves out the time variables of `tv()` terms,
+  because the effects change in steps between periods; the period effects
+  are what `temporal_effects()` reports.
+
+## Variable selection within classes
+
+When the candidate regressors are many, an L1 penalty selects those each
+class needs. `penalty = "lasso"` [@tibshirani1996] or `"adaptive"`
+[@zou2006] penalizes the regression coefficients of the classes (not the
+intercepts, smooth terms or coefficients in `restrictions`), which sets
+some of them exactly to zero, class by class [@khalili2007; @stadler2010].
+The lasso weights each coefficient by the standard deviation of its
+regressor; the adaptive lasso by one over its unpenalized estimate, which
+shrinks large effects less. The regression step of ECM solves the
+penalized problem exactly by coordinate descent [@friedman2010], so the
+algorithm stays monotone.
+
+With `lambda = NULL` (the default) the penalty level is chosen by BIC
+over a grid of `n_lambda` values (`lcsur_control()`), with the number of
+nonzero coefficients in the degrees of freedom. Because the penalized
+likelihood of a mixture is not concave, the grid is fitted from both
+ends, the unpenalized fit and the fit with every penalized coefficient at
+zero, and the better fit is kept at each value. The path is in
+`lasso$path` and the coefficients set to zero in `lasso$zero`.
+
+In the simulated data below, `x3` matters in the second equation of
+class 1 only, and `x1` and `x2` each matter in one equation; every
+equation is given all three:
+
+```{r}
+beta <- list(
+  Class1 = list(y1 = c("(Intercept)" = -1, x1 = 0.5),
+                y2 = c("(Intercept)" = 1, x2 = 1, x3 = 0.8)),
+  Class2 = list(y1 = c("(Intercept)" = 1.5, x1 = 0.5),
+                y2 = c("(Intercept)" = -1, x2 = -0.5, x3 = 0)))
+ds <- sim_lcsur(n = 400, beta = beta, seed = 2,
+                membership = c("(Intercept)" = 0.2, z = 1))
+m_las <- lcsur(list(y1 = y1 ~ x1 + x2 + x3, y2 = y2 ~ x1 + x2 + x3), ds,
+               classes = 2, membership = ~ z, n_starts = 3, seed = 1,
+               penalty = "adaptive",
+               control = lcsur_control(n_lambda = 5))
+m_las$lasso$zero
+m_las$lasso$path[, c("lambda", "nonzero", "BIC", "selected")]
+```
+
+The penalty removes the regressors that the simulation left out, and in
+the second equation keeps `x3` in class 1 only. On real data, the same
+tools choose among the household characteristics of `ce_budget` for the
+grocery and housing shares:
+
+```{r}
+f_cand <- list(
+  w_food ~ log_exp + log_size + children + earners + vehicles + age_ref +
+    college + rural,
+  w_housing ~ log_exp + log_size + children + earners + vehicles +
+    age_ref + college + rural)
+m_ce <- lcsur(f_cand, ce_budget, classes = 1, group_var = "cu",
+              penalty = "adaptive", control = lcsur_control(n_lambda = 6))
+m_ce$lasso$zero
+plot(log(m_ce$lasso$path$lambda), m_ce$lasso$path$BIC, type = "b",
+     xlab = "log(lambda)", ylab = "BIC")
+```
+
+Some notes on the penalty:
+
+* The standard errors are those of the nonzero coefficients given the
+  selection. They ignore the uncertainty of the selection itself, so
+  treat them as descriptive. `summary()`, `tidy()` and `vcov()` give the
+  zeros no standard error.
+* A fixed `lambda` skips the grid; `lambda_min_ratio` in `lcsur_control()`
+  sets its lower end.
+* The penalty is not available with the bootstrap, `algorithm = "direct"`,
+  or lognormal or gamma random parameters.
+
+## References

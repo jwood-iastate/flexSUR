@@ -237,6 +237,7 @@ test_that("fits recover planted outliers", {
 })
 
 test_that("methods report the tail parameters", {
+  skip_on_cran()
   d <- tl_data(200, seed = 3)
   fc <- lcsur(tl_forms(), d, classes = 2, family = "cn", n_starts = 2,
               seed = 1)

@@ -105,6 +105,7 @@ test_that("ECM is monotone in the penalized log-likelihood", {
 })
 
 test_that("the fit satisfies the KKT conditions", {
+  skip_on_cran()
   d <- las_data(250)
   fit <- lcsur(las_forms(), d, classes = 2, n_starts = 2, seed = 1,
                penalty = "lasso", lambda = 10)
@@ -228,6 +229,7 @@ test_that("penalty arguments are checked", {
 })
 
 test_that("penalized fits use the seed and leave the RNG stream alone", {
+  skip_on_cran()
   d <- las_data(150)
   set.seed(42)
   before <- .Random.seed

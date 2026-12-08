@@ -421,6 +421,23 @@ makepredictcall.fsur_tv <- function(var, call) {
   st
 }
 
+# The variables of the `time` arguments of the tv() terms of formulas
+# (tv(basis = "smooth") terms are smooths by then, which have
+# derivatives in time).
+.fsur_tv_time_vars <- function(forms) {
+  out <- character(0)
+  walk <- function(e) {
+    if (!is.call(e)) return(invisible())
+    if (.fsur_is_tv(e)) {
+      out <<- c(out, all.vars(.fsur_tv_match(e)$time))
+      return(invisible())
+    }
+    for (a in as.list(e)[-1L]) walk(a)
+  }
+  for (f in forms) if (inherits(f, "formula")) walk(f)
+  unique(out)
+}
+
 # The periods of the smooths made from tv(basis = "smooth") in an
 # equation's smooth design `smd` (formula `f`, estimation rows `dk`): the
 # sorted distinct values of the time variable, stored as `tv_times`.

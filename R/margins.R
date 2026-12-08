@@ -1,18 +1,25 @@
 # Marginal effects on the mixture means (SPEC 6.4).
 
-# The numeric variables of the equations and membership formulas (not the
-# responses, panel identifiers or weights).
-.fsur_me_variables <- function(object, data) {
+# The formulas of the equations and membership models of a fit.
+.fsur_me_formulas <- function(object) {
   m <- object$model
-  forms <- c(unlist(lapply(m$design_info, function(ik)
+  c(unlist(lapply(m$design_info, function(ik)
     lapply(ik, `[[`, "formula")), recursive = FALSE),
     lapply(Filter(Negate(is.null), m$spec$mem_info), `[[`, "formula"))
+}
+
+# The numeric variables of the equations and membership formulas (not the
+# responses, panel identifiers, weights or the time variables of tv()
+# terms, whose period effects are step functions of time).
+.fsur_me_variables <- function(object, data) {
+  m <- object$model
+  forms <- .fsur_me_formulas(object)
   v <- unique(unlist(lapply(forms, function(f) {
     all.vars(if (length(f) == 3L) f[[3L]] else f[[2L]])
   })))
   w <- m$settings$weights
   v <- setdiff(v, c(.fsur_response_vars(object), m$settings$group_var,
-                    if (is.character(w)) w))
+                    if (is.character(w)) w, .fsur_tv_time_vars(forms)))
   v[vapply(v, function(x) x %in% names(data) && is.numeric(data[[x]]),
            logical(1))]
 }
@@ -38,7 +45,9 @@
 #'
 #' @inheritParams predict.fsur
 #' @param variables the names of numeric variables (default: all numeric
-#'   variables of the equations and membership formulas).
+#'   variables of the equations and membership formulas, except the time
+#'   variables of [tv()] terms, whose effects change in steps between
+#'   periods: see [temporal_effects()] for those).
 #' @param newdata the data at which to compute the effects (default: the
 #'   data of the fit).
 #' @param average logical; average the effects over the rows (default), or
@@ -72,6 +81,13 @@ marginal_effects <- function(object, variables = NULL, newdata = NULL,
     "keep_data = TRUE.", call. = FALSE))
   avail <- .fsur_me_variables(object, d)
   if (is.null(variables)) variables <- avail
+  tvt <- intersect(variables, .fsur_tv_time_vars(.fsur_me_formulas(object)))
+  if (length(tvt)) {
+    stop("`variables` includes the time variable(s) ", toString(tvt),
+         " of tv() terms, whose effects change in steps between periods, ",
+         "so they have no derivative. Use temporal_effects() for the ",
+         "effect in each period.", call. = FALSE)
+  }
   bad <- setdiff(variables, avail)
   if (length(bad)) {
     stop("`variables` must be numeric variables of the model's formulas; ",

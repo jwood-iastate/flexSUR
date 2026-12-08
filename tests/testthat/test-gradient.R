@@ -60,6 +60,7 @@ test_that("pack and unpack are inverse operations", {
 })
 
 test_that("the mixture gradient matches numDeriv, membership included", {
+  skip_on_cran()
   skip_if_not_installed("numDeriv")
   d <- sim_mix(100)
   for (K in 2:3) {

@@ -35,7 +35,8 @@ the ordinary coefficients in `coef()` and their scales are the parameters
 Random parameters need repeated observations of a unit (`group_var`).
 Without a panel, a random intercept is not identified, and random slopes
 are identified only through the heteroskedasticity they create (the
-package warns).
+package warns). They need normal errors within the classes (the default
+`family = "normal"`).
 
 ## Normal random parameters: the analytic engine
 

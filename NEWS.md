@@ -1,5 +1,39 @@
 # flexSUR 0.0.0.9000
 
+## Vignettes and fixes after Phase 11
+
+* New vignette *Error distributions within classes*: the covariance
+  structures and the 14 eigen-decomposition families, contaminated normal
+  and t classes with outlier probabilities, skew-normal and skew-t
+  classes, a comparison of the five families on the travel data, and when
+  a non-normal class explains what looks like an extra normal class (BIC
+  versus ICL).
+* New vignette *Smooth, time-varying and selected effects*: smooth terms
+  (an Engel curve on `ce_budget`, with `smooth_estimates()` bands),
+  `tv()` terms in the equations and the membership model with
+  `temporal_effects()` and `temporal_tests()`, and the lasso and adaptive
+  lasso (on simulated data and on `ce_budget`).
+* The specifying-models vignette points to the two new vignettes instead
+  of repeating them. The other-software vignette lists the new features,
+  no longer says that EVE and VVE are missing, and has a section on mgcv.
+  The inference, choosing-classes, getting-started, random-parameters
+  and numerical-reliability vignettes and the README mention the new
+  features where they matter.
+* Fix: `marginal_effects()` failed for models with `tv()` terms, because
+  it moved the time variable off the periods of the fit. The time
+  variables of `tv()` terms are now left out (with an error if requested
+  in `variables`), since their effects change in steps; other results are
+  unchanged.
+* Shorter check: 16 more tests that take 1.4 s or more are skipped on
+  CRAN (they run where `NOT_CRAN` is set, as on GitHub Actions), and the
+  compiled-kernel test checks one parameter vector per configuration on
+  CRAN instead of two. The new vignettes reuse fits instead of refitting
+  them, fit the covariance comparison with one start (same fits) and run
+  the simulated lasso on a grid of 5 values instead of 8 (same
+  coefficients set to zero, selected at a different grid value). No
+  estimate of a test fixture changes. Locally, `R CMD check --as-cran`
+  with `NOT_CRAN=false` takes 6.4 minutes instead of 7.5.
+
 ## Phase 11 (group 3): skewed classes and time-varying effects
 
 * New `family = "sn"` (skew-normal) and `"st"` (skew-t) in `lcsur()`:

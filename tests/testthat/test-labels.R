@@ -1,4 +1,5 @@
 test_that("classes are ordered by size, by first-equation mean or not", {
+  skip_on_cran()
   d <- sim_mix(300)
   a <- lcsur(mix_forms(), d, classes = 2, n_starts = 4, seed = 1)
   expect_true(all(diff(a$class_sizes$posterior_sum) <= 0))

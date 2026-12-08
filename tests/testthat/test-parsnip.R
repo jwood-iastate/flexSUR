@@ -8,6 +8,7 @@ p8_spec <- function() {
 }
 
 test_that("lcsur_reg() fits the same model as lcsur()", {
+  skip_on_cran()
   pf <- parsnip::fit(p8_spec(), cbind(y1, y2) ~ x1 + x2,
                      data = lcsur_example)
   expect_s3_class(pf$fit, "fsur")

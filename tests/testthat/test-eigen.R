@@ -282,6 +282,7 @@ test_that("the EVE and VVE steps never lose to the warm start or to a
 })
 
 test_that("the ECM is monotone for every family", {
+  skip_on_cran()
   d <- eg_data(250)
   for (code in eg_codes) {
     prob <- make_prob(eg_forms(), d, K = 2, covariance = code)

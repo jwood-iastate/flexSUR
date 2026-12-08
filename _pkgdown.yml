@@ -60,6 +60,8 @@ articles:
     navbar: Using flexSUR
     contents:
       - specifying-models
+      - error-distributions
+      - flexible-effects
       - random-parameters
       - choosing-classes
       - inference-prediction

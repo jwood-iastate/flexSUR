@@ -18,7 +18,9 @@ marginal_effects(
 \item{object}{a fitted model from \code{\link[=lcsur]{lcsur()}} or \code{\link[=mixsur]{mixsur()}}.}
 
 \item{variables}{the names of numeric variables (default: all numeric
-variables of the equations and membership formulas).}
+variables of the equations and membership formulas, except the time
+variables of \code{\link[=tv]{tv()}} terms, whose effects change in steps between
+periods: see \code{\link[=temporal_effects]{temporal_effects()}} for those).}
 
 \item{newdata}{the data at which to compute the effects (default: the
 data of the fit).}

@@ -173,8 +173,13 @@ mixsur(f, lcsur_example, components = 2, mixing_formula = ~ z,
 ## Where next
 
 * `vignette("specifying-models")`: different equations by class,
-  class-specific membership formulas, shared coefficients, restrictions and
-  covariance structures.
+  class-specific membership formulas, shared coefficients, restrictions,
+  covariance structures, panels, serial correlation and missing
+  responses.
+* `vignette("error-distributions")`: covariance families and heavy-tailed
+  or skewed errors within classes.
+* `vignette("flexible-effects")`: smooth terms, effects that change over
+  time and the selection of regressors.
 * `vignette("random-parameters")`: coefficients that vary across units
   within classes.
 * `vignette("choosing-classes")`: how many classes.
