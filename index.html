@@ -75,7 +75,7 @@
 <p>flexSUR estimates latent class (finite mixture) seemingly unrelated regression models: several continuous outcomes, each with its own regression equation and regressors, whose errors are correlated within each latent class. Specifically:</p>
 <ul>
 <li>
-<strong>Equations</strong> can differ by outcome and by class, with coefficients shared across classes, linear restrictions, and smooth terms (<code>s()</code>, <code>te()</code>) as in generalized additive models.</li>
+<strong>Equations</strong> can differ by outcome and by class, with coefficients shared across classes, linear restrictions, and smooth terms (<code>s()</code>, <code>te()</code>) as in generalized additive models; lasso or adaptive lasso penalties select the regressors of each class.</li>
 <li>
 <strong>Error covariances</strong> can be unrestricted, equal across classes, diagonal, or any of the 14 eigen-decomposition families (as <code>"VEV"</code>); the errors can be normal, contaminated normal or multivariate t within each class, with per-row outlier probabilities for contaminated normal classes.</li>
 <li>
@@ -85,7 +85,7 @@
 <li>
 <strong>Special cases</strong>: with one class there are no latent classes, and the model is an ordinary SUR system or, with random parameters, a random-parameters SUR: the natural baselines for a latent class model.</li>
 <li>
-<strong>Panels, weights and missing responses</strong>: units with several rows (a unit’s rows share its class), frequency or sampling weights, and responses missing at random within a row.</li>
+<strong>Panels, weights and missing responses</strong>: units with several rows (a unit’s rows share its class, and their errors can follow a first-order autoregression within it), frequency or sampling weights, and responses missing at random within a row.</li>
 <li>
 <strong>Inference</strong>: observed-information, robust, cluster-robust and bootstrap standard errors; likelihood ratio tests (including boundary cases); a parametric bootstrap test for the number of classes.</li>
 <li>

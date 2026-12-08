@@ -26,6 +26,10 @@ With smooth terms (see
 `"normal"`, `"robust"` and `"cluster"` are built on the Bayesian
 covariance of the penalized fit, and `"boot"` is not available: the
 smoothing parameters would have to be re-estimated in every replicate.
+`"boot"` is not available with `penalty` (lasso; the standard errors are
+those of the nonzero coefficients given the selection, and the
+coefficients set to zero have none) or with serial correlation
+(`time_var`) either.
 
 The other types can also be computed after the fit with
 [`vcov()`](https://rdrr.io/r/stats/vcov.html):

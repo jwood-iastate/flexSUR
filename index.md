@@ -7,7 +7,8 @@ each latent class. Specifically:
 
 - **Equations** can differ by outcome and by class, with coefficients
   shared across classes, linear restrictions, and smooth terms (`s()`,
-  `te()`) as in generalized additive models.
+  `te()`) as in generalized additive models; lasso or adaptive lasso
+  penalties select the regressors of each class.
 - **Error covariances** can be unrestricted, equal across classes,
   diagonal, or any of the 14 eigen-decomposition families (as `"VEV"`);
   the errors can be normal, contaminated normal or multivariate t within
@@ -24,7 +25,8 @@ each latent class. Specifically:
   model is an ordinary SUR system or, with random parameters, a
   random-parameters SUR: the natural baselines for a latent class model.
 - **Panels, weights and missing responses**: units with several rows (a
-  unit’s rows share its class), frequency or sampling weights, and
+  unit’s rows share its class, and their errors can follow a first-order
+  autoregression within it), frequency or sampling weights, and
   responses missing at random within a row.
 - **Inference**: observed-information, robust, cluster-robust and
   bootstrap standard errors; likelihood ratio tests (including boundary

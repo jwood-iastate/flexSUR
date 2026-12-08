@@ -97,14 +97,17 @@ logit, fit statistics and a summary of the starts.</p>
     <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>: an object of class <code>summary.fsur</code>, a list with
 <code>call</code>, <code>coefficients</code> (a data frame with one row per parameter:
 <code>term</code>, <code>block</code>, <code>component</code>, <code>equation</code>, <code>variable</code>, <code>estimate</code>,
-<code>std.error</code>, <code>statistic</code>, <code>p.value</code>, <code>shared</code>, <code>dependent</code>), <code>rows</code>
+<code>std.error</code>, <code>statistic</code>, <code>p.value</code>, <code>shared</code>, <code>dependent</code>, <code>zero</code>
+(set to zero by <code>penalty</code>, with no standard error)), <code>rows</code>
 (the rows of each class's equation tables), <code>classes</code> (the class
 sizes and
 flags), <code>Sigma</code> and <code>correlation</code> (lists by class), <code>fit</code>
 (log-likelihood, df, AIC, BIC, ICL, entropy, relative entropy, number
 of units), <code>starts</code> (number of starts and how many reached the best
 log-likelihood), <code>rpar</code> (the <code><a href="rpar_summary.html">rpar_summary()</a></code> of a model with random
-parameters, else <code>NULL</code>) and <code>rpar_info</code>, <code>warnings</code>, <code>vcov_type</code>,
+parameters, else <code>NULL</code>) and <code>rpar_info</code>, <code>lasso</code> (with <code>penalty</code>: the
+penalty, <code>lambda</code>, how it was chosen, the penalized coefficients, those
+set to zero and the path), <code>warnings</code>, <code>vcov_type</code>,
 <code>converged</code>, <code>reference</code> and the specification (<code>spec</code>). <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>
 returns <code>x</code> invisibly.</p>
     </div>

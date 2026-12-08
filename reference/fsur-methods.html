@@ -86,8 +86,10 @@
 <dt id="arg-block">block<a class="anchor" aria-label="anchor" href="#arg-block"></a></dt>
 <dd><p>which parameters: <code>"all"</code> (default), <code>"regression"</code>,
 <code>"membership"</code>, <code>"covariance"</code>, <code>"rpar"</code> (random-parameter scales),
-<code>"hetvar"</code> (heterogeneity in those scales) or <code>"tail"</code> (tail
-parameters, with <code>family = "cn"</code> or <code>"t"</code>).</p></dd>
+<code>"hetvar"</code> (heterogeneity in those scales), <code>"tail"</code> (tail
+parameters, with <code>family = "cn"</code>, <code>"t"</code> or <code>"st"</code>), <code>"cw"</code>
+(cluster-weighted covariates), <code>"ar"</code> (autocorrelations, with
+<code>time_var</code>) or <code>"skew"</code> (skewness, with <code>family = "sn"</code> or <code>"st"</code>).</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -128,7 +130,8 @@ their own natural scale, and the coefficients of the heterogeneity in
 those scales (<code>Component&lt;k&gt;:HetVar:&lt;column&gt;</code>, with <code>het_var_formula</code>),
 or the tail parameters of heavy-tailed classes (<code>Component&lt;k&gt;:alpha</code>
 and <code>Component&lt;k&gt;:eta</code> with <code>family = "cn"</code>, <code>Component&lt;k&gt;:df</code> with
-<code>family = "t"</code>). <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> matches
+<code>family = "t"</code>), or the autocorrelations of the errors
+(<code>Component&lt;k&gt;:rho:&lt;eq&gt;</code>, with <code>time_var</code>). <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code> matches
 <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>; the covariance parameters are estimated on the log-Cholesky
 scale, and their covariances come from the delta method (or directly
 from the bootstrap replicates with <code>stderr = "boot"</code>).</p>
@@ -174,7 +177,7 @@ from the bootstrap replicates with <code>stderr = "boot"</code>).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                             1.246135e-02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                      1.334327e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                          -4.430171e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                   -1.110353e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                   -1.110355e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_minutes                 -3.269484e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes                8.028708e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:log_minutes:(Intercept)</span>
@@ -198,7 +201,7 @@ from the bootstrap replicates with <code>stderr = "boot"</code>).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:Sigma:log_miles:log_miles</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:(Intercept)                                -4.951178e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:worker                                     -5.152084e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                                     -1.110353e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                                     -1.110355e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                              -4.892571e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                                   -1.155059e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                             3.734542e-03</span>

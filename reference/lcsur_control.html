@@ -94,7 +94,9 @@ design mirrors <code>mixture_control()</code> in flexCountReg
 <span>  rpar_em_maxit <span class="op">=</span> <span class="fl">25L</span>,</span>
 <span>  rpar_sd_tol <span class="op">=</span> <span class="fl">1e-06</span>,</span>
 <span>  rpar_chunk <span class="op">=</span> <span class="fl">1e+07</span>,</span>
-<span>  cores <span class="op">=</span> <span class="fl">1L</span></span>
+<span>  cores <span class="op">=</span> <span class="fl">1L</span>,</span>
+<span>  n_lambda <span class="op">=</span> <span class="fl">20L</span>,</span>
+<span>  lambda_min_ratio <span class="op">=</span> <span class="fl">0.001</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -245,6 +247,17 @@ off only for slow fits. The number is capped at the number of tasks
 and of cores (<code><a href="https://rdrr.io/r/parallel/detectCores.html" class="external-link">parallel::detectCores()</a></code>). Every start and replicate
 has its own seed, so the estimates do not depend on <code>cores</code>.</p></dd>
 
+
+<dt id="arg-n-lambda">n_lambda<a class="anchor" aria-label="anchor" href="#arg-n-lambda"></a></dt>
+<dd><p>number of penalty levels of the path fitted with
+<code>penalty</code> and <code>lambda = NULL</code> in <code><a href="lcsur.html">lcsur()</a></code>.</p></dd>
+
+
+<dt id="arg-lambda-min-ratio">lambda_min_ratio<a class="anchor" aria-label="anchor" href="#arg-lambda-min-ratio"></a></dt>
+<dd><p>the smallest penalty level of that path, as a
+fraction of the smallest level that sets every penalized coefficient
+to zero.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
@@ -322,6 +335,8 @@ R package version 1.0.0, <a href="https://github.com/jwood-iastate/flexCountReg"
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rpar_sd_tol       : 1e-06 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rpar_chunk        : 10000000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   cores             : 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n_lambda          : 20 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   lambda_min_ratio  : 0.001 </span>
 <span class="r-in"><span><span class="fu">lcsur_control</span><span class="op">(</span>hessian_method <span class="op">=</span> <span class="st">"maxLik"</span>, polish_method <span class="op">=</span> <span class="st">"NR"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> flexSUR control settings</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   algorithm         : ecm </span>
@@ -347,6 +362,8 @@ R package version 1.0.0, <a href="https://github.com/jwood-iastate/flexCountReg"
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rpar_sd_tol       : 1e-06 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   rpar_chunk        : 10000000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   cores             : 1 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   n_lambda          : 20 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   lambda_min_ratio  : 0.001 </span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

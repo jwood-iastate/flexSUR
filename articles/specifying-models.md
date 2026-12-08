@@ -324,6 +324,29 @@ nobs(m5)
 #> [1] 200
 ```
 
+## Serial correlation
+
+Without further structure, the rows of a unit are independent given its
+class. With `time_var` (the period of each row), a unit’s errors follow
+a first-order autoregression within its class, with one autocorrelation
+per equation and class. The likelihood is exact: a unit’s first observed
+period comes from the stationary distribution (Beach and MacKinnon 1978;
+Parks 1967), and a period that follows a gap of several periods uses the
+matching power of the autocorrelation, so a unit’s periods need not be
+consecutive. The class covariance is then that of the innovations. The
+consumer units of `ce_budget` are interviewed in up to four quarters:
+
+``` r
+
+m_ar <- lcsur(list(w_food ~ log_exp + log_size,
+                   w_housing ~ log_exp + log_size),
+              ce_budget, classes = 1, group_var = "cu",
+              time_var = "interview")
+coef(m_ar, block = "ar")
+#>    Component1:rho:w_food Component1:rho:w_housing 
+#>                0.5619443                0.5488422
+```
+
 ## Missing responses
 
 By default a row with a missing response is dropped. With
@@ -399,6 +422,36 @@ c(normal = logLik(m_n), cn = logLik(m_cn))
 #> -6492.725 -6084.722
 sum(predict(m_cn, type = "outlier") > 0.5)
 #> [1] 189
+```
+
+## Skewed classes
+
+When the errors within a class are skewed, a normal mixture adds classes
+to absorb the asymmetry. `family = "sn"` gives each class a multivariate
+skew-normal error and `family = "st"` a skew-t error (Azzalini and Dalla
+Valle 1996; Azzalini and Capitanio 2003), in the restricted form of Pyne
+et al. (2009): the errors of a row in class k are `delta_k |U0| + U1`
+(divided by the square root of a gamma variable for the skew-t), with
+one half-normal variable `U0` shared by the equations, so `delta_k`
+(block `"skew"` of [`coef()`](https://rdrr.io/r/stats/coef.html)) sets
+the skewness of each equation. The coefficients are those of the
+location, the class mean is the location plus a shift in the direction
+of `delta_k`, and [`predict()`](https://rdrr.io/r/stats/predict.html)
+and [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) give means.
+ECM uses the closed-form conditional expectations of the latent
+variables (Lin 2009, 2010; Lee and McLachlan 2014). Trip distances are
+skewed to the left even on the log scale:
+
+``` r
+
+m_sn <- lcsur(f_nhts, nhts_travel, classes = 1, group_var = "household",
+              family = "sn")
+coef(m_sn, block = "skew")
+#>   Component1:delta:log_miles Component1:delta:log_minutes 
+#>                   -1.2979228                   -0.1134994
+c(normal = BIC(m_n), skew_normal = BIC(m_sn))
+#>      normal skew_normal 
+#>    13058.58    12473.97
 ```
 
 ## Covariance families
@@ -492,6 +545,85 @@ head(smooth_estimates(m10, n = 20, seed = 1))
 #> # ℹ 2 more variables: conf.low.sim <dbl>, conf.high.sim <dbl>
 ```
 
+## Time-varying effects
+
+`tv(x, time = t)` in a formula lets the effect of `x` change between the
+periods of `t`, in the equation formulas, `class_formula` and the
+membership formula, and `tv(1, time = t)` gives a time-varying
+intercept. The `basis` sets what the coefficients mean: `"step"` (the
+default) gives the first period’s effect and the change at each later
+period, `"level"` one effect per period, `"hinge"` the trend breaks of
+Shabab et al. (2026), and `"smooth"` a penalized spline in time
+(`s(t, by = x)` of mgcv). The first three give the same fit.
+[`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+reports the effect in each period with its standard error, and
+[`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+tests whether the effects are equal in all periods and between adjacent
+periods. Here the income effect on the food share stays the same across
+the four interview quarters of `ce_budget`:
+
+``` r
+
+m_tv <- lcsur(list(w_food ~ tv(log_exp, time = interview) + log_size,
+                   w_housing ~ log_exp + log_size),
+              ce_budget, classes = 1, group_var = "cu")
+temporal_effects(m_tv)[, c("term", "period", "estimate", "std.error")]
+#> # A tibble: 4 × 4
+#>   term    period estimate std.error
+#>   <chr>   <chr>     <dbl>     <dbl>
+#> 1 log_exp 1       -0.0681   0.00254
+#> 2 log_exp 2       -0.0681   0.00254
+#> 3 log_exp 3       -0.0682   0.00253
+#> 4 log_exp 4       -0.0679   0.00253
+temporal_tests(m_tv)[, c("test", "statistic", "df", "p.value")]
+#> # A tibble: 4 × 4
+#>   test      statistic    df p.value
+#>   <chr>         <dbl> <dbl>   <dbl>
+#> 1 all equal    0.468      3   0.926
+#> 2 2 vs 1       0.0276     1   0.978
+#> 3 3 vs 2      -0.119      1   0.905
+#> 4 4 vs 3       0.640      1   0.522
+```
+
+In a panel the whole unit belongs to one class, so a
+[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) term
+in the membership formula needs a time variable that is constant within
+units (such as the period a unit entered the sample).
+
+## Variable selection within classes
+
+`penalty = "lasso"` (Tibshirani 1996) or `"adaptive"` (Zou 2006) adds an
+L1 penalty on the regression coefficients of the classes (not the
+intercepts), which sets some of them exactly to zero, class by class
+(Khalili and Chen 2007; Städler et al. 2010). The regression step of ECM
+solves the penalized problem by coordinate descent (Friedman et al.
+2010). With `lambda = NULL` the penalty level is chosen by BIC over a
+grid (`n_lambda` values in
+[`lcsur_control()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur_control.md)),
+and the path is kept in `lasso$path`. Standard errors are those of the
+nonzero coefficients given the selection. Here every equation gets all
+three regressors, of which the data use only some:
+
+``` r
+
+m11 <- lcsur(list(y1 = y1 ~ x1 + x2 + x3, y2 = y2 ~ x1 + x2 + x3), d,
+             classes = 2, membership = ~ z, n_starts = 3, seed = 1,
+             penalty = "adaptive", control = lcsur_control(n_lambda = 8))
+m11$lasso$zero
+#> [1] "Component1:y1:x2" "Component1:y1:x3" "Component1:y2:x1" "Component2:y1:x2"
+#> [5] "Component2:y1:x3" "Component2:y2:x1" "Component2:y2:x3"
+m11$lasso$path[, c("lambda", "nonzero", "BIC", "selected")]
+#>        lambda nonzero      BIC selected
+#> 1  0.07266416      11 2578.876    FALSE
+#> 2  0.19493583      10 2573.204    FALSE
+#> 3  0.52295354       8 2562.599    FALSE
+#> 4  1.40292526       5 2546.701     TRUE
+#> 5  3.76362170       5 2547.454    FALSE
+#> 6 10.09665211       5 2552.977    FALSE
+#> 7 27.08624617       5 2599.833    FALSE
+#> 8 72.66415871       0 2852.474    FALSE
+```
+
 ## Two vocabularies
 
 [`mixsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
@@ -500,6 +632,20 @@ takes `components` and `mixing_formula` instead of `classes` and
 `Component<k>`.
 
 ## References
+
+Azzalini, Adelchi, and Antonella Capitanio. 2003. “Distributions
+Generated by Perturbation of Symmetry with Emphasis on a Multivariate
+Skew *t*-Distribution.” *Journal of the Royal Statistical Society:
+Series B (Statistical Methodology)* 65 (2): 367–89.
+<https://doi.org/10.1111/1467-9868.00391>.
+
+Azzalini, Adelchi, and Alessandra Dalla Valle. 1996. “The Multivariate
+Skew-Normal Distribution.” *Biometrika* 83 (4): 715–26.
+<https://doi.org/10.1093/biomet/83.4.715>.
+
+Beach, Charles M., and James G. MacKinnon. 1978. “A Maximum Likelihood
+Procedure for Regression with Autocorrelated Errors.” *Econometrica* 46
+(1): 51–58. <https://doi.org/10.2307/1913644>.
 
 Celeux, Gilles, and Gérard Govaert. 1995. “Gaussian Parsimonious
 Clustering Models.” *Pattern Recognition* 28 (5): 781–93.
@@ -514,9 +660,37 @@ Diani, Cecilia, Giuliano Galimberti, and Gabriele Soffritti. 2022.
 Linear Regression.” *Computational Statistics & Data Analysis* 171:
 107451. <https://doi.org/10.1016/j.csda.2022.107451>.
 
+Friedman, Jerome, Trevor Hastie, and Robert Tibshirani. 2010.
+“Regularization Paths for Generalized Linear Models via Coordinate
+Descent.” *Journal of Statistical Software* 33 (1): 1–22.
+<https://doi.org/10.18637/jss.v033.i01>.
+
+Khalili, Abbas, and Jiahua Chen. 2007. “Variable Selection in Finite
+Mixture of Regression Models.” *Journal of the American Statistical
+Association* 102 (479): 1025–38.
+<https://doi.org/10.1198/016214507000000590>.
+
+Lee, Sharon, and Geoffrey J. McLachlan. 2014. “Finite Mixtures of
+Multivariate Skew *t*-Distributions: Some Recent and New Results.”
+*Statistics and Computing* 24 (2): 181–202.
+<https://doi.org/10.1007/s11222-012-9362-4>.
+
+Lin, Tsung-I. 2009. “Maximum Likelihood Estimation for Multivariate Skew
+Normal Mixture Models.” *Journal of Multivariate Analysis* 100 (2):
+257–65. <https://doi.org/10.1016/j.jmva.2008.04.010>.
+
+Lin, Tsung-I. 2010. “Robust Mixture Modeling Using Multivariate Skew *t*
+Distributions.” *Statistics and Computing* 20 (3): 343–56.
+<https://doi.org/10.1007/s11222-009-9128-9>.
+
 Mazza, Angelo, and Antonio Punzo. 2020. “Mixtures of Multivariate
 Contaminated Normal Regression Models.” *Statistical Papers* 61 (2):
 787–822. <https://doi.org/10.1007/s00362-017-0964-y>.
+
+Parks, Richard W. 1967. “Efficient Estimation of a System of Regression
+Equations When Disturbances Are Both Serially and Contemporaneously
+Correlated.” *Journal of the American Statistical Association* 62 (318):
+500–509. <https://doi.org/10.1080/01621459.1967.10482923>.
 
 Peel, David, and Geoffrey J. McLachlan. 2000. “Robust Mixture Modelling
 Using the t Distribution.” *Statistics and Computing* 10 (4): 339–48.
@@ -531,6 +705,26 @@ Unrelated Contaminated Normal Cluster-Weighted Models.” *Journal of
 Classification* 41 (3): 533–67.
 <https://doi.org/10.1007/s00357-023-09458-8>.
 
+Pyne, Saumyadipta, Xinli Hu, Kui Wang, et al. 2009. “Automated
+High-Dimensional Flow Cytometric Data Analysis.” *Proceedings of the
+National Academy of Sciences* 106 (21): 8519–24.
+<https://doi.org/10.1073/pnas.0903028106>.
+
+Shabab, Kazi Redwan, Tanmoy Bhowmik, Mohamed H. Zaki, and Naveen Eluru.
+2026. “A Joint Count and Generalized Ordered Fractional Split Approach
+for Addressing Temporal Instability in Road Safety Analysis.” *Analytic
+Methods in Accident Research* 51: 100440.
+<https://doi.org/10.1016/j.amar.2026.100440>.
+
+Städler, Nicolas, Peter Bühlmann, and Sara van de Geer. 2010.
+“\\\ell_1\\-Penalization for Mixture Regression Models.” *TEST* 19 (2):
+209–56. <https://doi.org/10.1007/s11749-010-0197-z>.
+
+Tibshirani, Robert. 1996. “Regression Shrinkage and Selection via the
+Lasso.” *Journal of the Royal Statistical Society: Series B
+(Methodological)* 58 (1): 267–88.
+<https://doi.org/10.1111/j.2517-6161.1996.tb02080.x>.
+
 Wood, Simon N. 2013. “On p-Values for Smooth Components of an Extended
 Generalized Additive Model.” *Biometrika* 100 (1): 221–28.
 <https://doi.org/10.1093/biomet/ass048>.
@@ -539,3 +733,7 @@ Wood, Simon N., and Matteo Fasiolo. 2017. “A Generalized Fellner-Schall
 Method for Smoothing Parameter Optimization with Application to Tweedie
 Location, Scale and Shape Models.” *Biometrics* 73 (4): 1071–81.
 <https://doi.org/10.1111/biom.12666>.
+
+Zou, Hui. 2006. “The Adaptive Lasso and Its Oracle Properties.” *Journal
+of the American Statistical Association* 101 (476): 1418–29.
+<https://doi.org/10.1198/016214506000000735>.

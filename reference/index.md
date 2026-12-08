@@ -7,6 +7,8 @@
   : Latent class seemingly unrelated regression
 - [`lcsur_control()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur_control.md)
   : Control settings for latent class SUR models
+- [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) :
+  Time-varying effects in model formulas
 - [`flexSUR`](https://jwood-iastate.github.io/flexSUR/reference/flexSUR-package.md)
   [`flexSUR-package`](https://jwood-iastate.github.io/flexSUR/reference/flexSUR-package.md)
   : flexSUR: latent class and finite mixture seemingly unrelated
@@ -27,6 +29,10 @@
   : Summary of the random parameters of an LC-SUR model
 - [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
   : Estimated smooth functions
+- [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+  : Period effects of time-varying terms
+- [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+  : Tests of time-varying effects
 - [`tidy(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-tidiers.md)
   [`glance(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-tidiers.md)
   [`augment(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-tidiers.md)

@@ -371,6 +371,29 @@ with robust standard errors.</p>
 <span><span class="co">#&gt; [1] 200</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="serial-correlation">Serial correlation<a class="anchor" aria-label="anchor" href="#serial-correlation"></a>
+</h2>
+<p>Without further structure, the rows of a unit are independent given
+its class. With <code>time_var</code> (the period of each row), a unit’s
+errors follow a first-order autoregression within its class, with one
+autocorrelation per equation and class. The likelihood is exact: a
+unit’s first observed period comes from the stationary distribution
+<span class="citation">(Beach and MacKinnon 1978; Parks 1967)</span>,
+and a period that follows a gap of several periods uses the matching
+power of the autocorrelation, so a unit’s periods need not be
+consecutive. The class covariance is then that of the innovations. The
+consumer units of <code>ce_budget</code> are interviewed in up to four
+quarters:</p>
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">m_ar</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">w_food</span> <span class="op">~</span> <span class="va">log_exp</span> <span class="op">+</span> <span class="va">log_size</span>,</span>
+<span>                   <span class="va">w_housing</span> <span class="op">~</span> <span class="va">log_exp</span> <span class="op">+</span> <span class="va">log_size</span><span class="op">)</span>,</span>
+<span>              <span class="va">ce_budget</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"cu"</span>,</span>
+<span>              time_var <span class="op">=</span> <span class="st">"interview"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m_ar</span>, block <span class="op">=</span> <span class="st">"ar"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;    Component1:rho:w_food Component1:rho:w_housing </span></span>
+<span><span class="co">#&gt;                0.5619443                0.5488422</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="missing-responses">Missing responses<a class="anchor" aria-label="anchor" href="#missing-responses"></a>
 </h2>
 <p>By default a row with a missing response is dropped. With
@@ -385,7 +408,7 @@ with a missing regressor or membership variable are still dropped.
 <code>predict(type = "impute")</code> returns the conditional means of
 the missing responses given the observed ones, averaged over the class
 posteriors.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dm</span> <span class="op">&lt;-</span> <span class="va">lcsur_example</span></span>
 <span><span class="va">dm</span><span class="op">$</span><span class="va">y2</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2</span>, <span class="fl">5</span>, <span class="fl">9</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span><span class="va">m6</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">dm</span>, classes <span class="op">=</span> <span class="fl">1</span>,</span>
@@ -410,7 +433,7 @@ McLachlan 2000)</span>. Both are estimated for each class. With
 contaminated normal classes, <code>predict(type = "outlier")</code> (or
 the <code>.outlier</code> column of <code><a href="https://generics.r-lib.org/reference/augment.html" class="external-link">augment()</a></code>) gives each
 row’s posterior probability of being contaminated.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">dc</span> <span class="op">&lt;-</span> <span class="va">lcsur_example</span></span>
 <span><span class="va">bad</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">3</span>, <span class="fl">50</span>, <span class="fl">101</span>, <span class="fl">140</span>, <span class="fl">175</span><span class="op">)</span></span>
 <span><span class="va">dc</span><span class="op">$</span><span class="va">y1</span><span class="op">[</span><span class="va">bad</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">dc</span><span class="op">$</span><span class="va">y1</span><span class="op">[</span><span class="va">bad</span><span class="op">]</span> <span class="op">+</span> <span class="fl">8</span></span>
@@ -425,7 +448,7 @@ row’s posterior probability of being contaminated.</p>
 <p>On the travel data (<code><a href="../reference/nhts_travel.html">?nhts_travel</a></code>), a contaminated normal
 error flags adults whose distance or time is unusual given the
 regressors, for example a day with one very long trip:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">f_nhts</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">log_miles</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">driver</span> <span class="op">+</span> <span class="va">rural</span>,</span>
 <span>               <span class="va">log_minutes</span> <span class="op">~</span> <span class="va">worker</span> <span class="op">+</span> <span class="va">rail</span><span class="op">)</span></span>
 <span><span class="va">m_n</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f_nhts</span>, <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"household"</span><span class="op">)</span></span>
@@ -441,6 +464,33 @@ regressors, for example a day with one very long trip:</p>
 <span><span class="co">#&gt; [1] 189</span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="skewed-classes">Skewed classes<a class="anchor" aria-label="anchor" href="#skewed-classes"></a>
+</h2>
+<p>When the errors within a class are skewed, a normal mixture adds
+classes to absorb the asymmetry. <code>family = "sn"</code> gives each
+class a multivariate skew-normal error and <code>family = "st"</code> a
+skew-t error <span class="citation">(Azzalini and Dalla Valle 1996;
+Azzalini and Capitanio 2003)</span>, in the restricted form of <span class="citation">Pyne et al. (2009)</span>: the errors of a row in class
+k are <code>delta_k |U0| + U1</code> (divided by the square root of a
+gamma variable for the skew-t), with one half-normal variable
+<code>U0</code> shared by the equations, so <code>delta_k</code> (block
+<code>"skew"</code> of <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef()</a></code>) sets the skewness of each
+equation. The coefficients are those of the location, the class mean is
+the location plus a shift in the direction of <code>delta_k</code>, and
+<code><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict()</a></code> and <code><a href="https://rdrr.io/r/stats/fitted.values.html" class="external-link">fitted()</a></code> give means. ECM uses
+the closed-form conditional expectations of the latent variables <span class="citation">(Lin 2009, 2010; Lee and McLachlan 2014)</span>. Trip
+distances are skewed to the left even on the log scale:</p>
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">m_sn</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f_nhts</span>, <span class="va">nhts_travel</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"household"</span>,</span>
+<span>              family <span class="op">=</span> <span class="st">"sn"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m_sn</span>, block <span class="op">=</span> <span class="st">"skew"</span><span class="op">)</span></span>
+<span><span class="co">#&gt;   Component1:delta:log_miles Component1:delta:log_minutes </span></span>
+<span><span class="co">#&gt;                   -1.2979228                   -0.1134994</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>normal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">m_n</span><span class="op">)</span>, skew_normal <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/AIC.html" class="external-link">BIC</a></span><span class="op">(</span><span class="va">m_sn</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt;      normal skew_normal </span></span>
+<span><span class="co">#&gt;    13058.58    12473.97</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="covariance-families">Covariance families<a class="anchor" aria-label="anchor" href="#covariance-families"></a>
 </h2>
 <p>Besides <code>"unrestricted"</code>, <code>"equal"</code>,
@@ -454,7 +504,7 @@ class’s error covariance (equal, variable or the identity): for example
 Compare them by BIC. The spherical families and those that share only
 the shape or only the orientation depend on the units of the responses,
 so rescale equations measured in different units first.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m9</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">lcsur_example</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>            membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>, covariance <span class="op">=</span> <span class="st">"VEV"</span>,</span>
 <span>            n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -471,7 +521,7 @@ distribution in each class, so they inform membership along with the
 responses <span class="citation">(Diani et al. 2022; Perrone and
 Soffritti 2024)</span>. Predictions for units without responses then use
 the class probabilities given these covariates.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m8</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">lcsur_example</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>            membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, group_var <span class="op">=</span> <span class="st">"id"</span>, cw_formula <span class="op">=</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span>,</span>
 <span>            n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
@@ -509,7 +559,7 @@ that it is zero <span class="citation">(Wood 2013)</span>, and
 bands. Here the effect of <code>x1</code> is linear in both classes, so
 the smooths use few effective degrees of freedom (a straight line has
 one):</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m10</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">x1</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span> <span class="op">+</span> <span class="va">x3</span><span class="op">)</span>, <span class="va">d</span>,</span>
 <span>             classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">m10</span><span class="op">$</span><span class="va">smooth</span><span class="op">$</span><span class="va">table</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"class"</span>, <span class="st">"term"</span>, <span class="st">"edf"</span>, <span class="st">"lambda"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">]</span></span>
@@ -529,6 +579,83 @@ one):</p>
 <span><span class="co">#&gt; <span style="color: #949494;"># ℹ 2 more variables: conf.low.sim &lt;dbl&gt;, conf.high.sim &lt;dbl&gt;</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
+<h2 id="time-varying-effects">Time-varying effects<a class="anchor" aria-label="anchor" href="#time-varying-effects"></a>
+</h2>
+<p><code>tv(x, time = t)</code> in a formula lets the effect of
+<code>x</code> change between the periods of <code>t</code>, in the
+equation formulas, <code>class_formula</code> and the membership
+formula, and <code>tv(1, time = t)</code> gives a time-varying
+intercept. The <code>basis</code> sets what the coefficients mean:
+<code>"step"</code> (the default) gives the first period’s effect and
+the change at each later period, <code>"level"</code> one effect per
+period, <code>"hinge"</code> the trend breaks of <span class="citation">Shabab et al. (2026)</span>, and <code>"smooth"</code>
+a penalized spline in time (<code>s(t, by = x)</code> of mgcv). The
+first three give the same fit. <code><a href="../reference/temporal_effects.html">temporal_effects()</a></code> reports
+the effect in each period with its standard error, and
+<code><a href="../reference/temporal_tests.html">temporal_tests()</a></code> tests whether the effects are equal in all
+periods and between adjacent periods. Here the income effect on the food
+share stays the same across the four interview quarters of
+<code>ce_budget</code>:</p>
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">m_tv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">w_food</span> <span class="op">~</span> <span class="fu"><a href="../reference/tv.html">tv</a></span><span class="op">(</span><span class="va">log_exp</span>, time <span class="op">=</span> <span class="va">interview</span><span class="op">)</span> <span class="op">+</span> <span class="va">log_size</span>,</span>
+<span>                   <span class="va">w_housing</span> <span class="op">~</span> <span class="va">log_exp</span> <span class="op">+</span> <span class="va">log_size</span><span class="op">)</span>,</span>
+<span>              <span class="va">ce_budget</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"cu"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/temporal_effects.html">temporal_effects</a></span><span class="op">(</span><span class="va">m_tv</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"term"</span>, <span class="st">"period"</span>, <span class="st">"estimate"</span>, <span class="st">"std.error"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 4</span></span></span>
+<span><span class="co">#&gt;   term    period estimate std.error</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> log_exp 1       -<span style="color: #BB0000;">0.068</span><span style="color: #BB0000; text-decoration: underline;">1</span>   0.002<span style="text-decoration: underline;">54</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> log_exp 2       -<span style="color: #BB0000;">0.068</span><span style="color: #BB0000; text-decoration: underline;">1</span>   0.002<span style="text-decoration: underline;">54</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> log_exp 3       -<span style="color: #BB0000;">0.068</span><span style="color: #BB0000; text-decoration: underline;">2</span>   0.002<span style="text-decoration: underline;">53</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> log_exp 4       -<span style="color: #BB0000;">0.067</span><span style="color: #BB0000; text-decoration: underline;">9</span>   0.002<span style="text-decoration: underline;">53</span></span></span>
+<span><span class="fu"><a href="../reference/temporal_tests.html">temporal_tests</a></span><span class="op">(</span><span class="va">m_tv</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"test"</span>, <span class="st">"statistic"</span>, <span class="st">"df"</span>, <span class="st">"p.value"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 4 × 4</span></span></span>
+<span><span class="co">#&gt;   test      statistic    df p.value</span></span>
+<span><span class="co">#&gt;   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span> <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;dbl&gt;</span></span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">1</span> all equal    0.468      3   0.926</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">2</span> 2 vs 1       0.027<span style="text-decoration: underline;">6</span>     1   0.978</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">3</span> 3 vs 2      -<span style="color: #BB0000;">0.119</span>      1   0.905</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">4</span> 4 vs 3       0.640      1   0.522</span></span></code></pre></div>
+<p>In a panel the whole unit belongs to one class, so a
+<code><a href="../reference/tv.html">tv()</a></code> term in the membership formula needs a time variable
+that is constant within units (such as the period a unit entered the
+sample).</p>
+</div>
+<div class="section level2">
+<h2 id="variable-selection-within-classes">Variable selection within classes<a class="anchor" aria-label="anchor" href="#variable-selection-within-classes"></a>
+</h2>
+<p><code>penalty = "lasso"</code> <span class="citation">(Tibshirani
+1996)</span> or <code>"adaptive"</code> <span class="citation">(Zou
+2006)</span> adds an L1 penalty on the regression coefficients of the
+classes (not the intercepts), which sets some of them exactly to zero,
+class by class <span class="citation">(Khalili and Chen 2007; Städler et
+al. 2010)</span>. The regression step of ECM solves the penalized
+problem by coordinate descent <span class="citation">(Friedman et al.
+2010)</span>. With <code>lambda = NULL</code> the penalty level is
+chosen by BIC over a grid (<code>n_lambda</code> values in
+<code><a href="../reference/lcsur_control.html">lcsur_control()</a></code>), and the path is kept in
+<code>lasso$path</code>. Standard errors are those of the nonzero
+coefficients given the selection. Here every equation gets all three
+regressors, of which the data use only some:</p>
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">m11</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span> <span class="op">+</span> <span class="va">x3</span>, y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="va">x1</span> <span class="op">+</span> <span class="va">x2</span> <span class="op">+</span> <span class="va">x3</span><span class="op">)</span>, <span class="va">d</span>,</span>
+<span>             classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span>,</span>
+<span>             penalty <span class="op">=</span> <span class="st">"adaptive"</span>, control <span class="op">=</span> <span class="fu"><a href="../reference/lcsur_control.html">lcsur_control</a></span><span class="op">(</span>n_lambda <span class="op">=</span> <span class="fl">8</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">m11</span><span class="op">$</span><span class="va">lasso</span><span class="op">$</span><span class="va">zero</span></span>
+<span><span class="co">#&gt; [1] "Component1:y1:x2" "Component1:y1:x3" "Component1:y2:x1" "Component2:y1:x2"</span></span>
+<span><span class="co">#&gt; [5] "Component2:y1:x3" "Component2:y2:x1" "Component2:y2:x3"</span></span>
+<span><span class="va">m11</span><span class="op">$</span><span class="va">lasso</span><span class="op">$</span><span class="va">path</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lambda"</span>, <span class="st">"nonzero"</span>, <span class="st">"BIC"</span>, <span class="st">"selected"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;        lambda nonzero      BIC selected</span></span>
+<span><span class="co">#&gt; 1  0.07266416      11 2578.876    FALSE</span></span>
+<span><span class="co">#&gt; 2  0.19493583      10 2573.204    FALSE</span></span>
+<span><span class="co">#&gt; 3  0.52295354       8 2562.599    FALSE</span></span>
+<span><span class="co">#&gt; 4  1.40292526       5 2546.701     TRUE</span></span>
+<span><span class="co">#&gt; 5  3.76362170       5 2547.454    FALSE</span></span>
+<span><span class="co">#&gt; 6 10.09665211       5 2552.977    FALSE</span></span>
+<span><span class="co">#&gt; 7 27.08624617       5 2599.833    FALSE</span></span>
+<span><span class="co">#&gt; 8 72.66415871       0 2852.474    FALSE</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="two-vocabularies">Two vocabularies<a class="anchor" aria-label="anchor" href="#two-vocabularies"></a>
 </h2>
 <p><code><a href="../reference/lcsur.html">mixsur()</a></code> takes <code>components</code> and
@@ -540,6 +667,23 @@ always use <code>Component&lt;k&gt;</code>.</p>
 <h2 class="unnumbered" id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <div id="refs" class="references csl-bib-body hanging-indent">
+<div id="ref-azzalini2003" class="csl-entry">
+Azzalini, Adelchi, and Antonella Capitanio. 2003. <span>“Distributions
+Generated by Perturbation of Symmetry with Emphasis on a Multivariate
+Skew <em>t</em>-Distribution.”</span> <em>Journal of the Royal
+Statistical Society: Series B (Statistical Methodology)</em> 65 (2):
+367–89. <a href="https://doi.org/10.1111/1467-9868.00391" class="external-link">https://doi.org/10.1111/1467-9868.00391</a>.
+</div>
+<div id="ref-azzalini1996" class="csl-entry">
+Azzalini, Adelchi, and Alessandra Dalla Valle. 1996. <span>“The
+Multivariate Skew-Normal Distribution.”</span> <em>Biometrika</em> 83
+(4): 715–26. <a href="https://doi.org/10.1093/biomet/83.4.715" class="external-link">https://doi.org/10.1093/biomet/83.4.715</a>.
+</div>
+<div id="ref-beach1978" class="csl-entry">
+Beach, Charles M., and James G. MacKinnon. 1978. <span>“A Maximum
+Likelihood Procedure for Regression with Autocorrelated Errors.”</span>
+<em>Econometrica</em> 46 (1): 51–58. <a href="https://doi.org/10.2307/1913644" class="external-link">https://doi.org/10.2307/1913644</a>.
+</div>
 <div id="ref-celeux1995" class="csl-entry">
 Celeux, Gilles, and Gérard Govaert. 1995. <span>“Gaussian Parsimonious
 Clustering Models.”</span> <em>Pattern Recognition</em> 28 (5): 781–93.
@@ -556,10 +700,42 @@ Diani, Cecilia, Giuliano Galimberti, and Gabriele Soffritti. 2022.
 Linear Regression.”</span> <em>Computational Statistics &amp; Data
 Analysis</em> 171: 107451. <a href="https://doi.org/10.1016/j.csda.2022.107451" class="external-link">https://doi.org/10.1016/j.csda.2022.107451</a>.
 </div>
+<div id="ref-friedman2010" class="csl-entry">
+Friedman, Jerome, Trevor Hastie, and Robert Tibshirani. 2010.
+<span>“Regularization Paths for Generalized Linear Models via Coordinate
+Descent.”</span> <em>Journal of Statistical Software</em> 33 (1): 1–22.
+<a href="https://doi.org/10.18637/jss.v033.i01" class="external-link">https://doi.org/10.18637/jss.v033.i01</a>.
+</div>
+<div id="ref-khalili2007" class="csl-entry">
+Khalili, Abbas, and Jiahua Chen. 2007. <span>“Variable Selection in
+Finite Mixture of Regression Models.”</span> <em>Journal of the American
+Statistical Association</em> 102 (479): 1025–38. <a href="https://doi.org/10.1198/016214507000000590" class="external-link">https://doi.org/10.1198/016214507000000590</a>.
+</div>
+<div id="ref-lee2014" class="csl-entry">
+Lee, Sharon, and Geoffrey J. McLachlan. 2014. <span>“Finite Mixtures of
+Multivariate Skew <em>t</em>-Distributions: Some Recent and New
+Results.”</span> <em>Statistics and Computing</em> 24 (2): 181–202. <a href="https://doi.org/10.1007/s11222-012-9362-4" class="external-link">https://doi.org/10.1007/s11222-012-9362-4</a>.
+</div>
+<div id="ref-lin2009" class="csl-entry">
+Lin, Tsung-I. 2009. <span>“Maximum Likelihood Estimation for
+Multivariate Skew Normal Mixture Models.”</span> <em>Journal of
+Multivariate Analysis</em> 100 (2): 257–65. <a href="https://doi.org/10.1016/j.jmva.2008.04.010" class="external-link">https://doi.org/10.1016/j.jmva.2008.04.010</a>.
+</div>
+<div id="ref-lin2010" class="csl-entry">
+Lin, Tsung-I. 2010. <span>“Robust Mixture Modeling Using Multivariate
+Skew <em>t</em> Distributions.”</span> <em>Statistics and Computing</em>
+20 (3): 343–56. <a href="https://doi.org/10.1007/s11222-009-9128-9" class="external-link">https://doi.org/10.1007/s11222-009-9128-9</a>.
+</div>
 <div id="ref-mazza2020" class="csl-entry">
 Mazza, Angelo, and Antonio Punzo. 2020. <span>“Mixtures of Multivariate
 Contaminated Normal Regression Models.”</span> <em>Statistical
 Papers</em> 61 (2): 787–822. <a href="https://doi.org/10.1007/s00362-017-0964-y" class="external-link">https://doi.org/10.1007/s00362-017-0964-y</a>.
+</div>
+<div id="ref-parks1967" class="csl-entry">
+Parks, Richard W. 1967. <span>“Efficient Estimation of a System of
+Regression Equations When Disturbances Are Both Serially and
+Contemporaneously Correlated.”</span> <em>Journal of the American
+Statistical Association</em> 62 (318): 500–509. <a href="https://doi.org/10.1080/01621459.1967.10482923" class="external-link">https://doi.org/10.1080/01621459.1967.10482923</a>.
 </div>
 <div id="ref-peel2000" class="csl-entry">
 Peel, David, and Geoffrey J. McLachlan. 2000. <span>“Robust Mixture
@@ -576,6 +752,28 @@ Perrone, Gabriele, and Gabriele Soffritti. 2024. <span>“Parsimonious
 Seemingly Unrelated Contaminated Normal Cluster-Weighted Models.”</span>
 <em>Journal of Classification</em> 41 (3): 533–67. <a href="https://doi.org/10.1007/s00357-023-09458-8" class="external-link">https://doi.org/10.1007/s00357-023-09458-8</a>.
 </div>
+<div id="ref-pyne2009" class="csl-entry">
+Pyne, Saumyadipta, Xinli Hu, Kui Wang, et al. 2009. <span>“Automated
+High-Dimensional Flow Cytometric Data Analysis.”</span> <em>Proceedings
+of the National Academy of Sciences</em> 106 (21): 8519–24. <a href="https://doi.org/10.1073/pnas.0903028106" class="external-link">https://doi.org/10.1073/pnas.0903028106</a>.
+</div>
+<div id="ref-shabab2026" class="csl-entry">
+Shabab, Kazi Redwan, Tanmoy Bhowmik, Mohamed H. Zaki, and Naveen Eluru.
+2026. <span>“A Joint Count and Generalized Ordered Fractional Split
+Approach for Addressing Temporal Instability in Road Safety
+Analysis.”</span> <em>Analytic Methods in Accident Research</em> 51:
+100440. <a href="https://doi.org/10.1016/j.amar.2026.100440" class="external-link">https://doi.org/10.1016/j.amar.2026.100440</a>.
+</div>
+<div id="ref-stadler2010" class="csl-entry">
+Städler, Nicolas, Peter Bühlmann, and Sara van de Geer. 2010.
+<span>“<span class="math inline">\(\ell_1\)</span>-Penalization for
+Mixture Regression Models.”</span> <em>TEST</em> 19 (2): 209–56. <a href="https://doi.org/10.1007/s11749-010-0197-z" class="external-link">https://doi.org/10.1007/s11749-010-0197-z</a>.
+</div>
+<div id="ref-tibshirani1996" class="csl-entry">
+Tibshirani, Robert. 1996. <span>“Regression Shrinkage and Selection via
+the Lasso.”</span> <em>Journal of the Royal Statistical Society: Series
+B (Methodological)</em> 58 (1): 267–88. <a href="https://doi.org/10.1111/j.2517-6161.1996.tb02080.x" class="external-link">https://doi.org/10.1111/j.2517-6161.1996.tb02080.x</a>.
+</div>
 <div id="ref-wood2013p" class="csl-entry">
 Wood, Simon N. 2013. <span>“On p-Values for Smooth Components of an
 Extended Generalized Additive Model.”</span> <em>Biometrika</em> 100
@@ -586,6 +784,11 @@ Wood, Simon N., and Matteo Fasiolo. 2017. <span>“A Generalized
 <span>Fellner-Schall</span> Method for Smoothing Parameter Optimization
 with Application to <span>Tweedie</span> Location, Scale and Shape
 Models.”</span> <em>Biometrics</em> 73 (4): 1071–81. <a href="https://doi.org/10.1111/biom.12666" class="external-link">https://doi.org/10.1111/biom.12666</a>.
+</div>
+<div id="ref-zou2006" class="csl-entry">
+Zou, Hui. 2006. <span>“The Adaptive Lasso and Its Oracle
+Properties.”</span> <em>Journal of the American Statistical
+Association</em> 101 (476): 1418–29. <a href="https://doi.org/10.1198/016214506000000735" class="external-link">https://doi.org/10.1198/016214506000000735</a>.
 </div>
 </div>
 </div>

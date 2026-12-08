@@ -34,7 +34,9 @@ lcsur_control(
   rpar_em_maxit = 25L,
   rpar_sd_tol = 1e-06,
   rpar_chunk = 1e+07,
-  cores = 1L
+  cores = 1L,
+  n_lambda = 20L,
+  lambda_min_ratio = 0.001
 )
 ```
 
@@ -178,6 +180,17 @@ lcsur_control(
   Every start and replicate has its own seed, so the estimates do not
   depend on `cores`.
 
+- n_lambda:
+
+  number of penalty levels of the path fitted with `penalty` and
+  `lambda = NULL` in
+  [`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md).
+
+- lambda_min_ratio:
+
+  the smallest penalty level of that path, as a fraction of the smallest
+  level that sets every penalized coefficient to zero.
+
 ## Value
 
 An object of class `fsur_control`: a named list of the settings.
@@ -263,6 +276,8 @@ lcsur_control(em_maxit = 1000)
 #>   rpar_sd_tol       : 1e-06 
 #>   rpar_chunk        : 10000000 
 #>   cores             : 1 
+#>   n_lambda          : 20 
+#>   lambda_min_ratio  : 0.001 
 lcsur_control(hessian_method = "maxLik", polish_method = "NR")
 #> flexSUR control settings
 #>   algorithm         : ecm 
@@ -288,4 +303,6 @@ lcsur_control(hessian_method = "maxLik", polish_method = "NR")
 #>   rpar_sd_tol       : 1e-06 
 #>   rpar_chunk        : 10000000 
 #>   cores             : 1 
+#>   n_lambda          : 20 
+#>   lambda_min_ratio  : 0.001 
 ```

@@ -23,8 +23,9 @@ lcsur(
   weights = NULL,
   weight_type = c("frequency", "sampling"),
   group_var = NULL,
+  time_var = NULL,
   missing = c("drop", "mar"),
-  family = c("normal", "cn", "t"),
+  family = c("normal", "cn", "t", "sn", "st"),
   cw_formula = NULL,
   cw_covariance = c("unrestricted", "equal", "diagonal", "diagonal_equal"),
   rpar_formula = NULL,
@@ -36,6 +37,8 @@ lcsur(
   rpar_engine = c("auto", "analytic", "simulation"),
   rpar_draws = 500L,
   sp = NULL,
+  penalty = c("none", "lasso", "adaptive"),
+  lambda = NULL,
   n_starts = 20L,
   start = NULL,
   seed = NULL,
@@ -65,6 +68,10 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
   Smooth terms `s()`, `te()`, `ti()` and `t2()` of the mgcv package
   (which must be installed) give penalized smooth functions, as in
   generalized additive models (see Details and `sp`).
+  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
+  terms give effects that vary over time (also in `class_formula` and
+  `membership`; see
+  [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)).
 
 - data:
 
@@ -165,6 +172,14 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
   weights) must be constant within a unit. Rows with a missing
   identifier are dropped.
 
+- time_var:
+
+  optional name of a column of `data` with the period of each row (whole
+  numbers, or dates of equally spaced periods), which gives first-order
+  autoregressive errors within the units of `group_var`: one
+  autocorrelation per equation and class (see Details). A unit's periods
+  need not be consecutive.
+
 - missing:
 
   how rows with missing responses are handled: `"drop"` (default) drops
@@ -182,9 +197,11 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
 
   the error distribution within each class: `"normal"` (default), `"cn"`
   (contaminated normal: a proportion `alpha` of rows with covariance
-  inflated by `eta`) or `"t"` (multivariate t with `df` degrees of
-  freedom). The tail parameters are estimated for each class; see
-  Details. Not available with random parameters.
+  inflated by `eta`), `"t"` (multivariate t with `df` degrees of
+  freedom), `"sn"` (skew-normal, with a skewness vector `delta` per
+  class) or `"st"` (skew-t, with `delta` and `df`). The tail and
+  skewness parameters are estimated for each class; see Details. Not
+  available with random parameters.
 
 - cw_formula:
 
@@ -292,6 +309,20 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
   `t2()` terms have one per margin. When `restrictions` involve a
   smooth's coefficients, the smoothing parameters must be given.
 
+- penalty:
+
+  an L1 penalty on the regression coefficients of the classes, for
+  variable selection within classes: `"none"` (default), `"lasso"` or
+  `"adaptive"` (adaptive lasso). Intercepts, smooth terms and
+  coefficients in `restrictions` are not penalized. See Details.
+
+- lambda:
+
+  the penalty level with `penalty`: `NULL` (default) chooses it by BIC
+  over a grid of `n_lambda` values
+  ([`lcsur_control()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur_control.md));
+  one value fixes it, and several are a grid searched by BIC.
+
 - n_starts:
 
   number of starts (used with more than one class). The starts cycle
@@ -328,9 +359,9 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
   robust to dependence within units), `"cluster"` (cluster-robust with
   the clusters in `cluster`, which must contain whole units;
   `"clustered"` is accepted as an alias), `"boot"` (nonparametric
-  bootstrap of units; not available with smooth terms) or `"none"`.
-  Giving `cluster` without `stderr` selects `"cluster"`. With smooth
-  terms, `"normal"`, `"robust"` and `"cluster"` use the Bayesian
+  bootstrap of units; not available with smooth terms or `penalty`) or
+  `"none"`. Giving `cluster` without `stderr` selects `"cluster"`. With
+  smooth terms, `"normal"`, `"robust"` and `"cluster"` use the Bayesian
   covariance of the penalized fit (see Details).
 
 - cluster:
@@ -371,7 +402,13 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
 An object of class `c("lcsur", "fsur")`: a list with `call`, `formula`,
 `coefficients` (natural scale), `vcov`, `loglik`, `nobs` (the number of
 independent units), `df`, `AIC`, `BIC`, `ICL`, `entropy`,
-`relative_entropy`, `class_sizes`, `converged` (`TRUE` when ECM or the
+`relative_entropy`, `class_sizes`, `lasso` (with `penalty`, else `NULL`:
+the `penalty`, `lambda`, whether it was `chosen` by BIC or fixed, the
+penalty `weights`, the names of the `penalized` coefficients and of
+those set to `zero`, and the `path`, one row per value of lambda with
+its `loglik`, `df`, number of `nonzero` penalized coefficients, `BIC`,
+the `start` of the fit kept (`"unpenalized"` or `"zero"`), ECM `status`
+and whether it was `selected`), `converged` (`TRUE` when ECM or the
 polishing converged and the largest absolute element of the final
 gradient is at most 1e-4), `vcov_type`, and `model`, which holds the
 internal parameters (`theta`, `vcov_theta`, `map`), `Sigma`, `beta`,
@@ -404,7 +441,7 @@ belongs to one class: \$\$\ell(\theta) = \sum_g w_g \log \sum_k
 \pi\_{gk} \prod\_{t \in g} \phi_M(y\_{gt}; X\_{gtk}\beta_k,
 \Sigma_k),\$\$ where \\\Sigma_k\\ is the covariance of the equations
 within a row. The errors of different rows of a unit are independent
-given its class (there is no serial correlation within a class); the
+given its class unless `time_var` is given (see below); without it, the
 class is the only source of dependence between the rows of a unit. With
 one class it is the Gaussian SUR likelihood, maximized by alternating
 generalized least squares for the coefficients and the residual
@@ -528,6 +565,37 @@ covariances are \\(1 - \alpha_k + \alpha_k \eta_k) \Sigma_k\\ or \\\nu_k
 contaminated normal classes, `predict(type = "outlier")` gives each
 row's posterior probability of contamination.
 
+Skewed classes (`family = "sn"` or `"st"`) use the restricted
+multivariate skew-normal and skew-t distributions (Azzalini and Dalla
+Valle 1996; Azzalini and Capitanio 2003) in the form of Pyne et al.
+(2009) : the errors of a row in class \\k\\ are \\\delta_k \|U_0\| +
+U_1\\, \\U_0\\ standard normal and \\U_1 \sim N(0, \Sigma_k)\\, both
+divided by \\\sqrt{w}\\, \\w \sim \mathrm{Gamma}(\nu_k/2, \nu_k/2)\\,
+for the skew-t. The skewness vector \\\delta_k\\
+(`Component<k>:delta:<eq>`, one element per equation) is unrestricted,
+and \\\delta_k = 0\\ gives the normal or t class. The regression
+coefficients give the location, not the mean: the class mean is the
+location plus \\\kappa \delta_k\\, with \\\kappa = \sqrt{2/\pi}\\
+(skew-normal) or \\\sqrt{\nu/\pi}\\\Gamma((\nu-1)/2)/\Gamma(\nu/2)\\
+(skew-t, \\\nu \> 1\\), and
+[`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
+[`predict()`](https://rdrr.io/r/stats/predict.html) give the means.
+\\\Sigma_k\\ (printed as the scale matrix) is the covariance of \\U_1\\;
+the error covariance is \\\Sigma_k + (1 - 2/\pi)\delta_k\delta_k'\\
+(skew-normal) or \\\nu/(\nu-2)(\Sigma_k + \delta_k\delta_k') - \kappa^2
+\delta_k\delta_k'\\ (skew-t). The E-step adds, for each row and class,
+the conditional moments of the latent \\\|U_0\|\\ (and \\w\\) in closed
+form (Lin 2009, 2010; Lee and McLachlan 2014) ; the coefficient step is
+generalized least squares on the responses less the expected skew part,
+\\\delta_k\\ and \\\Sigma_k\\ have closed forms (any `covariance`
+structure applies to \\\Sigma_k\\) and \\\nu_k\\ a one-dimensional step
+on the log-likelihood. The skewness starts from the third moments of
+each class's residuals (\\\delta = 0\\ is a stationary point of the
+algorithm). The information about \\\delta_k\\ is singular at \\\delta_k
+= 0\\, so its standard errors are unreliable for nearly symmetric
+classes. Skewed classes are not available with `missing = "mar"`, and
+`residuals(type = "quantile")` is not available for them.
+
 The eigen-decomposition families (Celeux and Govaert 1995) write each
 error covariance as \\\Sigma_k = \lambda_k D_k A_k D_k'\\, with volume
 \\\lambda_k = \|\Sigma_k\|^{1/M}\\, orientation \\D_k\\ (orthogonal) and
@@ -585,6 +653,73 @@ evaluates the smooths with confidence bands. Smooth terms are not
 available in the membership, `cw_formula`, `rpar_formula` or
 `het_var_formula` formulas.
 
+With `penalty`, the estimates maximize \\\ell(\theta) - \lambda \sum_j
+w_j \|\beta_j\|\\ over the penalized coefficients: every regression
+coefficient of the classes except the intercepts, smooth terms and
+coefficients in `restrictions` (a shared coefficient is penalized once).
+The lasso (Tibshirani 1996) uses \\w_j\\ the standard deviation of the
+regressor, which penalizes the coefficients of standardized regressors
+equally; the adaptive lasso (Zou 2006) uses \\w_j = 1/\|\hat\beta_j\|\\,
+with \\\hat\beta\\ the unpenalized estimates, so that large coefficients
+are penalized less. Penalized mixtures of regressions with this
+objective are those of Khalili and Chen (2007) and Städler et al. (2010)
+. The unpenalized model is fitted first (with the starts); then the
+regression step of ECM maximizes the penalized expected complete-data
+log-likelihood exactly by coordinate descent with soft-thresholding
+(Friedman et al. 2010) , so that coefficients are set exactly to zero
+and each iteration still increases the penalized log-likelihood, and
+polishing maximizes it over the nonzero coefficients. With
+`lambda = NULL`, the penalty runs over `n_lambda` values spaced evenly
+on the log scale from `lambda_min_ratio` times \\\lambda\_{max}\\ up to
+\\\lambda\_{max}\\, the smallest value at which the fit with every
+penalized coefficient at zero is a maximum. The penalized log-likelihood
+is not concave (the covariances and the classes are estimated with the
+coefficients), so the path is fitted from both ends, each fit started
+from its neighbor (upward from the unpenalized fit, downward from the
+fit with every penalized coefficient at zero), and the better of the two
+is kept at each value. When the lowest BIC is at \\\lambda\_{max}\\ with
+nonzero coefficients, the grid is extended upward with the same spacing
+until the BIC increases or every penalized coefficient is zero. The fit
+with the lowest BIC is kept, with degrees of freedom the number of
+parameters minus the coefficients set to zero. The same two starts are
+used for each value of a given `lambda`. The path is in `lasso$path` of
+the result (with smooth terms, its `df` counts every basis coefficient,
+so its BIC differs from that of the fit, which uses effective degrees of
+freedom). Standard errors (`"normal"`, `"robust"` or `"cluster"`) are
+those of the nonzero coefficients given the selected set, from the
+observed information of the parameters other than the zeros; they ignore
+the selection, and the zeros have none. The membership logit,
+covariances and other parameters are not penalized. `penalty` needs
+`algorithm = "ecm"` and is not available with lognormal or gamma random
+parameters.
+
+With `time_var`, the errors of a unit follow a first-order
+autoregression within its class, one autocorrelation per equation: \\e_t
+= \Phi_k e\_{t-1} + v_t\\ with \\\Phi_k = \mathrm{diag}(\rho\_{k1},
+\ldots, \rho\_{kM})\\, \\\|\rho\_{km}\| \< 1\\, and innovations \\v_t
+\sim N(0, \Sigma_k)\\, so \\\Sigma_k\\ (reported as the class's
+covariance) is the covariance of the innovations and the errors are
+stationary, with covariance \\\Gamma_k\[i, j\] = \Sigma_k\[i, j\] / (1 -
+\rho\_{ki}\rho\_{kj})\\. The likelihood of a unit is exact, with its
+first observed period drawn from the stationary distribution (Beach and
+MacKinnon 1978; Parks 1967) : a period \\h\\ periods after the unit's
+previous observed one contributes the density of \\e_t - \Phi_k^h
+e\_{t-h}\\, normal with covariance \\\Sigma_k\[i, j\] (1 -
+(\rho\_{ki}\rho\_{kj})^h) / (1 - \rho\_{ki}\rho\_{kj})\\ (\\\Sigma_k\\
+for consecutive periods), so the periods need not be consecutive. The
+regression step of ECM is generalized least squares on the
+quasi-differenced data \\y_t - \rho^h y\_{t-h}\\, and the covariances
+and autocorrelations are updated together by a few BFGS iterations on
+the expected complete-data log-likelihood (a generalized EM step).
+Internally \\\rho = \tanh(\cdot)\\ of `Component<k>:atanhRho:<eq>`;
+[`coef()`](https://rdrr.io/r/stats/coef.html) reports
+`Component<k>:rho:<eq>`. Serial correlation needs `group_var`, the
+normal family, `missing = "drop"`, no random parameters and one of the
+covariance structures `"unrestricted"`, `"equal"`, `"diagonal"` and
+`"diagonal_equal"`; bootstrap standard errors are not available. The row
+densities of `predict(type = "density")` (each row on its own) use the
+stationary covariance \\\Gamma_k\\.
+
 Cluster-weighted covariates (`cw_formula`) get a normal distribution in
 each class, \\x_i \sim N(\mu_k, \Psi_k)\\, so the likelihood is that of
 the responses and these covariates jointly, \$\$\ell(\theta) = \sum_i
@@ -608,6 +743,22 @@ those of a model without `cw_formula`.
 
 ## References
 
+Azzalini A, Capitanio A (2003). “Distributions generated by perturbation
+of symmetry with emphasis on a multivariate skew *t*-distribution.”
+*Journal of the Royal Statistical Society: Series B (Statistical
+Methodology)*, **65**(2), 367–389.
+[doi:10.1111/1467-9868.00391](https://doi.org/10.1111/1467-9868.00391)
+.  
+  
+Azzalini A, Dalla Valle A (1996). “The multivariate skew-normal
+distribution.” *Biometrika*, **83**(4), 715–726.
+[doi:10.1093/biomet/83.4.715](https://doi.org/10.1093/biomet/83.4.715)
+.  
+  
+Beach CM, MacKinnon JG (1978). “A maximum likelihood procedure for
+regression with autocorrelated errors.” *Econometrica*, **46**(1),
+51–58. [doi:10.2307/1913644](https://doi.org/10.2307/1913644) .  
+  
 Bhat CR (2001). “Quasi-random maximum simulated likelihood estimation of
 the mixed multinomial logit model.” *Transportation Research Part B:
 Methodological*, **35**(7), 677–693.
@@ -650,6 +801,11 @@ cluster-weighted models based on seemingly unrelated linear regression.”
 [doi:10.1016/j.csda.2022.107451](https://doi.org/10.1016/j.csda.2022.107451)
 .  
   
+Friedman J, Hastie T, Tibshirani R (2010). “Regularization paths for
+generalized linear models via coordinate descent.” *Journal of
+Statistical Software*, **33**(1), 1–22.
+[doi:10.18637/jss.v033.i01](https://doi.org/10.18637/jss.v033.i01) .  
+  
 Galimberti G, Soffritti G (2020). “Seemingly unrelated clusterwise
 linear regression.” *Advances in Data Analysis and Classification*,
 **14**(2), 235–260.
@@ -666,9 +822,32 @@ Applications*, **13**(2), 151–166.
 [doi:10.1007/s10260-004-0092-4](https://doi.org/10.1007/s10260-004-0092-4)
 .  
   
+Khalili A, Chen J (2007). “Variable selection in finite mixture of
+regression models.” *Journal of the American Statistical Association*,
+**102**(479), 1025–1038.
+[doi:10.1198/016214507000000590](https://doi.org/10.1198/016214507000000590)
+.  
+  
 Laird NM, Ware JH (1982). “Random-effects models for longitudinal data.”
 *Biometrics*, **38**(4), 963–974.
 [doi:10.2307/2529876](https://doi.org/10.2307/2529876) .  
+  
+Lee S, McLachlan GJ (2014). “Finite mixtures of multivariate skew
+*t*-distributions: some recent and new results.” *Statistics and
+Computing*, **24**(2), 181–202.
+[doi:10.1007/s11222-012-9362-4](https://doi.org/10.1007/s11222-012-9362-4)
+.  
+  
+Lin T (2009). “Maximum likelihood estimation for multivariate skew
+normal mixture models.” *Journal of Multivariate Analysis*, **100**(2),
+257–265.
+[doi:10.1016/j.jmva.2008.04.010](https://doi.org/10.1016/j.jmva.2008.04.010)
+.  
+  
+Lin T (2010). “Robust mixture modeling using multivariate skew *t*
+distributions.” *Statistics and Computing*, **20**(3), 343–356.
+[doi:10.1007/s11222-009-9128-9](https://doi.org/10.1007/s11222-009-9128-9)
+.  
   
 Mazza A, Punzo A (2020). “Mixtures of multivariate contaminated normal
 regression models.” *Statistical Papers*, **61**(2), 787–822.
@@ -678,6 +857,13 @@ regression models.” *Statistical Papers*, **61**(2), 787–822.
 Meng X, Rubin DB (1993). “Maximum likelihood estimation via the ECM
 algorithm: A general framework.” *Biometrika*, **80**(2), 267–278.
 [doi:10.1093/biomet/80.2.267](https://doi.org/10.1093/biomet/80.2.267)
+.  
+  
+Parks RW (1967). “Efficient estimation of a system of regression
+equations when disturbances are both serially and contemporaneously
+correlated.” *Journal of the American Statistical Association*,
+**62**(318), 500–509.
+[doi:10.1080/01621459.1967.10482923](https://doi.org/10.1080/01621459.1967.10482923)
 .  
   
 Peel D, McLachlan GJ (2000). “Robust mixture modelling using the t
@@ -697,10 +883,28 @@ Classification*, **41**(3), 533–567.
 [doi:10.1007/s00357-023-09458-8](https://doi.org/10.1007/s00357-023-09458-8)
 .  
   
+Pyne S, Hu X, Wang K, Rossin E, Lin T, Maier LM, Baecher-Allan C,
+McLachlan GJ, Tamayo P, Hafler DA, De Jager PL, Mesirov JP (2009).
+“Automated high-dimensional flow cytometric data analysis.” *Proceedings
+of the National Academy of Sciences*, **106**(21), 8519–8524.
+[doi:10.1073/pnas.0903028106](https://doi.org/10.1073/pnas.0903028106)
+.  
+  
 Self SG, Liang K (1987). “Asymptotic properties of maximum likelihood
 estimators and likelihood ratio tests under nonstandard conditions.”
 *Journal of the American Statistical Association*, **82**(398), 605–610.
 [doi:10.2307/2289471](https://doi.org/10.2307/2289471) .  
+  
+Städler N, Bühlmann P, van de Geer S (2010). “\\\ell_1\\-penalization
+for mixture regression models.” *TEST*, **19**(2), 209–256.
+[doi:10.1007/s11749-010-0197-z](https://doi.org/10.1007/s11749-010-0197-z)
+.  
+  
+Tibshirani R (1996). “Regression shrinkage and selection via the lasso.”
+*Journal of the Royal Statistical Society: Series B (Methodological)*,
+**58**(1), 267–288.
+[doi:10.1111/j.2517-6161.1996.tb02080.x](https://doi.org/10.1111/j.2517-6161.1996.tb02080.x)
+.  
   
 Train KE (2009). *Discrete Choice Methods with Simulation*, 2 edition.
 Cambridge University Press, Cambridge.
@@ -724,6 +928,11 @@ Zellner A (1962). “An efficient method of estimating seemingly unrelated
 regressions and tests for aggregation bias.” *Journal of the American
 Statistical Association*, **57**(298), 348–368.
 [doi:10.1080/01621459.1962.10480664](https://doi.org/10.1080/01621459.1962.10480664)
+.  
+  
+Zou H (2006). “The adaptive lasso and its oracle properties.” *Journal
+of the American Statistical Association*, **101**(476), 1418–1429.
+[doi:10.1198/016214506000000735](https://doi.org/10.1198/016214506000000735)
 .
 
 ## See also
@@ -731,6 +940,7 @@ Statistical Association*, **57**(298), 348–368.
 [`lcsur_control()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur_control.md),
 [`coef.fsur()`](https://jwood-iastate.github.io/flexSUR/reference/fsur-methods.md),
 [`vcov.fsur()`](https://jwood-iastate.github.io/flexSUR/reference/fsur-methods.md),
+[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md),
 [`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md),
 [`check_draws()`](https://jwood-iastate.github.io/flexSUR/reference/check_draws.md)
 

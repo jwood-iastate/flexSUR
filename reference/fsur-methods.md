@@ -38,8 +38,10 @@ sigma(object, type = c("covariance", "correlation"), ...)
 
   which parameters: `"all"` (default), `"regression"`, `"membership"`,
   `"covariance"`, `"rpar"` (random-parameter scales), `"hetvar"`
-  (heterogeneity in those scales) or `"tail"` (tail parameters, with
-  `family = "cn"` or `"t"`).
+  (heterogeneity in those scales), `"tail"` (tail parameters, with
+  `family = "cn"`, `"t"` or `"st"`), `"cw"` (cluster-weighted
+  covariates), `"ar"` (autocorrelations, with `time_var`) or `"skew"`
+  (skewness, with `family = "sn"` or `"st"`).
 
 - ...:
 
@@ -90,7 +92,8 @@ which are their own natural scale, and the coefficients of the
 heterogeneity in those scales (`Component<k>:HetVar:<column>`, with
 `het_var_formula`), or the tail parameters of heavy-tailed classes
 (`Component<k>:alpha` and `Component<k>:eta` with `family = "cn"`,
-`Component<k>:df` with `family = "t"`).
+`Component<k>:df` with `family = "t"`), or the autocorrelations of the
+errors (`Component<k>:rho:<eq>`, with `time_var`).
 [`vcov()`](https://rdrr.io/r/stats/vcov.html) matches
 [`coef()`](https://rdrr.io/r/stats/coef.html); the covariance parameters
 are estimated on the log-Cholesky scale, and their covariances come from
@@ -139,7 +142,7 @@ vcov(fit, type = "robust")
 #> Component1:log_miles:driver                             1.246135e-02
 #> Component1:log_minutes:(Intercept)                      1.334327e-04
 #> Component1:log_minutes:worker                          -4.430171e-05
-#> Component1:Sigma:log_miles:log_miles                   -1.110353e-05
+#> Component1:Sigma:log_miles:log_miles                   -1.110355e-05
 #> Component1:Sigma:log_miles:log_minutes                 -3.269484e-04
 #> Component1:Sigma:log_minutes:log_minutes                8.028708e-05
 #>                                          Component1:log_minutes:(Intercept)
@@ -163,7 +166,7 @@ vcov(fit, type = "robust")
 #>                                          Component1:Sigma:log_miles:log_miles
 #> Component1:log_miles:(Intercept)                                -4.951178e-04
 #> Component1:log_miles:worker                                     -5.152084e-05
-#> Component1:log_miles:driver                                     -1.110353e-05
+#> Component1:log_miles:driver                                     -1.110355e-05
 #> Component1:log_minutes:(Intercept)                              -4.892571e-05
 #> Component1:log_minutes:worker                                   -1.155059e-04
 #> Component1:Sigma:log_miles:log_miles                             3.734542e-03

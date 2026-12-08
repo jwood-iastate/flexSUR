@@ -66,11 +66,12 @@ data with the columns described above.
 [`tidy()`](https://generics.r-lib.org/reference/tidy.html) gives one row
 per parameter of [`coef()`](https://rdrr.io/r/stats/coef.html), with its
 block (`"regression"`, `"membership"`, `"covariance"`, `"rpar"`,
-`"hetvar"`, `"tail"` or `"cw"`), class (the class label; `"Common"` for
-covariance parameters shared by all classes and `"Shared"` for shared
-coefficients or scales) and equation. The scales of random parameters
-and the tail parameters of heavy-tailed classes have no test statistic
-(their null values are on the boundary of the parameter space).
+`"hetvar"`, `"tail"`, `"cw"`, `"ar"` or `"skew"`), class (the class
+label; `"Common"` for covariance parameters shared by all classes and
+`"Shared"` for shared coefficients or scales) and equation. The scales
+of random parameters and the tail parameters of heavy-tailed classes
+have no test statistic (their null values are on the boundary of the
+parameter space).
 
 [`augment()`](https://generics.r-lib.org/reference/augment.html) adds to
 the data, for each equation, the fitted mixture mean (`.fitted_<eq>`)

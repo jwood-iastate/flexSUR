@@ -41,16 +41,18 @@ print(x, digits = max(3L, getOption("digits") - 3L), ...)
 `summary.fsur`, a list with `call`, `coefficients` (a data frame with
 one row per parameter: `term`, `block`, `component`, `equation`,
 `variable`, `estimate`, `std.error`, `statistic`, `p.value`, `shared`,
-`dependent`), `rows` (the rows of each class's equation tables),
-`classes` (the class sizes and flags), `Sigma` and `correlation` (lists
-by class), `fit` (log-likelihood, df, AIC, BIC, ICL, entropy, relative
-entropy, number of units), `starts` (number of starts and how many
-reached the best log-likelihood), `rpar` (the
+`dependent`, `zero` (set to zero by `penalty`, with no standard error)),
+`rows` (the rows of each class's equation tables), `classes` (the class
+sizes and flags), `Sigma` and `correlation` (lists by class), `fit`
+(log-likelihood, df, AIC, BIC, ICL, entropy, relative entropy, number of
+units), `starts` (number of starts and how many reached the best
+log-likelihood), `rpar` (the
 [`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
-of a model with random parameters, else `NULL`) and `rpar_info`,
-`warnings`, `vcov_type`, `converged`, `reference` and the specification
-(`spec`). [`print()`](https://rdrr.io/r/base/print.html) returns `x`
-invisibly.
+of a model with random parameters, else `NULL`) and `rpar_info`, `lasso`
+(with `penalty`: the penalty, `lambda`, how it was chosen, the penalized
+coefficients, those set to zero and the path), `warnings`, `vcov_type`,
+`converged`, `reference` and the specification (`spec`).
+[`print()`](https://rdrr.io/r/base/print.html) returns `x` invisibly.
 
 ## Details
 

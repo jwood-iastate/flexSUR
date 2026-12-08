@@ -2,6 +2,131 @@
 
 ## flexSUR 0.0.0.9000
 
+### Phase 11 (group 3): skewed classes and time-varying effects
+
+- New `family = "sn"` (skew-normal) and `"st"` (skew-t) in
+  [`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md):
+  restricted multivariate skew errors in each class (Azzalini and Dalla
+  Valle 1996; Azzalini and Capitanio 2003), in the form of Pyne et al.
+  (2009), with one skewness vector per class (`Component<k>:delta:<eq>`,
+  block `"skew"` of [`coef()`](https://rdrr.io/r/stats/coef.html) and
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html)) and, for the skew-t,
+  one degrees of freedom per class. The regression coefficients are
+  those of the location;
+  [`fitted()`](https://rdrr.io/r/stats/fitted.values.html),
+  [`predict()`](https://rdrr.io/r/stats/predict.html) and
+  [`simulate()`](https://rdrr.io/r/stats/simulate.html) use the class
+  means (location plus the skewness shift) and covariances. ECM uses the
+  closed-form conditional expectations of the latent variables (Lin
+  2009, 2010; Lee and McLachlan 2014), with a start for the skewness
+  from the third moments of the residuals (zero skewness is a stationary
+  point of ECM). The log-density is computed with
+  [`lbeta()`](https://rdrr.io/r/base/Special.html) so that it stays
+  accurate at large degrees of freedom. Not available with random
+  parameters or `missing = "mar"`; quantile residuals are not available
+  (use `type = "response"` or `"mahalanobis"`). Tests check the density
+  against numerical integration over the latent variable, zero skewness
+  against the normal and t families, the gradient against numDeriv (also
+  with the diagonal and VVE covariances and a membership model),
+  monotone ECM, the moments against simulated draws, and recovery of the
+  parameters.
+- New [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
+  formula term for time-varying effects (temporal instability), adapted
+  from flexCountReg: `tv(x, time = t)` replaces the coefficient of `x`
+  by one effect per period, in the equation formulas, `class_formula`
+  and the membership formula, with the bases `"step"` (default),
+  `"level"`, `"hinge"` (Shabab et al. 2026) and `"smooth"` (rewritten as
+  the varying-coefficient smooth `s(t, by = x)`; equations only).
+  `tv(1, time = t)` is a time-varying intercept. Columns are named as
+  `x1:year2020` or `x1:year_step2021`. The periods are stored in the
+  terms, so [`predict()`](https://rdrr.io/r/stats/predict.html) on new
+  data uses those of the fit (`new_time = "nearest"` uses the nearest
+  period’s effect for a new period). New
+  [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+  gives the effect in each period, class and equation (and in the
+  membership logit) with delta-method standard errors, and
+  [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+  gives Wald tests that the effects are equal in all periods and in
+  adjacent periods. Tests check fits with
+  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
+  against fits with hand-made basis columns (equations and membership),
+  the equality of the bases, the effects and tests against direct
+  computations, and prediction.
+- [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+  and
+  [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+  are generics. With both flexSUR and flexCountReg attached, the one
+  attached last masks the other’s functions; call
+  `flexCountReg::temporal_effects()` for its models. A formula of
+  flexSUR always uses flexSUR’s
+  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md).
+- Results without
+  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
+  terms or the skewed families are unchanged.
+- The specifying-models vignette has sections on skewed classes and on
+  time-varying effects.
+
+### Phase 11 (group 2): lasso and serial correlation
+
+- New `penalty = "lasso"` or `"adaptive"` and `lambda` in
+  [`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md):
+  an L1 penalty on the regression coefficients of the classes (not the
+  intercepts, smooth terms or coefficients in `restrictions`; a shared
+  coefficient is penalized once), for variable selection within classes
+  (Tibshirani 1996; Zou 2006; Khalili and Chen 2007; Städler, Bühlmann
+  and van de Geer 2010). The lasso weights each coefficient by the
+  standard deviation of its regressor; the adaptive lasso by one over
+  its unpenalized estimate. The regression step of ECM maximizes the
+  penalized expected complete-data log-likelihood exactly by coordinate
+  descent with soft-thresholding (Friedman, Hastie and Tibshirani 2010),
+  so coefficients are exactly zero and ECM stays monotone; polishing
+  works on the nonzero coefficients. `lambda = NULL` fits a grid of
+  `n_lambda` values (new in
+  [`lcsur_control()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur_control.md),
+  with `lambda_min_ratio`) from both ends, the unpenalized fit and the
+  fit with every penalized coefficient at zero, because the penalized
+  likelihood is not concave. It keeps the better fit at each value and
+  selects the lowest BIC (df = the parameters minus the zeros),
+  extending the grid upward when the lowest BIC is at its top. The path
+  is stored in `lasso$path`. Standard errors are those of the nonzero
+  coefficients given the selection;
+  [`summary()`](https://rdrr.io/r/base/summary.html),
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) and
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html) give the zeros no
+  standard error (`NA`; zero rows of
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html)). Not available with
+  `stderr = "boot"`, `algorithm = "direct"`, or lognormal or gamma
+  random parameters.
+- New `time_var` in
+  [`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md):
+  first-order autoregressive errors within the units of `group_var`, one
+  autocorrelation per equation and class (`Component<k>:rho:<eq>`, block
+  `"ar"` of [`coef()`](https://rdrr.io/r/stats/coef.html) and
+  [`vcov()`](https://rdrr.io/r/stats/vcov.html)). The likelihood is
+  exact: the first observed period comes from the stationary
+  distribution (Beach and MacKinnon 1978; Parks 1967), and a gap of h
+  periods uses Phi^h, so periods need not be consecutive. The regression
+  step is GLS on quasi-differenced data; the covariances and
+  autocorrelations take a generalized EM step (BFGS on the expected
+  complete-data log-likelihood with analytic scores). The class
+  covariance is then that of the innovations, and
+  [`summary()`](https://rdrr.io/r/base/summary.html) labels it so and
+  prints the autocorrelations.
+  [`predict()`](https://rdrr.io/r/stats/predict.html),
+  [`class_probs()`](https://jwood-iastate.github.io/flexSUR/reference/class_probs.md)
+  and [`simulate()`](https://rdrr.io/r/stats/simulate.html) follow the
+  serial structure (the row densities of `predict(type = "density")` use
+  the stationary covariance). Available with the normal family,
+  `missing = "drop"`, no random parameters and the four basic covariance
+  structures; not with `stderr = "boot"`. Tests check the likelihood
+  against the normal density of each unit’s whole error vector, the
+  gradient against numDeriv, and one class with one long series against
+  [`stats::arima()`](https://rdrr.io/r/stats/arima.html).
+- Results without `penalty` or `time_var` are unchanged.
+- The specifying-models vignette has sections on serial correlation and
+  on variable selection, and the inference vignette notes that the
+  bootstrap is not available with either.
+
 ### Phase 11 (group 1): parallel starts, EVE and VVE, smooth terms
 
 - `lcsur_control(cores = )` runs the start search (screening runs, then
@@ -50,7 +175,9 @@
     (weighted sums of the normalized matrices, and each matrix), so
     covariances that share axes keep them when their mean has a repeated
     eigenvalue (as `[5, 4; 4, 5]` and `[5, -4; -4, 5]`, which became 5 I
-    in the parameters). The covariance step scores its candidates by the
+    in the parameters), also when they are nearly spherical (near ties
+    of the criterion are settled by the off-diagonal mass left by each
+    candidate). The covariance step scores its candidates by the
     objective at the orientation it returns, also when the iteration
     limit is reached, and keeps the current covariances when neither
     improves on them, so ECM stays monotone. Fits of the test fixtures
@@ -63,7 +190,10 @@
     needs `x`), and
     [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
     evaluates them on a grid of the expression’s range, in a column
-    named `log(x)`.
+    named `log(x)`. The expressions are evaluated in the formula’s
+    environment, so functions from stats (as
+    [`qlogis()`](https://rdrr.io/r/stats/Logistic.html)) or the user’s
+    own work.
   - [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
     passes the level of a factor `by` variable as a factor.
   - Estimated smoothing parameters are refused when `restrictions`
@@ -111,6 +241,11 @@
   particular to flexSUR, and no longer says that contaminated classes
   and cluster-weighted covariates are missing (both were added in Phase
   10); its MoEClust, flexmix and OpenMx comparisons are updated.
+- The README,
+  [`?lcsur`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
+  and the specifying-models vignette now say that per-row outlier
+  probabilities (`predict(type = "outlier")`) exist for contaminated
+  normal classes only, as the code has always required.
 
 ### Real example data
 

@@ -111,7 +111,11 @@ classes of each replicate aligned with those of the fit <span class="citation">(
 <code>"normal"</code>, <code>"robust"</code> and <code>"cluster"</code>
 are built on the Bayesian covariance of the penalized fit, and
 <code>"boot"</code> is not available: the smoothing parameters would
-have to be re-estimated in every replicate.</p>
+have to be re-estimated in every replicate. <code>"boot"</code> is not
+available with <code>penalty</code> (lasso; the standard errors are
+those of the nonzero coefficients given the selection, and the
+coefficients set to zero have none) or with serial correlation
+(<code>time_var</code>) either.</p>
 <p>The other types can also be computed after the fit with
 <code><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov()</a></code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
