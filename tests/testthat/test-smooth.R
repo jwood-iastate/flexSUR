@@ -4,7 +4,7 @@
 # parameter (coefficients and effective degrees of freedom), the ECM is
 # monotone in the penalized log-likelihood, the Fellner-Schall loop
 # converges, prediction on new data, shared smooths and
-# smooth_estimates().
+# smoothest().
 
 sm_data <- function(n = 300, seed = 1) {
   withr::with_seed(seed, {
@@ -156,7 +156,7 @@ test_that("smooths of expressions and factor-by smooths predict and give
                unname(predict(fit)[1:5, ]), tolerance = 1e-10)
   expect_error(predict(fit, newdata = d[1:5, "x2", drop = FALSE]),
                "lacks the variable(s) x1p", fixed = TRUE)
-  se <- smooth_estimates(fit, n = 7, seed = 1)
+  se <- smoothest(fit, n = 7, seed = 1)
   expect_true("log(x1p)" %in% names(se))
   expect_equal(range(se[["log(x1p)"]]), range(log(d$x1p)))
   # The smooth at the grid, against predict() at x1p = exp(grid)
@@ -171,7 +171,7 @@ test_that("smooths of expressions and factor-by smooths predict and give
                    y2 = y2 ~ x2), d, classes = 1, sp = 1, stderr = "none")
   expect_equal(unname(predict(fq, newdata = d[1:5, c("x1q", "x2", "x3")])),
                unname(predict(fq)[1:5, ]), tolerance = 1e-10)
-  sq_est <- smooth_estimates(fq, n = 5, seed = 1)
+  sq_est <- smoothest(fq, n = 5, seed = 1)
   expect_equal(range(sq_est[["qlogis(x1q)"]], na.rm = TRUE),
                range(stats::qlogis(d$x1q)))
   expect_equal(range(sq_est[["sq(x3)"]], na.rm = TRUE), range(sqrt(d$x3)))
@@ -179,7 +179,7 @@ test_that("smooths of expressions and factor-by smooths predict and give
   d$g <- factor(ifelse(d$x3 > 0.5, "a", "b"))
   fit2 <- lcsur(list(y1 = y1 ~ g + s(x1, by = g, k = 5), y2 = y2 ~ x2), d,
                 classes = 1, sp = 1, stderr = "none")
-  se2 <- smooth_estimates(fit2, n = 6, seed = 1)
+  se2 <- smoothest(fit2, n = 6, seed = 1)
   expect_identical(nrow(se2), 12L)
   for (lv in c("a", "b")) {
     s2 <- se2[grepl(paste0("g", lv, "$"), se2$term), ]
@@ -224,13 +224,13 @@ test_that("a shared smooth must have the same basis in every class (fix)", {
     identical(b$class, "Shared"), logical(1))), 1L)
 })
 
-test_that("smooth_estimates() evaluates the smooths with bands", {
+test_that("smoothest() evaluates the smooths with bands", {
   skip_if_not_installed("mgcv")
   d <- sm_data(200)
   fit <- lcsur(y1 ~ x2 + s(x1, k = 6), d, classes = 1, sp = 0.5)
   set.seed(5)
   before <- .Random.seed
-  se <- smooth_estimates(fit, n = 50, nsim = 500, seed = 3)
+  se <- smoothest(fit, n = 50, nsim = 500, seed = 3)
   expect_identical(.Random.seed, before)
   expect_identical(nrow(se), 50L)
   expect_identical(attr(se, "seed"), 3L)
@@ -238,14 +238,14 @@ test_that("smooth_estimates() evaluates the smooths with bands", {
   # Simultaneous bands are wider than pointwise ones
   expect_true(all(se$conf.high.sim - se$conf.low.sim >=
                     se$conf.high - se$conf.low))
-  expect_identical(smooth_estimates(fit, n = 50, nsim = 500, seed = 3), se)
+  expect_identical(smoothest(fit, n = 50, nsim = 500, seed = 3), se)
   # The estimate is the basis times the coefficients
   b <- coef(fit, block = "regression")
   si <- fit$smooth$blocks[[1]]$info
   X <- mgcv::PredictMat(si$smooth, data.frame(x1 = se$x1))
   expect_equal(se$estimate, drop(X %*% b[grepl("s\\(x1\\)", names(b))]),
                ignore_attr = TRUE)
-  expect_error(smooth_estimates(fit, term = "s(x9)"), "matches no smooth")
+  expect_error(smoothest(fit, term = "s(x9)"), "matches no smooth")
   f0 <- lcsur(y1 ~ x1, d, classes = 1)
-  expect_error(smooth_estimates(f0), "no smooth terms")
+  expect_error(smoothest(f0), "no smooth terms")
 })

@@ -1,6 +1,6 @@
 test_that("marginal effects of a one-class model are its coefficients", {
   fit <- lcsur(p8_forms(), lcsur_example, classes = 1, group_var = "id")
-  me <- marginal_effects(fit)
+  me <- eff(fit)
   expect_named(me, c("variable", "equation", "estimate", "std.error",
                      "statistic", "p.value"))
   expect_equal(me$variable, c("x1", "x1", "x2", "x2"))
@@ -22,7 +22,7 @@ test_that("marginal effects through the class probabilities match the
   fit <- p8_fit()
   h <- p8_coef_parts(fit)
   b <- coef(fit)
-  me <- marginal_effects(fit)
+  me <- eff(fit)
   pi1 <- h$prior[, 1]
   gz <- b[["Membership:Component1:z"]]
   dz <- pi1 * (1 - pi1) * gz * (h$mu[[1]] - h$mu[[2]])
@@ -34,7 +34,7 @@ test_that("marginal effects through the class probabilities match the
                ex1, tolerance = 1e-7)
   expect_true(all(me$std.error[me$estimate != 0] > 0))
   # Posterior class probabilities held fixed
-  mp <- marginal_effects(fit, conditioning = "posterior")
+  mp <- eff(fit, conditioning = "posterior")
   expect_equal(mp$estimate[mp$variable == "z"], c(0, 0))
   post <- p8_posterior(fit)
   tau <- post[match(lcsur_example$id, rownames(post)), ]
@@ -43,11 +43,11 @@ test_that("marginal effects through the class probabilities match the
   expect_equal(mp$estimate[mp$variable == "x1" & mp$equation == "y1"],
                ex1p, tolerance = 1e-6)
   # Row effects
-  rows <- marginal_effects(fit, variables = "z", average = FALSE)
+  rows <- eff(fit, variables = "z", average = FALSE)
   expect_named(rows, "z")
   expect_equal(unname(rows$z), unname(dz), tolerance = 1e-6)
   nd <- lcsur_example[1:10, ]
-  expect_equal(marginal_effects(fit, "x1", newdata = nd)$estimate[1],
+  expect_equal(eff(fit, variables = "x1", newdata = nd)$estimate[1],
                mean(pi1[1:10] * b[["Component1:y1:x1"]] +
                       (1 - pi1[1:10]) * b[["Component2:y1:x1"]]),
                tolerance = 1e-7)
@@ -57,11 +57,11 @@ test_that("marginal effects respect transformations and check arguments", {
   fit <- lcsur(list(y1 = y1 ~ x1 + I(x1^2), y2 = y2 ~ x2), lcsur_example,
                classes = 1, group_var = "id")
   b <- coef(fit)
-  me <- marginal_effects(fit, "x1")
+  me <- eff(fit, variables = "x1")
   expect_equal(me$estimate[1], b[["Component1:y1:x1"]] +
                  2 * b[["Component1:y1:I(x1^2)"]] * mean(lcsur_example$x1),
                tolerance = 1e-7)
-  expect_error(marginal_effects(fit, "id"), "variables")
-  expect_error(marginal_effects(fit, "y1"), "variables")
-  expect_error(marginal_effects(fit, eps = -1), "eps")
+  expect_error(eff(fit, variables = "id"), "variables")
+  expect_error(eff(fit, variables = "y1"), "variables")
+  expect_error(eff(fit, eps = -1), "eps")
 })

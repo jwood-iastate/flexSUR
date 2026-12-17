@@ -1,5 +1,5 @@
 # Model comparison: likelihood ratio tests (anova(), sur_test()), the
-# parametric bootstrap LRT (boot_lrt()) and the choice of the number of
+# parametric bootstrap LRT (bootstrap_lrtest()) and the choice of the number of
 # classes (select_classes()) (SPEC 4.5, 6.1, 6.3).
 
 # Refit a model with other arguments and/or data. The call names the data
@@ -54,14 +54,14 @@
 #' one); this is not checked beyond the number of classes, the data and
 #' the degrees of freedom. Models with different numbers of classes are
 #' refused, because the regularity conditions of the test fail; use
-#' [boot_lrt()].
+#' [bootstrap_lrtest()].
 #'
 #' Tests of random against fixed parameters put variances on the boundary
 #' of the parameter space. When the larger model adds one uncorrelated
 #' random-parameter SD, the p-value uses the 50:50 mixture of chi-squared
 #' distributions with 0 and 1 degrees of freedom (Self and Liang 1987;
 #' Stram and Lee 1994). With several variances, or correlated terms, the
-#' naive chi-squared p-value is given and marked conservative; [boot_lrt()]
+#' naive chi-squared p-value is given and marked conservative; [bootstrap_lrtest()]
 #' gives a p-value without these approximations.
 #'
 #' @param object,... fitted models from [lcsur()] or [mixsur()].
@@ -74,7 +74,7 @@
 #' \insertRef{self1987}{flexSUR}
 #'
 #' \insertRef{stram1994}{flexSUR}
-#' @seealso [boot_lrt()], [sur_test()]
+#' @seealso [bootstrap_lrtest()], [sur_test()]
 #' @examples
 #' # Does driver status add to the distance equation?
 #' m1 <- lcsur(list(log_miles ~ worker, log_minutes ~ worker),
@@ -96,7 +96,7 @@ anova.fsur <- function(object, ...) {
   Ks <- vapply(mods, function(x) x$model$spec$K, integer(1))
   if (length(unique(Ks)) > 1L) {
     stop("The models have different numbers of classes (", toString(Ks),
-         "); the likelihood ratio test does not apply. Use boot_lrt() ",
+         "); the likelihood ratio test does not apply. Use bootstrap_lrtest() ",
          "(parametric bootstrap).", call. = FALSE)
   }
   for (x in mods[-1L]) {
@@ -148,7 +148,7 @@ anova.fsur <- function(object, ...) {
     "Likelihood ratio tests of nested LC-SUR models\n",
     if (any(grepl("conservative", ref)))
       paste0("A conservative p-value: random-parameter variances on the ",
-             "boundary; see boot_lrt().\n")),
+             "boundary; see bootstrap_lrtest().\n")),
     class = c("anova", "data.frame"))
 }
 
@@ -229,13 +229,14 @@ sur_test <- function(object) {
 #' variances where [anova.fsur()] is conservative. It refits the models
 #' 2B times, so it is slow.
 #'
-#' @param fit0 the smaller (null) model.
-#' @param fit1 the larger model, fitted to the same data.
+#' @param restricted the smaller (null) model.
+#' @param full the larger model, fitted to the same data.
 #' @param B the number of bootstrap replicates.
 #' @param n_starts starts of each refit (`NULL`: those of the original
 #'   fits).
 #' @param seed the seed (`NULL`: one drawn from the current stream, which
 #'   is left unchanged); recorded in the result.
+#' @param ... not used.
 #' @returns An object of class `"htest"`, also holding the bootstrap
 #'   statistics (`boot`), the number of failed replicates (`failures`) and
 #'   the seed.
@@ -251,12 +252,15 @@ sur_test <- function(object) {
 #' m1 <- lcsur(f, d, classes = 1, group_var = "household")
 #' m2 <- lcsur(f, d, classes = 2, group_var = "household", n_starts = 1,
 #'             seed = 1)
-#' boot_lrt(m1, m2, B = 3, n_starts = 1, seed = 1)
+#' bootstrap_lrtest(m1, m2, B = 3, n_starts = 1, seed = 1)
 #' }
 #' @export
-boot_lrt <- function(fit0, fit1, B = 99L, n_starts = NULL, seed = NULL) {
+bootstrap_lrtest.fsur <- function(restricted, full, B = 99L, seed = NULL,
+                                  n_starts = NULL, ...) {
+  fit0 <- restricted
+  fit1 <- full
   if (!inherits(fit0, "fsur") || !inherits(fit1, "fsur")) {
-    stop("`fit0` and `fit1` must be models fitted by lcsur() or mixsur().",
+    stop("`restricted` and `full` must be models fitted by lcsur() or mixsur().",
          call. = FALSE)
   }
   if (!.fsur_same_data(fit0, fit1)) {
@@ -264,20 +268,20 @@ boot_lrt <- function(fit0, fit1, B = 99L, n_starts = NULL, seed = NULL) {
          "equations).", call. = FALSE)
   }
   if (!(fit1$df > fit0$df)) {
-    stop("`fit1` must have more parameters than `fit0` (the models must be ",
-         "nested, `fit0` the smaller one).", call. = FALSE)
+    stop("`full` must have more parameters than `restricted` (the models must be ",
+         "nested, `restricted` the smaller one).", call. = FALSE)
   }
   B <- .fsur_whole(B, "B", 1)
   if (!is.null(n_starts)) n_starts <- .fsur_whole(n_starts, "n_starts", 1)
   data <- fit0$model$data
   if (is.null(data) || is.null(fit1$model$data)) {
-    stop("boot_lrt() refits the models and needs their data: fit them with ",
+    stop("bootstrap_lrtest() refits the models and needs their data: fit them with ",
          "keep_data = TRUE.", call. = FALSE)
   }
   eqs <- fit0$model$settings$equations
   simple <- vapply(eqs, function(f) is.name(f[[2L]]), logical(1))
   if (!all(simple)) {
-    stop("boot_lrt() replaces the responses by simulated ones, so each ",
+    stop("bootstrap_lrtest() replaces the responses by simulated ones, so each ",
          "equation's response must be a variable of the data (not a ",
          "transformation such as log(y)).", call. = FALSE)
   }
@@ -309,8 +313,8 @@ boot_lrt <- function(fit0, fit1, B = 99L, n_starts = NULL, seed = NULL) {
     statistic = c(LR = lr0), parameter = c(B = sum(ok)),
     p.value = (1 + sum(stat[ok] >= lr0 - 1e-8)) / (sum(ok) + 1),
     method = "Parametric bootstrap likelihood ratio test",
-    data.name = paste(deparse1(substitute(fit0)), "vs",
-                      deparse1(substitute(fit1))),
+    data.name = paste(deparse1(substitute(restricted)), "vs",
+                      deparse1(substitute(full))),
     boot = stat, failures = sum(!ok), seed = seed), class = "htest")
 }
 
@@ -322,7 +326,7 @@ boot_lrt <- function(fit0, fit1, B = 99L, n_starts = NULL, seed = NULL) {
 #' same seed policy for every K). Smaller BIC (and ICL, which also
 #' penalizes overlapping classes) is better; small classes and starts
 #' that rarely reach the best log-likelihood are warning signs.
-#' [boot_lrt()] tests K against K + 1 classes.
+#' [bootstrap_lrtest()] tests K against K + 1 classes.
 #'
 #' @param formula,data as in [lcsur()].
 #' @param classes the numbers of classes to fit.
@@ -340,7 +344,7 @@ boot_lrt <- function(fit0, fit1, B = 99L, n_starts = NULL, seed = NULL) {
 #' \insertRef{biernacki2000}{flexSUR}
 #'
 #' \insertRef{mclachlan2000}{flexSUR}
-#' @seealso [boot_lrt()], [lcsur()]
+#' @seealso [bootstrap_lrtest()], [lcsur()]
 #' @examples
 #' \donttest{
 #' sel <- select_classes(list(log_miles ~ worker + driver + rural,

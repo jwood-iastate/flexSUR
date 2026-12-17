@@ -11,6 +11,24 @@
 * `check_draws()` is now a method of flexCore's generic, re-exported by
   flexSUR; its result also has class `flex_check_draws`.
 
+## Suite function names (CORE-02, SUR-04)
+
+flexSUR now uses the flexverse generics defined in flexCore, re-exported so
+that flexSUR alone is enough. Because flexSUR has not been released, the old
+names are removed without deprecation:
+
+* `marginal_effects()` is now the `eff()` method (`type = "ame"`,
+  `target = "marginal_mean"`); its `random`, `average` and `eps` arguments
+  are unchanged. Note that `eff()` takes `newdata` before `variables`.
+* `smooth_estimates()` is now `smoothest()`.
+* `boot_lrt(fit0, fit1, ...)` is now `bootstrap_lrtest(restricted, full,
+  ...)`.
+* `class_probs()`, `component_probs()`, `temporal_effects()`,
+  `temporal_tests()`, `unit_coefs()` and `rpar_summary()` are methods of
+  the flexCore generics, with the same arguments and results.
+* `tv()` is flexCore's, with class `c("flex_tv", "tv")` instead of
+  `fsur_tv`; its designs are identical.
+
 ## Vignettes and fixes after Phase 11
 
 * New vignette *Error distributions within classes*: the covariance

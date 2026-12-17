@@ -62,7 +62,7 @@ confint(fit, block = "membership")
   50:50 mixture of $\chi^2_0$ and $\chi^2_1$ [@self1987; @stram1994].
 * `sur_test()` tests diagonal error covariance matrices (separate
   regressions within classes).
-* `boot_lrt()` is the parametric bootstrap likelihood ratio test for any
+* `bootstrap_lrtest()` is the parametric bootstrap likelihood ratio test for any
   nested pair, including different numbers of classes [@mclachlan1987].
 * `summary()` tests each smooth term against zero [@wood2013p], and
   `temporal_tests()` tests whether time-varying effects (`tv()` terms)
@@ -155,13 +155,13 @@ head(sims$sim_1)
 
 ## Marginal effects
 
-`marginal_effects()` averages the derivatives of the mixture means with
+`eff()` averages the derivatives of the mixture means with
 respect to each numeric variable. A variable in the membership model
 (here `z`) moves the means through the class probabilities, even though it
 is not in the equations:
 
 ```{r}
-marginal_effects(fit)
+eff(fit)
 ```
 
 With `conditioning = "posterior"` the posterior class probabilities are

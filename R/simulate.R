@@ -130,7 +130,7 @@
 #'   the equations) and one row per row used in the fit, with attributes
 #'   `"seed"` and `"classes"` (the simulated class of each unit, a matrix
 #'   with one column per simulation).
-#' @seealso [sim_lcsur()], [boot_lrt()]
+#' @seealso [sim_lcsur()], [bootstrap_lrtest()]
 #' @examples
 #' fit <- lcsur(list(log_miles ~ worker + driver + rural,
 #'                   log_minutes ~ worker + rail),

@@ -51,13 +51,13 @@ m_sm$smooth$table[, c("term", "equation", "edf", "lambda", "p.value")]
 
 `summary()` reports each smooth by its EDF and a test that it is zero
 [@wood2013p]. Both shares bend: the EDFs are well above one, and BIC
-prefers the smooth model. `smooth_estimates()` evaluates the smooths on a
+prefers the smooth model. `smoothest()` evaluates the smooths on a
 grid with pointwise and simultaneous confidence bands (the simultaneous
 ones cover the whole curve with the stated probability). The smooths are
 centered, so they show the shape of the effect, not its level:
 
 ```{r, eval = has_mgcv}
-se <- smooth_estimates(m_sm, term = "s(log_exp)", n = 50, seed = 1)
+se <- smoothest(m_sm, term = "s(log_exp)", n = 50, seed = 1)
 food <- se[se$equation == "w_food", ]
 plot(food$log_exp, food$estimate, type = "l",
      ylim = range(food$conf.low.sim, food$conf.high.sim),
@@ -218,7 +218,7 @@ Some notes on time-varying effects:
   first-period column would duplicate it.
 * `temporal_effects()` summarizes `tv()` terms on their own. For an
   interaction, write the product inside `tv()`, as `tv(x * z, time = t)`.
-* `marginal_effects()` leaves out the time variables of `tv()` terms,
+* `eff()` leaves out the time variables of `tv()` terms,
   because the effects change in steps between periods; the period effects
   are what `temporal_effects()` reports.
 

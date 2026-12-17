@@ -26,14 +26,14 @@ The models must be nested (the smaller one a restriction of the larger
 one); this is not checked beyond the number of classes, the data and
 the degrees of freedom. Models with different numbers of classes are
 refused, because the regularity conditions of the test fail; use
-\code{\link[=boot_lrt]{boot_lrt()}}.
+\code{\link[=bootstrap_lrtest]{bootstrap_lrtest()}}.
 
 Tests of random against fixed parameters put variances on the boundary
 of the parameter space. When the larger model adds one uncorrelated
 random-parameter SD, the p-value uses the 50:50 mixture of chi-squared
 distributions with 0 and 1 degrees of freedom (Self and Liang 1987;
 Stram and Lee 1994). With several variances, or correlated terms, the
-naive chi-squared p-value is given and marked conservative; \code{\link[=boot_lrt]{boot_lrt()}}
+naive chi-squared p-value is given and marked conservative; \code{\link[=bootstrap_lrtest]{bootstrap_lrtest()}}
 gives a p-value without these approximations.
 }
 \examples{
@@ -50,5 +50,5 @@ anova(m1, m2)
 \insertRef{stram1994}{flexSUR}
 }
 \seealso{
-\code{\link[=boot_lrt]{boot_lrt()}}, \code{\link[=sur_test]{sur_test()}}
+\code{\link[=bootstrap_lrtest]{bootstrap_lrtest()}}, \code{\link[=sur_test]{sur_test()}}
 }

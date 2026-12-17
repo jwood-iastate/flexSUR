@@ -670,6 +670,7 @@ predict.fsur <- function(object, newdata = NULL,
 #' or in `history` (rows of the same units, matched by `group_var`).
 #'
 #' @inheritParams predict.fsur
+#' @param ... not used.
 #' @returns A matrix with one row per unit (named by the unit identifiers
 #'   with `group_var`) and one column per class.
 #' @seealso [predict.fsur()]
@@ -681,9 +682,9 @@ predict.fsur <- function(object, newdata = NULL,
 #' head(class_probs(fit))
 #' head(class_probs(fit, conditioning = "posterior"))
 #' @export
-class_probs <- function(object, newdata = NULL,
-                        conditioning = c("prior", "posterior"),
-                        history = NULL) {
+class_probs.fsur <- function(object, newdata = NULL,
+                             conditioning = c("prior", "posterior"),
+                             history = NULL, ...) {
   conditioning <- match.arg(conditioning)
   m <- object$model
   if (is.null(newdata) && is.null(history) &&
@@ -698,14 +699,6 @@ class_probs <- function(object, newdata = NULL,
   colnames(out) <- m$spec$labels
   if (isTRUE(ps$prob$panel)) rownames(out) <- ps$prob$unit_ids
   out
-}
-
-#' @rdname class_probs
-#' @export
-component_probs <- function(object, newdata = NULL,
-                            conditioning = c("prior", "posterior"),
-                            history = NULL) {
-  class_probs(object, newdata, conditioning, history)
 }
 
 #' Fitted values and residuals of LC-SUR models
@@ -932,6 +925,9 @@ residuals.fsur <- function(object,
 #' @inheritParams predict.fsur
 #' @param newdata a data frame with the responses (and `group_var`), or
 #'   `NULL` for the data of the fit.
+#' @param history not used: the responses in `newdata` condition the
+#'   unit coefficients.
+#' @param ... not used.
 #' @returns A data frame with one row per unit, class (`"Overall"` and
 #'   the class labels) and coefficient: `unit`, `class`, `equation`,
 #'   `term`, `estimate`, `std.dev` and `posterior` (the unit's posterior
@@ -949,7 +945,11 @@ residuals.fsur <- function(object,
 #' uc <- unit_coefs(fit)
 #' head(uc[uc$term == "log_exp", ])
 #' @export
-unit_coefs <- function(object, newdata = NULL) {
+unit_coefs.fsur <- function(object, newdata = NULL, history = NULL, ...) {
+  if (!is.null(history)) {
+    stop("unit_coefs() for flexSUR models conditions on the responses in ",
+         "`newdata`; `history` is not used.", call. = FALSE)
+  }
   m <- object$model
   theta <- m$theta
   pp <- .fsur_new_problem(object, newdata, responses = TRUE)$prob

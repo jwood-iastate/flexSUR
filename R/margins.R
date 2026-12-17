@@ -43,6 +43,10 @@
 #' `random = "conditional"`. Standard errors of the average effects use the
 #' delta method with the covariance of the fit.
 #'
+#' This is flexSUR's method of the suite generic [flexCore::eff()]. It gives
+#' average marginal effects on the marginal mean (`type = "ame"`,
+#' `target = "marginal_mean"`); other types and targets are refused.
+#'
 #' @inheritParams predict.fsur
 #' @param variables the names of numeric variables (default: all numeric
 #'   variables of the equations and membership formulas, except the time
@@ -53,6 +57,15 @@
 #' @param average logical; average the effects over the rows (default), or
 #'   return the effect of every row.
 #' @param eps the relative step of the central differences.
+#' @param type the effect: only `"ame"` (derivatives of the mean).
+#' @param target the prediction target: only `"marginal_mean"`.
+#' @param indicator not used (indicator variables are differentiated like
+#'   other numeric variables).
+#' @param uncertainty `"delta"` (default) for delta-method standard errors,
+#'   or `"none"`.
+#' @param level not used (no intervals are returned).
+#' @param by not supported; must be `NULL`.
+#' @param ... not used.
 #' @returns With `average = TRUE`, a data frame with one row per variable
 #'   and equation: `variable`, `equation`, `estimate`, `std.error`,
 #'   `statistic` and `p.value`. With `average = FALSE`, a list with one
@@ -63,12 +76,25 @@
 #'                   log_minutes ~ worker + rail),
 #'              nhts_travel, classes = 2, membership = ~ hh_vehicles,
 #'              group_var = "household", n_starts = 2, seed = 1)
-#' marginal_effects(fit)
+#' eff(fit)
 #' @export
-marginal_effects <- function(object, variables = NULL, newdata = NULL,
-                             conditioning = c("prior", "posterior"),
-                             random = c("marginal", "conditional"),
-                             average = TRUE, eps = 1e-4) {
+eff.fsur <- function(object, newdata = NULL, variables = NULL, type = "ame",
+                     target = "marginal_mean", indicator = NULL,
+                     conditioning = c("prior", "posterior"),
+                     uncertainty = c("delta", "none"), level = 0.95,
+                     by = NULL, random = c("marginal", "conditional"),
+                     average = TRUE, eps = 1e-4, ...) {
+  if (!identical(type, "ame")) {
+    stop("eff() for flexSUR models gives average marginal effects ",
+         "(type = \"ame\") only.", call. = FALSE)
+  }
+  if (!identical(target, "marginal_mean")) {
+    flexCore::abort_unsupported_target(object, target = target)
+  }
+  if (!is.null(by)) {
+    stop("eff() for flexSUR models does not support `by`.", call. = FALSE)
+  }
+  uncertainty <- match.arg(uncertainty)
   conditioning <- match.arg(conditioning)
   random <- match.arg(random)
   .fsur_flag(average, "average")
@@ -77,7 +103,7 @@ marginal_effects <- function(object, variables = NULL, newdata = NULL,
   }
   m <- object$model
   d <- as.data.frame(newdata %||% m$data %||% stop(
-    "marginal_effects() needs the data: give `newdata`, or fit with ",
+    "eff() needs the data: give `newdata`, or fit with ",
     "keep_data = TRUE.", call. = FALSE))
   avail <- .fsur_me_variables(object, d)
   if (is.null(variables)) variables <- avail
@@ -126,8 +152,10 @@ marginal_effects <- function(object, variables = NULL, newdata = NULL,
     E <- eff(theta)
     colnames(E) <- eq
     if (!average) return(.fsur_place(E, base$rows, base$n_data))
-    J <- .fsur_num_jac(function(th) colMeans(eff(th)), theta)
-    se <- sqrt(pmax(rowSums((J %*% m$vcov_theta) * J), 0))
+    se <- if (uncertainty == "none") rep(NA_real_, length(eq)) else {
+      J <- .fsur_num_jac(function(th) colMeans(eff(th)), theta)
+      sqrt(pmax(rowSums((J %*% m$vcov_theta) * J), 0))
+    }
     est <- unname(colMeans(E))
     # No test for an effect that is zero by construction (the variable is
     # not in the equation or the membership model): NA, not 0 / 0

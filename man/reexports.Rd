@@ -4,6 +4,16 @@
 \name{reexports}
 \alias{reexports}
 \alias{check_draws}
+\alias{eff}
+\alias{smoothest}
+\alias{bootstrap_lrtest}
+\alias{class_probs}
+\alias{component_probs}
+\alias{temporal_effects}
+\alias{temporal_tests}
+\alias{unit_coefs}
+\alias{rpar_summary}
+\alias{tv}
 \alias{tidy}
 \alias{glance}
 \alias{augment}
@@ -14,7 +24,7 @@ These objects are imported from other packages. Follow the links
 below to see their documentation.
 
 \describe{
-  \item{flexCore}{\code{\link[flexCore:check_draws]{check_draws()}}}
+  \item{flexCore}{\code{\link[flexCore:bootstrap_lrtest]{bootstrap_lrtest()}}, \code{\link[flexCore:check_draws]{check_draws()}}, \code{\link[flexCore:class_probs]{class_probs()}}, \code{\link[flexCore:component_probs]{component_probs()}}, \code{\link[flexCore:eff]{eff()}}, \code{\link[flexCore:rpar_summary]{rpar_summary()}}, \code{\link[flexCore:smoothest]{smoothest()}}, \code{\link[flexCore:temporal_effects]{temporal_effects()}}, \code{\link[flexCore:temporal_tests]{temporal_tests()}}, \code{\link[flexCore:tv]{tv()}}, \code{\link[flexCore:unit_coefs]{unit_coefs()}}}
 
   \item{generics}{\code{\link[generics:augment]{augment()}}, \code{\link[generics:glance]{glance()}}, \code{\link[generics:tidy]{tidy()}}}
 }}

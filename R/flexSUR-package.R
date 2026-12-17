@@ -17,7 +17,7 @@
 #' likelihood (iterated feasible GLS) or, with `rpar_formula`, a
 #' random-parameters SUR. These one-class fits are the natural baselines for
 #' latent class models, compared with the same tools ([select_classes()],
-#' [boot_lrt()], [stats::BIC()]).
+#' [bootstrap_lrtest()], [stats::BIC()]).
 #'
 #' The package is under development. Its estimation functions are added in
 #' phases; see `NEWS.md` for what is available.

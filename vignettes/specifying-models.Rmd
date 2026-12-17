@@ -267,7 +267,7 @@ described with examples in `vignette("flexible-effects")`:
 * **Smooth terms**: `s()`, `te()`, `ti()` and `t2()` of the mgcv package
   (which must be installed) give penalized smooth functions of regressors,
   with a curve and a smoothing parameter for each class [@wood2017fs].
-  `smooth_estimates()` evaluates them with confidence bands.
+  `smoothest()` evaluates them with confidence bands.
 * **Time-varying effects**: `tv(x, time = t)` gives `x` one effect per
   period of `t`, in the equations, `class_formula` and the membership
   formula (where `tv(1, time = t)` lets the class shares change over

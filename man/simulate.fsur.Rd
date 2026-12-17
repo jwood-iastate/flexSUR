@@ -39,5 +39,5 @@ head(s$sim_1)
 table(attr(s, "classes")[, 1])
 }
 \seealso{
-\code{\link[=sim_lcsur]{sim_lcsur()}}, \code{\link[=boot_lrt]{boot_lrt()}}
+\code{\link[=sim_lcsur]{sim_lcsur()}}, \code{\link[=bootstrap_lrtest]{bootstrap_lrtest()}}
 }

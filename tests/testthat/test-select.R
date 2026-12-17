@@ -78,7 +78,7 @@ test_that("select_classes() compares numbers of classes", {
   expect_equal(coef(s$fits[[2]]), coef(f2))
 })
 
-test_that("boot_lrt() is reproducible and leaves the RNG alone", {
+test_that("bootstrap_lrtest() is reproducible and leaves the RNG alone", {
   skip_on_cran()
   f0 <- lcsur(p8_forms(), lcsur_example, classes = 2, membership = ~ z,
               group_var = "id", n_starts = 1, seed = 1)
@@ -87,13 +87,13 @@ test_that("boot_lrt() is reproducible and leaves the RNG alone", {
               n_starts = 1, seed = 1)
   set.seed(1)
   before <- .Random.seed
-  b <- boot_lrt(f0, f1, B = 5, seed = 2)
+  b <- bootstrap_lrtest(f0, f1, B = 5, seed = 2)
   expect_identical(.Random.seed, before)
   expect_s3_class(b, "htest")
   expect_length(b$boot, 5L)
   expect_true(all(b$boot >= -1e-6))
   expect_equal(unname(b$statistic), 2 * (f1$loglik - f0$loglik))
   expect_equal(b$p.value, (1 + sum(b$boot >= b$statistic - 1e-8)) / 6)
-  expect_identical(boot_lrt(f0, f1, B = 5, seed = 2)$boot, b$boot)
-  expect_error(boot_lrt(f1, f0, B = 5), "nested|parameters")
+  expect_identical(bootstrap_lrtest(f0, f1, B = 5, seed = 2)$boot, b$boot)
+  expect_error(bootstrap_lrtest(f1, f0, B = 5), "nested|parameters")
 })

@@ -11,16 +11,15 @@ reference:
     contents:
       - lcsur
       - lcsur_control
-      - tv
       - flexSUR-package
   - title: Results
     contents:
       - summary.fsur
       - fsur-methods
-      - rpar_summary
-      - smooth_estimates
-      - temporal_effects
-      - temporal_tests
+      - rpar_summary.fsur
+      - smoothest.fsur
+      - temporal_effects.fsur
+      - temporal_tests.fsur
       - fsur-tidiers
       - reexports
       - estfun.fsur
@@ -28,18 +27,18 @@ reference:
   - title: Prediction and diagnostics
     contents:
       - predict.fsur
-      - class_probs
+      - class_probs.fsur
       - fitted.fsur
-      - unit_coefs
-      - marginal_effects
+      - unit_coefs.fsur
+      - eff.fsur
       - simulate.fsur
   - title: Model comparison and tests
     contents:
       - anova.fsur
       - sur_test
-      - boot_lrt
+      - bootstrap_lrtest.fsur
       - select_classes
-      - check_draws
+      - check_draws.fsur
   - title: tidymodels
     contents:
       - lcsur_reg

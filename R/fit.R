@@ -446,7 +446,7 @@
 #'   zero, with the rank-\eqn{r} pseudo-inverse of the covariance of its
 #'   coefficients, \eqn{r} the rounded EDF, the integer-rank case of
 #'   \insertCite{wood2013p;textual}{flexSUR}) instead of the basis
-#'   coefficients, and [smooth_estimates()] evaluates the smooths with
+#'   coefficients, and [smoothest()] evaluates the smooths with
 #'   confidence bands. Smooth terms are not available in the membership,
 #'   `cw_formula`, `rpar_formula` or `het_var_formula` formulas.
 #'

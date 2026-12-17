@@ -193,7 +193,7 @@ feasible GLS), and adding `rpar_formula` gives a random-parameters SUR,
 in which chosen coefficients vary across the units of a panel. These
 one-class models are the natural baselines for a latent class model,
 fitted with the same function and compared with the same tools
-(`select_classes()`, `boot_lrt()`, `BIC()`):
+(`select_classes()`, `bootstrap_lrtest()`, `BIC()`):
 
 ``` r
 sur <- lcsur(list(log_miles ~ worker + driver + rural,

@@ -15,163 +15,12 @@
 # "tv(x1, time = year)year2011" becomes "x1:year2011". The settings
 # (.fsur_tv_settings()) rewrite tv(x, time, basis = "smooth") as the
 # varying-coefficient smooth s(time, by = x) and give each formula with
-# tv() terms an environment in which `tv` is this package's function (so
+# tv() terms an environment in which `tv` is flexCore's tv() (so
 # the formulas work when flexSUR is not attached, or when another package's
 # tv() masks it).
 
-#' Time-varying effects in model formulas
-#'
-#' `tv()` lets the effect of a variable change over time (temporal
-#' instability). Used in a formula of [lcsur()] or [mixsur()],
-#' `tv(x, time = year)` replaces the single coefficient of `x` by one
-#' effect for each value of `year`, parameterized by a basis chosen for the
-#' question being asked. It can be used in the equation formulas, in
-#' `class_formula` and in the membership formula, and `tv(1, time = year)`
-#' gives a time-varying intercept.
-#'
-#' @param x the numeric variable whose effect varies, or `1` for the
-#'   intercept.
-#' @param time the time variable (numeric, such as a year, or a factor).
-#'   Its distinct values in the estimation data define the periods, in
-#'   increasing order (factor level order for a factor).
-#' @param basis how the period effects \eqn{\beta_t} are parameterized:
-#'   \describe{
-#'   \item{`"step"` (default)}{the effect in the first period and the change
-#'     at each later period: \eqn{\beta_t = \beta_1 + \sum_{k=2}^t
-#'     \Delta_k}. A zero change \eqn{\Delta_k} means equal effects in
-#'     periods \eqn{k-1} and \eqn{k}. Columns `x:time<first>` and
-#'     `x:time_step<k>`.}
-#'   \item{`"level"`}{a separate effect for each period (columns
-#'     `x:time<t>`). A zero coefficient means no effect in that period.}
-#'   \item{`"hinge"`}{the cumulative "spline indicators" of
-#'     \insertCite{shabab2026;textual}{flexSUR}: \eqn{\beta_t = \sum_k
-#'     \max(t - k + 1, 0)\,\delta_k}, with \eqn{t} the period's position (1,
-#'     2, ...). A zero \eqn{\delta_k} means that the trend of the earlier
-#'     periods continues at period \eqn{k}, not that the effect stays the
-#'     same: dropping \eqn{\delta_2} imposes \eqn{\beta_2 = 2\beta_1}.
-#'     Columns `x:time_hinge<k>`.}
-#'   \item{`"smooth"`}{a penalized spline in time, \eqn{\beta(t)}, the
-#'     varying-coefficient smooth `s(time, by = x)` of mgcv, so the data
-#'     choose between a constant, a linear trend and a flexible path.
-#'     `time` must be numeric. Arguments in `...` (such as `k` and `bs`)
-#'     are passed to [mgcv::s()]; `k` defaults to the number of periods, at
-#'     most 10. Available in the equation formulas and `class_formula`
-#'     only (smooth terms are not available in the membership formula).}
-#'   }
-#'   The step, level and hinge bases give the same fit (the same
-#'   log-likelihood) and the same period effects; they differ in what the
-#'   individual coefficients and their tests mean.
-#' @param levels the periods. Set from the estimation data; give it only to
-#'   fix the periods in advance.
-#' @param new_time what to do at prediction for a time value that was not in
-#'   the estimation data: `"error"` (default), or `"nearest"` to use the
-#'   effect of the nearest period (numeric time only), for example the last
-#'   period's effect for a later year.
-#' @param ... arguments passed to [mgcv::s()] with `basis = "smooth"`.
-#'
-#' @details
-#' With an intercept in the formula, `tv(1, time = year)` leaves out its
-#' first column: the intercept is the first period's level, and the
-#' remaining columns are the changes (`"step"`), the differences from the
-#' first period (`"level"`) or the hinge terms from the second period
-#' (`"hinge"`). A variable should appear either alone or in `tv()`, not
-#' both.
-#'
-#' In a panel (`group_var`), the whole unit belongs to one class, so a
-#' `tv()` term in the membership formula needs a time variable that is
-#' constant within each unit (such as the year a unit entered the sample).
-#'
-#' The coefficients are named like the other columns, as
-#' `Component1:y1:x1:year2011` or `Membership:Component1:x1:year_step2012`.
-#' Use [temporal_effects()] for the effect in each period with its standard
-#' error, and [temporal_tests()] to test whether and when the effects
-#' change.
-#'
-#' @returns A numeric matrix with one column per basis function (it is meant
-#'   to be used inside a model formula).
-#'
-#' @references
-#' \insertAllCited{}
-#'
-#' @seealso [temporal_effects()], [temporal_tests()], [lcsur()]
-#' @examples
-#' d <- data.frame(year = rep(2019:2021, each = 4), x = c(1:12) / 4)
-#' tv(d$x, time = d$year)
-#' tv(1, time = d$year, basis = "level")
-#' \donttest{
-#' set.seed(1)
-#' n <- 300
-#' d <- data.frame(year = sample(2019:2021, n, TRUE), x1 = rnorm(n),
-#'                 x2 = rnorm(n))
-#' b <- c(`2019` = 0.5, `2020` = 1, `2021` = 1.5)[as.character(d$year)]
-#' e <- matrix(rnorm(2 * n), n) %*% chol(matrix(c(1, 0.5, 0.5, 1), 2))
-#' d$y1 <- 1 + b * d$x1 + e[, 1]
-#' d$y2 <- -1 + 0.5 * d$x2 + e[, 2]
-#' fit <- lcsur(list(y1 ~ tv(x1, time = year), y2 ~ x2), d, classes = 1)
-#' temporal_effects(fit)
-#' temporal_tests(fit)
-#' }
-#' @export
-tv <- function(x, time, basis = c("step", "level", "hinge", "smooth"),
-               levels = NULL, new_time = c("error", "nearest"), ...) {
-  basis <- match.arg(basis)
-  new_time <- match.arg(new_time)
-  if (basis == "smooth") {
-    stop("tv(basis = \"smooth\") can only be used in a formula of lcsur() ",
-         "or mixsur(), where it becomes s(time, by = x).", call. = FALSE)
-  }
-  tname <- paste(deparse(substitute(time)), collapse = "")
-  if (!is.numeric(x) && !is.logical(x)) {
-    stop("tv(): `x` must be numeric (make separate columns for the levels ",
-         "of a factor).", call. = FALSE)
-  }
-  x <- as.numeric(x)
-  if (length(x) == 1L) x <- rep(x, length(time))
-  if (length(x) != length(time)) {
-    stop("tv(): `x` and `time` have different lengths.", call. = FALSE)
-  }
-  if (is.null(levels)) {
-    levels <- if (is.factor(time)) {
-      base::levels(droplevels(time))
-    } else {
-      sort(unique(time[!is.na(time)]))
-    }
-  }
-  if (length(levels) < 2L) {
-    stop("tv(): `time` has fewer than two distinct values.", call. = FALSE)
-  }
-  pos <- .fsur_tv_position(time, levels, new_time)
-  spec <- .fsur_tv_spec(levels, basis, tname)
-  out <- spec$B[pos, , drop = FALSE] * x
-  dimnames(out) <- list(NULL, spec$names)
-  structure(out, class = c("fsur_tv", "matrix", "array"), levels = levels,
-            basis = basis)
-}
-
-# Positions of time values among the periods; NA time gives NA.
-.fsur_tv_position <- function(time, levels, new_time = "error") {
-  num <- is.numeric(levels)
-  pos <- if (num) {
-    match(as.numeric(time), levels)
-  } else {
-    match(as.character(time), as.character(levels))
-  }
-  bad <- is.na(pos) & !is.na(time)
-  if (any(bad)) {
-    if (new_time == "nearest" && num) {
-      tb <- as.numeric(time[bad])
-      pos[bad] <- vapply(tb, function(t) which.min(abs(levels - t)),
-                         integer(1))
-    } else {
-      stop("tv(): time value(s) not in the estimation data: ",
-           toString(utils::head(unique(time[bad]), 5)),
-           if (num) paste0(". Use tv(..., new_time = \"nearest\") to use ",
-                           "the nearest period's effect"), ".",
-           call. = FALSE)
-    }
-  }
-  pos
-}
+# tv() itself is flexCore's (re-exported by flexSUR); its documentation is
+# flexCore::tv. The helpers below are flexSUR's formula processing.
 
 # Basis matrix (periods x columns) and column names of a basis.
 .fsur_tv_spec <- function(levels, basis, tname) {
@@ -185,17 +34,6 @@ tv <- function(x, time, basis = c("step", "level", "hinge", "smooth"),
     level = list(B = diag(nt), names = paste0(tname, lab)),
     hinge = list(B = pmax(outer(t, t, function(a, b) a - b + 1), 0),
                  names = paste0(tname, "_hinge", lab)))
-}
-
-#' @importFrom stats makepredictcall
-#' @exportS3Method stats::makepredictcall
-makepredictcall.fsur_tv <- function(var, call) {
-  if (!.fsur_is_tv(call)) return(NextMethod())
-  # The periods and the basis as values, so the designs on new data do not
-  # depend on variables that may have changed since the fit
-  call$levels <- attr(var, "levels")
-  call$basis <- attr(var, "basis")
-  call
 }
 
 # Is an expression a call to tv() (or pkg::tv())?
@@ -669,22 +507,6 @@ makepredictcall.fsur_tv <- function(var, call) {
 #' temporal_effects(fit)
 #' }
 #' @export
-temporal_effects <- function(object, term = NULL, level = 0.95,
-                             vcov = NULL, ...) {
-  UseMethod("temporal_effects")
-}
-
-#' @rdname temporal_effects
-#' @export
-temporal_effects.default <- function(object, term = NULL, level = 0.95,
-                                     vcov = NULL, ...) {
-  stop("temporal_effects() needs a model fitted by lcsur() or mixsur(). ",
-       "For a model of another package, call that package's function ",
-       "(as flexCountReg::temporal_effects()).", call. = FALSE)
-}
-
-#' @rdname temporal_effects
-#' @export
 temporal_effects.fsur <- function(object, term = NULL, level = 0.95,
                                   vcov = NULL, ...) {
   level <- .fsur_pos(level, "level", 1)
@@ -716,7 +538,7 @@ temporal_effects.fsur <- function(object, term = NULL, level = 0.95,
 #' between adjacent periods. The tests concern the period effects, so they
 #' are the same for every basis.
 #'
-#' @inheritParams temporal_effects
+#' @inheritParams temporal_effects.fsur
 #' @param adjust p-value adjustment for the adjacent-period tests (see
 #'   [stats::p.adjust()]); none by default.
 #'
@@ -747,22 +569,6 @@ temporal_effects.fsur <- function(object, term = NULL, level = 0.95,
 #' fit <- lcsur(list(y1 ~ tv(x1, time = year), y2 ~ x2), d, classes = 1)
 #' temporal_tests(fit)
 #' }
-#' @export
-temporal_tests <- function(object, term = NULL, vcov = NULL,
-                           adjust = "none", ...) {
-  UseMethod("temporal_tests")
-}
-
-#' @rdname temporal_tests
-#' @export
-temporal_tests.default <- function(object, term = NULL, vcov = NULL,
-                                   adjust = "none", ...) {
-  stop("temporal_tests() needs a model fitted by lcsur() or mixsur(). ",
-       "For a model of another package, call that package's function ",
-       "(as flexCountReg::temporal_tests()).", call. = FALSE)
-}
-
-#' @rdname temporal_tests
 #' @export
 temporal_tests.fsur <- function(object, term = NULL, vcov = NULL,
                                 adjust = "none", ...) {

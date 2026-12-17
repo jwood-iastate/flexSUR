@@ -573,7 +573,7 @@ dimension, smoothing parameters and a Wald test that the smooth is
 zero, with the rank-\eqn{r} pseudo-inverse of the covariance of its
 coefficients, \eqn{r} the rounded EDF, the integer-rank case of
 \insertCite{wood2013p;textual}{flexSUR}) instead of the basis
-coefficients, and \code{\link[=smooth_estimates]{smooth_estimates()}} evaluates the smooths with
+coefficients, and \code{\link[=smoothest]{smoothest()}} evaluates the smooths with
 confidence bands. Smooth terms are not available in the membership,
 \code{cw_formula}, \code{rpar_formula} or \code{het_var_formula} formulas.
 

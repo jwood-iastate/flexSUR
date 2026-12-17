@@ -33,7 +33,7 @@ Each fit is \code{\link[=lcsur]{lcsur()}} with the same arguments and the same s
 same seed policy for every K). Smaller BIC (and ICL, which also
 penalizes overlapping classes) is better; small classes and starts
 that rarely reach the best log-likelihood are warning signs.
-\code{\link[=boot_lrt]{boot_lrt()}} tests K against K + 1 classes.
+\code{\link[=bootstrap_lrtest]{bootstrap_lrtest()}} tests K against K + 1 classes.
 }
 \examples{
 \donttest{
@@ -50,5 +50,5 @@ sel
 \insertRef{mclachlan2000}{flexSUR}
 }
 \seealso{
-\code{\link[=boot_lrt]{boot_lrt()}}, \code{\link[=lcsur]{lcsur()}}
+\code{\link[=bootstrap_lrtest]{bootstrap_lrtest()}}, \code{\link[=lcsur]{lcsur()}}
 }

@@ -24,7 +24,7 @@ membership model: \code{\link[=lcsur]{lcsur()}} then fits an ordinary SUR system
 likelihood (iterated feasible GLS) or, with \code{rpar_formula}, a
 random-parameters SUR. These one-class fits are the natural baselines for
 latent class models, compared with the same tools (\code{\link[=select_classes]{select_classes()}},
-\code{\link[=boot_lrt]{boot_lrt()}}, \code{\link[stats:BIC]{stats::BIC()}}).
+\code{\link[=bootstrap_lrtest]{bootstrap_lrtest()}}, \code{\link[stats:BIC]{stats::BIC()}}).
 
 The package is under development. Its estimation functions are added in
 phases; see \code{NEWS.md} for what is available.

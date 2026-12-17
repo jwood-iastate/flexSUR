@@ -2,9 +2,12 @@
 
 S3method(anova,fsur)
 S3method(augment,fsur)
+S3method(bootstrap_lrtest,fsur)
 S3method(check_draws,fsur)
+S3method(class_probs,fsur)
 S3method(coef,fsur)
 S3method(confint,fsur)
+S3method(eff,fsur)
 S3method(fitted,fsur)
 S3method(formula,fsur)
 S3method(glance,fsur)
@@ -17,38 +20,38 @@ S3method(print,fsur_control)
 S3method(print,fsur_select)
 S3method(print,summary.fsur)
 S3method(residuals,fsur)
+S3method(rpar_summary,fsur)
 S3method(sandwich::bread,fsur)
 S3method(sandwich::estfun,fsur)
 S3method(sigma,fsur)
 S3method(simulate,fsur)
-S3method(stats::makepredictcall,fsur_tv)
+S3method(smoothest,fsur)
 S3method(summary,fsur)
-S3method(temporal_effects,default)
 S3method(temporal_effects,fsur)
-S3method(temporal_tests,default)
 S3method(temporal_tests,fsur)
 S3method(terms,fsur)
 S3method(tidy,fsur)
+S3method(unit_coefs,fsur)
 S3method(update,fsur)
 S3method(update,lcsur_reg)
 S3method(vcov,fsur)
 export(augment)
-export(boot_lrt)
+export(bootstrap_lrtest)
 export(check_draws)
 export(class_probs)
 export(component_probs)
+export(eff)
 export(glance)
 export(lcsur)
 export(lcsur_control)
 export(lcsur_reg)
 export(lcsur_reg_fit)
 export(lcsur_reg_predict)
-export(marginal_effects)
 export(mixsur)
 export(rpar_summary)
 export(select_classes)
 export(sim_lcsur)
-export(smooth_estimates)
+export(smoothest)
 export(sur_test)
 export(temporal_effects)
 export(temporal_tests)
@@ -57,7 +60,19 @@ export(tv)
 export(unit_coefs)
 importFrom(Rcpp,sourceCpp)
 importFrom(Rdpack,reprompt)
-importFrom(flexCore,check_draws)
+importFrom(flexCore,
+  bootstrap_lrtest,
+  check_draws,
+  class_probs,
+  component_probs,
+  eff,
+  rpar_summary,
+  smoothest,
+  temporal_effects,
+  temporal_tests,
+  tv,
+  unit_coefs
+)
 importFrom(generics,
   augment,
   glance,
@@ -70,7 +85,6 @@ importFrom(stats,
   fitted,
   formula,
   logLik,
-  makepredictcall,
   model.frame,
   nobs,
   predict,

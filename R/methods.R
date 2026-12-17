@@ -683,7 +683,7 @@ print.summary.fsur <- function(x, digits = max(3L, getOption("digits") - 3L),
 #'              rpar_formula = list(w_food = ~ log_exp), seed = 1)
 #' rpar_summary(fit)$terms
 #' @export
-rpar_summary <- function(object, ...) {
+rpar_summary.fsur <- function(object, ...) {
   m <- object$model
   if (is.null(m$rpar)) {
     stop("The model has no random parameters (`rpar_formula`).",

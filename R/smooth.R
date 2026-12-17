@@ -88,7 +88,7 @@
     col_terms <- c(col_terms, rep(sm$label, ncol(Xs)))
     vars <- sm$term
     # A variable can be an expression, as log(x): its values decide the
-    # range of the smooth_estimates() grid
+    # range of the smoothest() grid
     ranges <- lapply(vars, function(v) {
       x <- .fsur_smooth_var(v, dk, environment(f))
       if (is.numeric(x)) range(x[is.finite(x)])
@@ -550,6 +550,7 @@
 #' @param nsim number of simulated draws for the simultaneous bands.
 #' @param seed seed of those draws (`NULL`: one drawn from the current
 #'   stream, which is left unchanged); recorded in the result.
+#' @param ... not used.
 #' @returns A tibble with one row per smooth and grid point: `smooth`,
 #'   `class`, `equation`, `term`, a column per variable of the smooths
 #'   (`NA` for the variables of other smooths), `estimate`, `std.error`,
@@ -565,12 +566,12 @@
 #'   fit <- lcsur(list(log_miles ~ worker + s(age, k = 5),
 #'                     log_minutes ~ worker),
 #'                d, classes = 1, group_var = "household")
-#'   head(smooth_estimates(fit, seed = 1))
+#'   head(smoothest(fit, seed = 1))
 #' }
 #' }
 #' @export
-smooth_estimates <- function(object, term = NULL, n = 100L, level = 0.95,
-                             nsim = 10000L, seed = NULL) {
+smoothest.fsur <- function(object, term = NULL, n = 100L, level = 0.95,
+                           nsim = 10000L, seed = NULL, ...) {
   if (!inherits(object, "fsur")) {
     stop("`object` must be a model fitted by lcsur() or mixsur().",
          call. = FALSE)

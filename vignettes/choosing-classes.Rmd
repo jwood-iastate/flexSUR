@@ -68,14 +68,14 @@ best$model$starts[, c("strategy", "loglik_screen", "loglik",
 
 ## The parametric bootstrap likelihood ratio test
 
-`boot_lrt()` simulates data sets from the smaller model, refits both models
+`bootstrap_lrtest()` simulates data sets from the smaller model, refits both models
 to each, and compares the observed likelihood ratio with the simulated ones
 [@mclachlan1987]. It works for any nested pair, including models with
 different numbers of classes, but it is expensive (2B fits), so it is shown
 here without running:
 
 ```{r, eval = FALSE}
-boot_lrt(sel$fits$K1, sel$fits$K2, B = 99, seed = 1)
+bootstrap_lrtest(sel$fits$K1, sel$fits$K2, B = 99, seed = 1)
 ```
 
 `anova()` refuses models with different numbers of classes for the reasons

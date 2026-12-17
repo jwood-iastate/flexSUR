@@ -31,7 +31,7 @@ test_that("tv() builds the step, level and hinge bases", {
   yr <- c(2019, 2020, 2021, 2020)
   x <- c(1, 2, 3, 4)
   s <- tv(x, time = yr)
-  expect_s3_class(s, "fsur_tv")
+  expect_s3_class(s, "flex_tv")
   expect_equal(colnames(s), c("yr2019", "yr_step2020", "yr_step2021"))
   expect_equal(unclass(s)[, 1:3, drop = FALSE],
                cbind(x, x * (yr >= 2020), x * (yr >= 2021)),
@@ -272,7 +272,7 @@ test_that("tv(basis = \"smooth\") is a varying-coefficient smooth", {
   expect_true(all(abs(te$estimate - c(0.5, 1, 1.5)) <
                     4 * te$std.error))
   # The effects are the smooth evaluated at the periods
-  se <- smooth_estimates(fit, seed = 1, n = 3)
+  se <- smoothest(fit, seed = 1, n = 3)
   expect_equal(te$estimate, se$estimate, tolerance = 1e-8)
   tt <- temporal_tests(fit)
   expect_true(tt$df[1] >= 1)
@@ -316,8 +316,9 @@ test_that("tv() errors and selections", {
                           y2 ~ x2), d, classes = 1), "`basis` must be")
   plain <- lcsur(list(y1 ~ x1, y2 ~ x2), d, classes = 1)
   expect_error(temporal_effects(plain), "no time-varying effects")
-  expect_error(temporal_tests(lm(y1 ~ x1, d)), "lcsur\\(\\) or mixsur")
-  expect_error(temporal_effects(list()), "lcsur\\(\\) or mixsur")
+  # Other objects: no method of the flexCore generics
+  expect_error(temporal_tests(lm(y1 ~ x1, d)), "no applicable method")
+  expect_error(temporal_effects(list()), "no applicable method")
   fit <- lcsur(list(y1 ~ tv(x1, time = year) + tv(x2, time = year),
                     y2 ~ x2), d, classes = 1)
   expect_equal(unique(temporal_effects(fit, term = "x2")$term), "x2")
@@ -331,10 +332,10 @@ test_that("tv() errors and selections", {
   expect_error(suppressWarnings(temporal_effects(fo)), "can be summarized")
 })
 
-test_that("marginal_effects() leaves out tv() time variables (fix)", {
+test_that("eff() leaves out tv() time variables (fix)", {
   d <- tv_data()
   fit <- lcsur(list(y1 ~ tv(x1, time = year), y2 ~ x2), d, classes = 1)
-  me <- marginal_effects(fit)
+  me <- eff(fit)
   expect_false("year" %in% me$variable)
   # One class: the derivative of a row's mean in x1 is its period's
   # effect, so the average is the row-weighted mean of the period effects
@@ -342,6 +343,6 @@ test_that("marginal_effects() leaves out tv() time variables (fix)", {
   w <- table(factor(d$year, levels = 2019:2021)) / nrow(d)
   est <- me$estimate[me$variable == "x1" & me$equation == "y1"]
   expect_equal(est, sum(w * te$estimate), tolerance = 1e-6)
-  expect_error(marginal_effects(fit, variables = "year"),
+  expect_error(eff(fit, variables = "year"),
                "temporal_effects")
 })
