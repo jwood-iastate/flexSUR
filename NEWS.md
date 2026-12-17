@@ -1,5 +1,16 @@
 # flexSUR 0.0.0.9000
 
+## Shared flexCore engine (CORE-01c)
+
+* The random-parameter draws (Halton points, per-unit uniform blocks,
+  standardized draws), the Gaussian-copula terms and gamma copula quantiles,
+  the Gauss-Hermite rule and the `check_draws()` result now come from the
+  shared flexCore engine (CORE-01c). The draws are identical to before. The
+  compiled likelihood kernel is unchanged; its R reference implementation,
+  which the tests compare with it, now calls the engine.
+* `check_draws()` is now a method of flexCore's generic, re-exported by
+  flexSUR; its result also has class `flex_check_draws`.
+
 ## Vignettes and fixes after Phase 11
 
 * New vignette *Error distributions within classes*: the covariance

@@ -1,7 +1,9 @@
-# Draws of the simulation engine (SPEC 5.10): Halton points computed
-# internally (radical inverse over the first primes), per-unit blocks of
-# uniform draws (randomly shifted or scrambled Halton, or pseudo-random),
-# and the standardized draws of each distribution.
+# Draws of the simulation engine (SPEC 5.10): Halton points, per-unit blocks
+# of uniform draws (randomly shifted or scrambled Halton, or pseudo-random)
+# and the standardized draws of each distribution. Since CORE-01c these come
+# from the flexCore engine (flexSUR's legacy draw preset reproduces the
+# earlier draws exactly); .fsur_primes() and .fsur_radical_inverse() remain
+# as documented reference implementations.
 
 # The first n primes.
 .fsur_primes <- function(n) {
@@ -38,11 +40,7 @@
 # (1/2, 1/3, 1/5, ...), as in randtoolbox::halton(). `perms` (one list of
 # digit permutations per dimension) scrambles the digits.
 .fsur_halton <- function(n, dim, start = 1, perms = NULL) {
-  p <- .fsur_primes(dim)
-  i <- start + seq_len(n) - 1
-  out <- vapply(seq_len(dim), function(j)
-    .fsur_radical_inverse(i, p[j], perms[[j]]), numeric(n))
-  matrix(out, n, dim)
+  flexCore::halton_points(n, dim, start = start, perms = perms)
 }
 
 # Uniform draws of the units: a list of J matrices (G x R), one per random
@@ -56,31 +54,11 @@
 # caller's stream. Draws are kept away from 0 and 1 so that quantile
 # functions stay finite.
 .fsur_unit_uniforms <- function(G, R, J, type, seed, burn = 10L) {
-  eps <- 2^-40
-  clamp <- function(m) pmin(pmax(m, eps), 1 - eps)
-  if (type == "pseudo") {
-    u <- .fsur_with_seed(seed, stats::runif(G * R * J))
-    return(lapply(seq_len(J), function(j)
-      clamp(matrix(u[(j - 1) * G * R + seq_len(G * R)], G, R))))
-  }
-  p <- .fsur_primes(J)
-  rnd <- .fsur_with_seed(seed, {
-    if (type == "halton_scrambled") {
-      top <- burn + G * R
-      list(perms = lapply(p, function(b) {
-        nd <- ceiling(log(top + 1) / log(b)) + 1L
-        lapply(seq_len(nd), function(j) c(0L, sample.int(b - 1L)))
-      }))
-    } else {
-      list(shift = matrix(stats::runif(G * J), G, J))
-    }
-  })
-  h <- .fsur_halton(G * R, J, start = burn + 1, perms = rnd$perms)
-  lapply(seq_len(J), function(j) {
-    m <- matrix(h[, j], G, R, byrow = TRUE)
-    if (!is.null(rnd$shift)) m <- (m + rnd$shift[, j]) %% 1
-    clamp(m)
-  })
+  st <- flexCore::rp_draw_settings_legacy("flexSUR", type = type, seed = seed)
+  st$burn <- as.integer(burn)
+  u <- unclass(flexCore::rp_draws(G, R, J, st))
+  attr(u, "settings") <- NULL
+  u
 }
 
 # Standardized draws of a distribution from uniforms: N(0, 1) for normal
@@ -89,13 +67,7 @@
 # gamma terms (which use their quantile function directly). As in
 # flexCountReg's .fcr_prepare_draws().
 .fsur_std_draws <- function(U, dist) {
-  switch(dist,
-         n = , ln = stats::qnorm(U),
-         t = ifelse(U < 0.5, sqrt(2 * U) - 1, 1 - sqrt(2 * (1 - U))),
-         u = 2 * U - 1,
-         g = U,
-         stop("Unknown random-parameter distribution: ", dist, ".",
-              call. = FALSE))
+  flexCore::rp_standardize(U, dist)
 }
 
 # Draws of a simulation-engine problem: the standardized draws of each

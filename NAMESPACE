@@ -2,6 +2,7 @@
 
 S3method(anova,fsur)
 S3method(augment,fsur)
+S3method(check_draws,fsur)
 S3method(coef,fsur)
 S3method(confint,fsur)
 S3method(fitted,fsur)
@@ -12,7 +13,6 @@ S3method(model.frame,fsur)
 S3method(nobs,fsur)
 S3method(predict,fsur)
 S3method(print,fsur)
-S3method(print,fsur_check_draws)
 S3method(print,fsur_control)
 S3method(print,fsur_select)
 S3method(print,summary.fsur)
@@ -57,6 +57,7 @@ export(tv)
 export(unit_coefs)
 importFrom(Rcpp,sourceCpp)
 importFrom(Rdpack,reprompt)
+importFrom(flexCore,check_draws)
 importFrom(generics,
   augment,
   glance,

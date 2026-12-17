@@ -86,38 +86,7 @@
 # draws far in the right tail keep their accuracy. A shape above 1e6
 # uses the normal limit c = mu + sig w.
 .fsur_gamma_copula <- function(w, mu, sig, deriv = FALSE) {
-  # Full-size arrays (a vector sig recycles down the rows of w)
-  sig <- sig + 0 * w
-  a <- mu^2 / sig^2
-  lam <- mu / sig^2
-  nrm <- !is.finite(a) | a > 1e6
-  p <- stats::pnorm(-abs(w))
-  lo <- w <= 0
-  qg <- function(sh) {
-    out <- w
-    out[] <- NA_real_
-    i <- !nrm & lo
-    out[i] <- stats::qgamma(p[i], shape = sh[i])
-    i <- !nrm & !lo
-    out[i] <- stats::qgamma(p[i], shape = sh[i], lower.tail = FALSE)
-    out
-  }
-  g <- qg(a)
-  cc <- g / lam
-  cc[nrm] <- mu + (sig * w)[nrm]
-  out <- list(c = cc)
-  if (deriv) {
-    h <- 1e-5 * a
-    gp <- (qg(a + h) - qg(a - h)) / (2 * h)
-    out$dmu <- 2 * gp - g * sig^2 / mu^2
-    out$ds <- -2 * mu * gp / sig + 2 * g * sig / mu
-    out$dw <- exp(stats::dnorm(w, log = TRUE) -
-                    stats::dgamma(g, shape = a, log = TRUE)) / lam
-    out$dmu[nrm] <- 1
-    out$ds[nrm] <- w[nrm]
-    out$dw[nrm] <- sig[nrm]
-  }
-  out
+  flexCore::rp_gamma_copula(w, mu, sig, deriv)
 }
 
 # The deviation c - mu of a random coefficient with distribution `dist`,
@@ -143,13 +112,9 @@
 # the probabilists' Hermite polynomials, with the squared first
 # components of the eigenvectors as weights).
 .fsur_gh_normal <- function(n) {
-  J <- matrix(0, n, n)
-  off <- sqrt(seq_len(n - 1L))
-  J[cbind(seq_len(n - 1L), seq_len(n - 1L) + 1L)] <- off
-  J[cbind(seq_len(n - 1L) + 1L, seq_len(n - 1L))] <- off
-  e <- eigen(J, symmetric = TRUE)
-  w <- e$vectors[1L, ]^2
-  list(x = e$values, w = w / sum(w))
+  # flexCore's rule in increasing order; flexSUR's order is decreasing
+  r <- flexCore::gh_rule(n)
+  list(x = rev(r$z), w = rev(r$w) / sum(r$w))
 }
 
 # Mean and covariance of the deviations c - mu of random terms through the
@@ -217,37 +182,19 @@
     }
     return(list(d = cm - mu[q], dmu = dm, ds = dsm))
   }
-  fl <- which(mask[q, ])
-  e <- 0
-  for (l in fl) e <- e + Lr[q, l] * Z[[l]]
-  if (code == 0L) return(list(d = cb * e, dmu = 1, a = 0, b = cb))
-  if (code == 1L) {
-    cc <- exp(mu[q] + cb * e)
-    return(list(d = cc - mu[q], dmu = cc, a = 0, b = cc * cb))
-  }
-  # (s is kept away from 0, where the deviation is 0)
-  s <- max(sqrt(sum(Lr[q, fl]^2)), 1e-300)
-  w <- e / s
-  if (code == 5L) {
-    gd <- .fsur_gamma_copula(w, mu[q], cb * s, deriv)
-    out <- list(d = gd$c - mu[q])
-    if (deriv) {
-      out$dmu <- gd$dmu
-      out$a <- gd$ds * cb / s - gd$dw * w / s^2
-      out$b <- gd$dw / s
-    }
-    return(out)
-  }
-  U <- stats::pnorm(w)
-  Uc <- stats::pnorm(-w)
-  if (code == 3L) {
-    f <- ifelse(w < 0, sqrt(2 * U) - 1, 1 - sqrt(2 * Uc))
-    fw <- stats::dnorm(w) / sqrt(2 * pmin(U, Uc))
-  } else {
-    f <- U - Uc
-    fw <- 2 * stats::dnorm(w)
-  }
-  list(d = cb * s * f, dmu = 1, a = cb * (f - fw * w) / s, b = cb * fw)
+  # Copula terms (codes 0, 1, 3, 4, 5) come from the flexCore engine, with
+  # the restricted elements of row q of L set to 0
+  Lm <- Lr
+  Lm[!mask] <- 0
+  dist <- c("n", "ln", "", "t", "u", "g")[code + 1L]
+  ct <- flexCore::rp_copula_term(Z, q, dist, Lm, mu[q], cb,
+                                 deriv = deriv || code != 5L)
+  out <- list(d = ct$deviation)
+  if (code == 5L && !deriv) return(out)
+  out$dmu <- if (code %in% c(0L, 3L, 4L)) 1 else ct$d_location
+  out$a <- ct$a
+  out$b <- ct$b
+  out
 }
 
 # Per-unit simulation moments of class k (the counterpart of
@@ -580,7 +527,8 @@
 #' @param multiplier factor by which the number of draws is multiplied.
 #' @param seed seed of the refit (and so of its draws). `NULL` derives one
 #'   from the seed of `object`, different from it.
-#' @returns An object of class `fsur_check_draws`: a list with `draws` (the
+#' @returns An object of class `fsur_check_draws` (and
+#'   `flex_check_draws`, from [flexCore::new_check_draws()]): a list with `draws` (the
 #'   numbers of draws of the two fits), `loglik` (the two log-likelihoods
 #'   and their difference), `table` (a data frame with one row per
 #'   parameter: `term`, `estimate`, `estimate_new`, `rel_change`,
@@ -601,8 +549,9 @@
 #'              rpar_draws = 50, seed = 1)
 #' check_draws(fit)
 #' }
+#' @param ... not used.
 #' @export
-check_draws <- function(object, multiplier = 2, seed = NULL) {
+check_draws.fsur <- function(object, multiplier = 2, seed = NULL, ...) {
   rp <- object$model$rpar
   if (is.null(rp) || !identical(rp$engine, "simulation")) {
     stop("check_draws() needs a model with random parameters estimated by ",
@@ -637,36 +586,14 @@ check_draws <- function(object, multiplier = 2, seed = NULL) {
   cl$verbose <- FALSE
   refit <- eval(cl, env)
   b0 <- stats::coef(object)
-  b1 <- stats::coef(refit)[names(b0)]
-  s0 <- sqrt(pmax(diag(object$vcov), 0))
-  s1 <- sqrt(pmax(diag(refit$vcov), 0))[names(b0)]
-  rel <- function(new, old) abs(new - old) / pmax(abs(old), 1)
-  tab <- data.frame(term = names(b0), estimate = unname(b0),
-                    estimate_new = unname(b1),
-                    rel_change = unname(rel(b1, b0)),
-                    std.error = unname(s0), std.error_new = unname(s1),
-                    se_rel_change = unname(rel(s1, s0)),
-                    stringsAsFactors = FALSE)
-  structure(list(
-    draws = c(original = rp$R, new = R_new),
-    loglik = c(original = object$loglik, new = refit$loglik,
-               change = refit$loglik - object$loglik),
-    table = tab,
-    max_rel_coef = max(tab$rel_change, na.rm = TRUE),
-    max_rel_se = if (all(is.na(tab$se_rel_change))) NA_real_ else
-      max(tab$se_rel_change, na.rm = TRUE),
-    refit = refit), class = "fsur_check_draws")
+  b1 <- stats::coef(refit)
+  out <- flexCore::new_check_draws(
+    b0, b1,
+    se = sqrt(pmax(diag(object$vcov), 0)),
+    se_new = sqrt(pmax(diag(refit$vcov), 0))[names(b1)],
+    loglik = object$loglik, loglik_new = refit$loglik,
+    draws = rp$R, draws_new = R_new, refit = refit)
+  class(out) <- c("fsur_check_draws", class(out))
+  out
 }
 
-#' @export
-print.fsur_check_draws <- function(x, digits = 4L, ...) {
-  cat("Simulation check: ", x$draws[["original"]], " -> ",
-      x$draws[["new"]], " draws (new draw seed)\n", sep = "")
-  cat("Log-likelihood: ", format(x$loglik[["original"]], digits = 10L),
-      " -> ", format(x$loglik[["new"]], digits = 10L), " (change ",
-      format(x$loglik[["change"]], digits = digits), ")\n", sep = "")
-  cat("Largest relative change: estimates ",
-      format(x$max_rel_coef, digits = digits), ", standard errors ",
-      format(x$max_rel_se, digits = digits), "\n", sep = "")
-  invisible(x)
-}
