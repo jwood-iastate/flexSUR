@@ -58,6 +58,14 @@ of Galimberti and Soffritti (2020,
 
 ## Installation
 
+Requires the package `flexCore`. This can be installed from 
+[flexCore](https://github.com/jwood-iastate/flexCore) with:
+
+``` r
+# install.packages("pak")
+pak::pak("jwood-iastate/flexCore")
+```
+
 You can install the development version of flexSUR from
 [GitHub](https://github.com/jwood-iastate/flexSUR) with:
 
