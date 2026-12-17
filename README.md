@@ -62,16 +62,16 @@ Requires the package `flexCore`. This can be installed from
 [flexCore](https://github.com/jwood-iastate/flexCore) with:
 
 ``` r
-# install.packages("pak")
-pak::pak("jwood-iastate/flexCore")
+# install.packages("remotes")
+remotes::install_github("jwood-iastate/flexCore")
 ```
 
 You can install the development version of flexSUR from
 [GitHub](https://github.com/jwood-iastate/flexSUR) with:
 
 ``` r
-# install.packages("pak")
-pak::pak("jwood-iastate/flexSUR")
+# install.packages("remotes")
+remotes::install_github("jwood-iastate/flexSUR")
 ```
 
 The package contains C++ code, so installing it from source needs a
