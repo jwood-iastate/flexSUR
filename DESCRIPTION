@@ -34,6 +34,7 @@ Depends: R (>= 4.5.0)
 Imports: flexCore, generics, maxLik, parallel, Rcpp, Rdpack, stats, tibble, utils
 LinkingTo: Rcpp
 RdMacros: Rdpack
+Remotes: jwood-iastate/flexCore
 Suggests: covr, flexmix, hardhat, knitr, lme4, mclust, mgcv, MoEClust,
     mvtnorm, nnet,
     numDeriv, parsnip, randtoolbox, rlang, rmarkdown, sandwich, spelling,
