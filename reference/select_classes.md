@@ -47,7 +47,7 @@ with the same arguments and the same seed (so the same seed policy for
 every K). Smaller BIC (and ICL, which also penalizes overlapping
 classes) is better; small classes and starts that rarely reach the best
 log-likelihood are warning signs.
-[`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md)
+[`bootstrap_lrtest()`](https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html)
 tests K against K + 1 classes.
 
 ## References
@@ -62,7 +62,7 @@ McLachlan GJ, Peel D (2000). *Finite Mixture Models*. Wiley, New York.
 
 ## See also
 
-[`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md),
+[`bootstrap_lrtest()`](https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html),
 [`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
 
 ## Examples

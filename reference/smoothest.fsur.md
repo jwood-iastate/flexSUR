@@ -11,13 +11,15 @@ bands.
 ## Usage
 
 ``` r
-smooth_estimates(
+# S3 method for class 'fsur'
+smoothest(
   object,
   term = NULL,
   n = 100L,
   level = 0.95,
   nsim = 10000L,
-  seed = NULL
+  seed = NULL,
+  ...
 )
 ```
 
@@ -53,6 +55,10 @@ smooth_estimates(
 
   seed of those draws (`NULL`: one drawn from the current stream, which
   is left unchanged); recorded in the result.
+
+- ...:
+
+  not used.
 
 ## Value
 
@@ -101,7 +107,7 @@ if (requireNamespace("mgcv", quietly = TRUE)) {
   fit <- lcsur(list(log_miles ~ worker + s(age, k = 5),
                     log_minutes ~ worker),
                d, classes = 1, group_var = "household")
-  head(smooth_estimates(fit, seed = 1))
+  head(smoothest(fit, seed = 1))
 }
 #> # A tibble: 6 × 11
 #>   smooth        class equation term    age estimate std.error conf.low conf.high

@@ -68,10 +68,9 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
   Smooth terms `s()`, `te()`, `ti()` and `t2()` of the mgcv package
   (which must be installed) give penalized smooth functions, as in
   generalized additive models (see Details and `sp`).
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
-  terms give effects that vary over time (also in `class_formula` and
-  `membership`; see
-  [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)).
+  [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) terms give effects
+  that vary over time (also in `class_formula` and `membership`; see
+  [`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)).
 
 - data:
 
@@ -254,7 +253,7 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
   its distribution at \\\Phi(e_q / \sigma_q)\\ (the lognormal one as
   \\\exp(\beta + e_q)\\). The estimated correlations are those of the
   latent normals;
-  [`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+  [`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html)
   also reports the correlations of the coefficients themselves.
 
 - class_rpar:
@@ -296,7 +295,7 @@ mixsur(formula, data, components = 2L, mixing_formula = ~1, ...)
   analytic engine). The draw type is `draw_type` in
   [`lcsur_control()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur_control.md);
   see
-  [`check_draws()`](https://jwood-iastate.github.io/flexSUR/reference/check_draws.md)
+  [`check_draws()`](https://rdrr.io/pkg/flexCore/man/check_draws.html)
   for the simulation error.
 
 - sp:
@@ -517,7 +516,7 @@ relative signs are identified, so after estimation the SDs and the
 diagonal of \\L_k\\ are made positive. These scale parameters are
 reported as estimated, without z tests: a zero SD is on the boundary of
 the parameter space (Self and Liang 1987) .
-[`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+[`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html)
 gives the means, SDs, quantiles and correlations of the random
 parameters with delta-method standard errors.
 
@@ -537,7 +536,7 @@ iterations (generalized EM). At most `rpar_em_maxit` iterations
 are run before direct maximization with the analytic gradient. The
 simulated log-likelihood is biased downward for a finite number of
 draws;
-[`check_draws()`](https://jwood-iastate.github.io/flexSUR/reference/check_draws.md)
+[`check_draws()`](https://rdrr.io/pkg/flexCore/man/check_draws.html)
 refits with more draws to show the simulation error.
 
 Heavy-tailed classes (`family`) replace the normal density of a row's
@@ -648,7 +647,7 @@ smooth (EDF, basis dimension, smoothing parameters and a Wald test that
 the smooth is zero, with the rank-\\r\\ pseudo-inverse of the covariance
 of its coefficients, \\r\\ the rounded EDF, the integer-rank case of
 Wood (2013) ) instead of the basis coefficients, and
-[`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
+[`smoothest()`](https://rdrr.io/pkg/flexCore/man/smoothest.html)
 evaluates the smooths with confidence bands. Smooth terms are not
 available in the membership, `cw_formula`, `rpar_formula` or
 `het_var_formula` formulas.
@@ -734,7 +733,7 @@ relative to the covariates' scale). They are reported as
 (`Common:` with an equal structure), and estimated on the log-Cholesky
 scale, as the error covariances. Class probabilities before the
 responses are seen
-([`class_probs()`](https://jwood-iastate.github.io/flexSUR/reference/class_probs.md)
+([`class_probs()`](https://rdrr.io/pkg/flexCore/man/class_probs.html)
 and predictions with `conditioning = "prior"`) are \\\pi\_{ik} \phi(x_i;
 \mu_k, \Psi_k)\\ normalized, and `predict(type = "density")` gives the
 density of the responses given the covariates. The log-likelihood, AIC
@@ -940,9 +939,9 @@ of the American Statistical Association*, **101**(476), 1418–1429.
 [`lcsur_control()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur_control.md),
 [`coef.fsur()`](https://jwood-iastate.github.io/flexSUR/reference/fsur-methods.md),
 [`vcov.fsur()`](https://jwood-iastate.github.io/flexSUR/reference/fsur-methods.md),
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md),
-[`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md),
-[`check_draws()`](https://jwood-iastate.github.io/flexSUR/reference/check_draws.md)
+[`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html),
+[`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html),
+[`check_draws()`](https://rdrr.io/pkg/flexCore/man/check_draws.html)
 
 ## Examples
 

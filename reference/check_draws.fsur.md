@@ -9,7 +9,8 @@ for the simulation error to be ignored.
 ## Usage
 
 ``` r
-check_draws(object, multiplier = 2, seed = NULL)
+# S3 method for class 'fsur'
+check_draws(object, multiplier = 2, seed = NULL, ...)
 ```
 
 ## Arguments
@@ -32,16 +33,21 @@ check_draws(object, multiplier = 2, seed = NULL)
   seed of the refit (and so of its draws). `NULL` derives one from the
   seed of `object`, different from it.
 
+- ...:
+
+  not used.
+
 ## Value
 
-An object of class `fsur_check_draws`: a list with `draws` (the numbers
-of draws of the two fits), `loglik` (the two log-likelihoods and their
-difference), `table` (a data frame with one row per parameter: `term`,
-`estimate`, `estimate_new`, `rel_change`, `std.error`, `std.error_new`,
-`se_rel_change`; relative changes are relative to the absolute value of
-the original, or to 1 when it is smaller than 1), the largest relative
-changes `max_rel_coef` and `max_rel_se`, and the refitted model
-(`refit`).
+An object of class `fsur_check_draws` (and `flex_check_draws`, from
+[`flexCore::new_check_draws()`](https://rdrr.io/pkg/flexCore/man/new_check_draws.html)):
+a list with `draws` (the numbers of draws of the two fits), `loglik`
+(the two log-likelihoods and their difference), `table` (a data frame
+with one row per parameter: `term`, `estimate`, `estimate_new`,
+`rel_change`, `std.error`, `std.error_new`, `se_rel_change`; relative
+changes are relative to the absolute value of the original, or to 1 when
+it is smaller than 1), the largest relative changes `max_rel_coef` and
+`max_rel_se`, and the refitted model (`refit`).
 
 ## Details
 
@@ -61,7 +67,7 @@ Cambridge University Press, Cambridge.
 ## See also
 
 [`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md),
-[`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+[`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html)
 
 ## Examples
 

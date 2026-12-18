@@ -8,9 +8,8 @@ each latent class. Specifically:
 - **Equations** can differ by outcome and by class, with coefficients
   shared across classes, linear restrictions, smooth terms (`s()`,
   `te()`) as in generalized additive models, and effects that change
-  over time
-  ([`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md));
-  lasso or adaptive lasso penalties select the regressors of each class.
+  over time ([`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html)); lasso
+  or adaptive lasso penalties select the regressors of each class.
 - **Error covariances** can be unrestricted, equal across classes,
   diagonal, or any of the 14 eigen-decomposition families (as `"VEV"`);
   the errors can be normal, contaminated normal, multivariate t,
@@ -54,13 +53,22 @@ of Galimberti and Soffritti (2020,
 
 ## Installation
 
+Requires the package `flexCore`. This can be installed from
+[flexCore](https://github.com/jwood-iastate/flexCore) with:
+
+``` r
+
+# install.packages("remotes")
+remotes::install_github("jwood-iastate/flexCore")
+```
+
 You can install the development version of flexSUR from
 [GitHub](https://github.com/jwood-iastate/flexSUR) with:
 
 ``` r
 
-# install.packages("pak")
-pak::pak("jwood-iastate/flexSUR")
+# install.packages("remotes")
+remotes::install_github("jwood-iastate/flexSUR")
 ```
 
 The package contains C++ code, so installing it from source needs a
@@ -195,7 +203,7 @@ chosen coefficients vary across the units of a panel. These one-class
 models are the natural baselines for a latent class model, fitted with
 the same function and compared with the same tools
 ([`select_classes()`](https://jwood-iastate.github.io/flexSUR/reference/select_classes.md),
-[`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md),
+[`bootstrap_lrtest()`](https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html),
 [`BIC()`](https://rdrr.io/r/stats/AIC.html)):
 
 ``` r

@@ -7,16 +7,17 @@ likelihood ratio statistic (McLachlan 1987).
 ## Usage
 
 ``` r
-boot_lrt(fit0, fit1, B = 99L, n_starts = NULL, seed = NULL)
+# S3 method for class 'fsur'
+bootstrap_lrtest(restricted, full, B = 99L, seed = NULL, n_starts = NULL, ...)
 ```
 
 ## Arguments
 
-- fit0:
+- restricted:
 
   the smaller (null) model.
 
-- fit1:
+- full:
 
   the larger model, fitted to the same data.
 
@@ -24,14 +25,18 @@ boot_lrt(fit0, fit1, B = 99L, n_starts = NULL, seed = NULL)
 
   the number of bootstrap replicates.
 
-- n_starts:
-
-  starts of each refit (`NULL`: those of the original fits).
-
 - seed:
 
   the seed (`NULL`: one drawn from the current stream, which is left
   unchanged); recorded in the result.
+
+- n_starts:
+
+  starts of each refit (`NULL`: those of the original fits).
+
+- ...:
+
+  not used.
 
 ## Value
 
@@ -74,7 +79,7 @@ f <- list(log_miles ~ worker + driver, log_minutes ~ worker)
 m1 <- lcsur(f, d, classes = 1, group_var = "household")
 m2 <- lcsur(f, d, classes = 2, group_var = "household", n_starts = 1,
             seed = 1)
-boot_lrt(m1, m2, B = 3, n_starts = 1, seed = 1)
+bootstrap_lrtest(m1, m2, B = 3, n_starts = 1, seed = 1)
 #> 
 #>  Parametric bootstrap likelihood ratio test
 #> 

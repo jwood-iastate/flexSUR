@@ -47,7 +47,7 @@ sizes and flags), `Sigma` and `correlation` (lists by class), `fit`
 (log-likelihood, df, AIC, BIC, ICL, entropy, relative entropy, number of
 units), `starts` (number of starts and how many reached the best
 log-likelihood), `rpar` (the
-[`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+[`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html)
 of a model with random parameters, else `NULL`) and `rpar_info`, `lasso`
 (with `penalty`: the penalty, `lambda`, how it was chosen, the penalized
 coefficients, those set to zero and the path), `warnings`, `vcov_type`,
@@ -69,7 +69,7 @@ ridge in the membership step, and non-convergence. Variances and
 covariances get standard errors but no z tests, since a test of a
 variance against zero is not standard. With random parameters, each
 class also gets a table of their means and SDs (from
-[`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md))
+[`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html))
 and, when they are correlated, their correlation matrix; SDs at the
 boundary are flagged and listed in the warnings.
 

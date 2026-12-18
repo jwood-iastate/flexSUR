@@ -21,7 +21,7 @@ feasible GLS) or, with `rpar_formula`, a random-parameters SUR. These
 one-class fits are the natural baselines for latent class models,
 compared with the same tools
 ([`select_classes()`](https://jwood-iastate.github.io/flexSUR/reference/select_classes.md),
-[`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md),
+[`bootstrap_lrtest()`](https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html),
 [`stats::BIC()`](https://rdrr.io/r/stats/AIC.html)).
 
 The package is under development. Its estimation functions are added in

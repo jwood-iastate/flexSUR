@@ -432,15 +432,15 @@ described with examples in
   (which must be installed) give penalized smooth functions of
   regressors, with a curve and a smoothing parameter for each class
   (Wood and Fasiolo 2017).
-  [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
+  [`smoothest()`](https://rdrr.io/pkg/flexCore/man/smoothest.html)
   evaluates them with confidence bands.
 - **Time-varying effects**: `tv(x, time = t)` gives `x` one effect per
   period of `t`, in the equations, `class_formula` and the membership
   formula (where `tv(1, time = t)` lets the class shares change over
   time).
-  [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+  [`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
   and
-  [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+  [`temporal_tests()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
   report and test the period effects (Shabab et al. 2026).
 - **Variable selection**: `penalty = "lasso"` (Tibshirani 1996) or
   `"adaptive"` (Zou 2006) sets some coefficients of each class exactly

@@ -44,10 +44,10 @@ specification written by hand (OpenMx):
 - **Flexible equations within classes.** Smooth terms with a curve and a
   smoothing parameter for each class (Wood and Fasiolo 2017), effects
   that change over time
-  ([`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md))
-  with tests of when they change (Shabab et al. 2026), also in the
-  membership model, and lasso or adaptive lasso selection of the
-  regressors of each class (Khalili and Chen 2007; Städler et al. 2010).
+  ([`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html)) with tests of
+  when they change (Shabab et al. 2026), also in the membership model,
+  and lasso or adaptive lasso selection of the regressors of each class
+  (Khalili and Chen 2007; Städler et al. 2010).
 - **Non-normal classes.** Contaminated normal (Mazza and Punzo 2020;
   Perrone and Soffritti 2023), multivariate t (Peel and McLachlan 2000),
   skew-normal and skew-t (Azzalini and Capitanio 2003; Pyne et al. 2009)

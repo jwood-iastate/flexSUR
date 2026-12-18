@@ -83,7 +83,7 @@ best$model$starts[, c("strategy", "loglik_screen", "loglik",
 
 ## The parametric bootstrap likelihood ratio test
 
-[`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md)
+[`bootstrap_lrtest()`](https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html)
 simulates data sets from the smaller model, refits both models to each,
 and compares the observed likelihood ratio with the simulated ones
 (McLachlan 1987). It works for any nested pair, including models with
@@ -92,7 +92,7 @@ shown here without running:
 
 ``` r
 
-boot_lrt(sel$fits$K1, sel$fits$K2, B = 99, seed = 1)
+bootstrap_lrtest(sel$fits$K1, sel$fits$K2, B = 99, seed = 1)
 ```
 
 [`anova()`](https://rdrr.io/r/stats/anova.html) refuses models with

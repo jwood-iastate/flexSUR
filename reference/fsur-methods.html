@@ -127,7 +127,7 @@ coefficients, then the variances and covariances of the errors
 (<code>Component&lt;k&gt;:Sigma:&lt;eq_a&gt;:&lt;eq_b&gt;</code>, or <code>Common:Sigma:...</code> when they are
 equal across components), all on their natural scale, then the scales
 of the random parameters (<code>Component&lt;k&gt;:SD:&lt;eq&gt;:&lt;column&gt;</code> or
-<code>Component&lt;k&gt;:Chol:...</code>; see <code><a href="lcsur.html">lcsur()</a></code> and <code><a href="rpar_summary.html">rpar_summary()</a></code>), which are
+<code>Component&lt;k&gt;:Chol:...</code>; see <code><a href="lcsur.html">lcsur()</a></code> and <code><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary()</a></code>), which are
 their own natural scale, and the coefficients of the heterogeneity in
 those scales (<code>Component&lt;k&gt;:HetVar:&lt;column&gt;</code>, with <code>het_var_formula</code>),
 or the tail parameters of heavy-tailed classes (<code>Component&lt;k&gt;:alpha</code>
@@ -179,7 +179,7 @@ from the bootstrap replicates with <code>stderr = "boot"</code>).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                             1.246135e-02</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                      1.334327e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                          -4.430171e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                   -1.110355e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                   -1.110353e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_minutes                 -3.269484e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_minutes:log_minutes                8.028708e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:log_minutes:(Intercept)</span>
@@ -203,7 +203,7 @@ from the bootstrap replicates with <code>stderr = "boot"</code>).</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                          Component1:Sigma:log_miles:log_miles</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:(Intercept)                                -4.951178e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:worker                                     -5.152084e-05</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                                     -1.110355e-05</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_miles:driver                                     -1.110353e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:(Intercept)                              -4.892571e-05</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:log_minutes:worker                                   -1.155059e-04</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Component1:Sigma:log_miles:log_miles                             3.734542e-03</span>

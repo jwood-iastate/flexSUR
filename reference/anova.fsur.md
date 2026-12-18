@@ -33,7 +33,7 @@ The models must be nested (the smaller one a restriction of the larger
 one); this is not checked beyond the number of classes, the data and the
 degrees of freedom. Models with different numbers of classes are
 refused, because the regularity conditions of the test fail; use
-[`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md).
+[`bootstrap_lrtest()`](https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html).
 
 Tests of random against fixed parameters put variances on the boundary
 of the parameter space. When the larger model adds one uncorrelated
@@ -41,7 +41,7 @@ random-parameter SD, the p-value uses the 50:50 mixture of chi-squared
 distributions with 0 and 1 degrees of freedom (Self and Liang 1987;
 Stram and Lee 1994). With several variances, or correlated terms, the
 naive chi-squared p-value is given and marked conservative;
-[`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md)
+[`bootstrap_lrtest()`](https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html)
 gives a p-value without these approximations.
 
 ## References
@@ -57,7 +57,7 @@ longitudinal mixed effects model.” *Biometrics*, **50**(4), 1171–1177.
 
 ## See also
 
-[`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md),
+[`bootstrap_lrtest()`](https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html),
 [`sur_test()`](https://jwood-iastate.github.io/flexSUR/reference/sur_test.md)
 
 ## Examples

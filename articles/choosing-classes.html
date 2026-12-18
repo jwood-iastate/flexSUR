@@ -161,14 +161,14 @@ et al. 2003)</span>.</p>
 <div class="section level2">
 <h2 id="the-parametric-bootstrap-likelihood-ratio-test">The parametric bootstrap likelihood ratio test<a class="anchor" aria-label="anchor" href="#the-parametric-bootstrap-likelihood-ratio-test"></a>
 </h2>
-<p><code><a href="../reference/boot_lrt.html">boot_lrt()</a></code> simulates data sets from the smaller model,
-refits both models to each, and compares the observed likelihood ratio
-with the simulated ones <span class="citation">(McLachlan 1987)</span>.
-It works for any nested pair, including models with different numbers of
-classes, but it is expensive (2B fits), so it is shown here without
-running:</p>
+<p><code><a href="https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html" class="external-link">bootstrap_lrtest()</a></code> simulates data sets from the smaller
+model, refits both models to each, and compares the observed likelihood
+ratio with the simulated ones <span class="citation">(McLachlan
+1987)</span>. It works for any nested pair, including models with
+different numbers of classes, but it is expensive (2B fits), so it is
+shown here without running:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/boot_lrt.html">boot_lrt</a></span><span class="op">(</span><span class="va">sel</span><span class="op">$</span><span class="va">fits</span><span class="op">$</span><span class="va">K1</span>, <span class="va">sel</span><span class="op">$</span><span class="va">fits</span><span class="op">$</span><span class="va">K2</span>, B <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html" class="external-link">bootstrap_lrtest</a></span><span class="op">(</span><span class="va">sel</span><span class="op">$</span><span class="va">fits</span><span class="op">$</span><span class="va">K1</span>, <span class="va">sel</span><span class="op">$</span><span class="va">fits</span><span class="op">$</span><span class="va">K2</span>, B <span class="op">=</span> <span class="fl">99</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> refuses models with different numbers of classes
 for the reasons above.</p>
 </div>

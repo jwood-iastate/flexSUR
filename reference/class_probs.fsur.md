@@ -6,18 +6,13 @@ probabilities given the responses, of each unit.
 ## Usage
 
 ``` r
+# S3 method for class 'fsur'
 class_probs(
   object,
   newdata = NULL,
   conditioning = c("prior", "posterior"),
-  history = NULL
-)
-
-component_probs(
-  object,
-  newdata = NULL,
-  conditioning = c("prior", "posterior"),
-  history = NULL
+  history = NULL,
+  ...
 )
 ```
 
@@ -43,6 +38,10 @@ component_probs(
 
   a data frame of rows of the same units with their responses, used for
   posterior conditioning (models with `group_var`).
+
+- ...:
+
+  not used.
 
 ## Value
 

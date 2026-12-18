@@ -120,12 +120,12 @@ shares of consumer units follow that form:</p>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> reports each smooth by its EDF and a test that
 it is zero <span class="citation">(Wood 2013)</span>. Both shares bend:
 the EDFs are well above one, and BIC prefers the smooth model.
-<code><a href="../reference/smooth_estimates.html">smooth_estimates()</a></code> evaluates the smooths on a grid with
-pointwise and simultaneous confidence bands (the simultaneous ones cover
-the whole curve with the stated probability). The smooths are centered,
-so they show the shape of the effect, not its level:</p>
+<code><a href="https://rdrr.io/pkg/flexCore/man/smoothest.html" class="external-link">smoothest()</a></code> evaluates the smooths on a grid with pointwise
+and simultaneous confidence bands (the simultaneous ones cover the whole
+curve with the stated probability). The smooths are centered, so they
+show the shape of the effect, not its level:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/smooth_estimates.html">smooth_estimates</a></span><span class="op">(</span><span class="va">m_sm</span>, term <span class="op">=</span> <span class="st">"s(log_exp)"</span>, n <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">se</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/smoothest.html" class="external-link">smoothest</a></span><span class="op">(</span><span class="va">m_sm</span>, term <span class="op">=</span> <span class="st">"s(log_exp)"</span>, n <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">food</span> <span class="op">&lt;-</span> <span class="va">se</span><span class="op">[</span><span class="va">se</span><span class="op">$</span><span class="va">equation</span> <span class="op">==</span> <span class="st">"w_food"</span>, <span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">food</span><span class="op">$</span><span class="va">log_exp</span>, <span class="va">food</span><span class="op">$</span><span class="va">estimate</span>, type <span class="op">=</span> <span class="st">"l"</span>,</span>
 <span>     ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">food</span><span class="op">$</span><span class="va">conf.low.sim</span>, <span class="va">food</span><span class="op">$</span><span class="va">conf.high.sim</span><span class="op">)</span>,</span>
@@ -172,7 +172,7 @@ the membership formula lets the class shares change between periods. The
 periods are the distinct values of <code>t</code> in the estimation
 data.</p>
 <p>The <code>basis</code> sets what the coefficients of a
-<code><a href="../reference/tv.html">tv()</a></code> term mean:</p>
+<code><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv()</a></code> term mean:</p>
 <table class="table">
 <colgroup>
 <col width="33%">
@@ -232,8 +232,8 @@ also grows over the five years.</p>
 and the class shares vary by year through a time-varying intercept in
 the membership logit:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m_tv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">y1</span> <span class="op">~</span> <span class="fu"><a href="../reference/tv.html">tv</a></span><span class="op">(</span><span class="va">x1</span>, time <span class="op">=</span> <span class="va">year</span><span class="op">)</span>, <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>              membership <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="../reference/tv.html">tv</a></span><span class="op">(</span><span class="fl">1</span>, time <span class="op">=</span> <span class="va">year</span><span class="op">)</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">m_tv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">y1</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv</a></span><span class="op">(</span><span class="va">x1</span>, time <span class="op">=</span> <span class="va">year</span><span class="op">)</span>, <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>              membership <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv</a></span><span class="op">(</span><span class="fl">1</span>, time <span class="op">=</span> <span class="va">year</span><span class="op">)</span>, n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m_tv</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/grep.html" class="external-link">grepl</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/coef.html" class="external-link">coef</a></span><span class="op">(</span><span class="va">m_tv</span><span class="op">)</span><span class="op">)</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                       Component1:y1:x1:year2019 </span></span>
 <span><span class="co">#&gt;                                     0.441939437 </span></span>
@@ -263,11 +263,11 @@ the membership logit:</p>
 <span><span class="co">#&gt;                                     0.095210198 </span></span>
 <span><span class="co">#&gt; Membership:Component1:(Intercept):year_step2023 </span></span>
 <span><span class="co">#&gt;                                     0.327454401</span></span></code></pre></div>
-<p><code><a href="../reference/temporal_effects.html">temporal_effects()</a></code> turns the coefficients into the
+<p><code><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_effects()</a></code> turns the coefficients into the
 effect in each period, with delta-method standard errors and confidence
 intervals:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">te</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/temporal_effects.html">temporal_effects</a></span><span class="op">(</span><span class="va">m_tv</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">te</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_effects</a></span><span class="op">(</span><span class="va">m_tv</span><span class="op">)</span></span>
 <span><span class="va">te</span><span class="op">[</span><span class="va">te</span><span class="op">$</span><span class="va">part</span> <span class="op">==</span> <span class="st">"equation"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"class"</span>, <span class="st">"period"</span>, <span class="st">"estimate"</span>, <span class="st">"std.error"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 10 × 4</span></span></span>
 <span><span class="co">#&gt;    class   period estimate std.error</span></span>
@@ -297,13 +297,13 @@ intervals:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/unique.html" class="external-link">unique</a></span><span class="op">(</span><span class="va">eq</span><span class="op">$</span><span class="va">class</span><span class="op">)</span>, lty <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, pch <span class="op">=</span> <span class="fl">19</span>,</span>
 <span>       bty <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span></code></pre></div>
 <p><img src="flexible-effects_files/figure-html/unnamed-chunk-8-1.png" class="r-plt" alt="" width="576"></p>
-<p><code><a href="../reference/temporal_tests.html">temporal_tests()</a></code> tests, for each class, equation and
+<p><code><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_tests()</a></code> tests, for each class, equation and
 term, whether the effects are equal in all periods (a joint Wald test)
 and whether they change between adjacent periods. The slope changes in
 class 1 only, and the membership logit of class 1 (relative to class 2,
 the reference) grows:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/temporal_tests.html">temporal_tests</a></span><span class="op">(</span><span class="va">m_tv</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"part"</span>, <span class="st">"class"</span>, <span class="st">"test"</span>, <span class="st">"statistic"</span>, <span class="st">"df"</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_tests</a></span><span class="op">(</span><span class="va">m_tv</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"part"</span>, <span class="st">"class"</span>, <span class="st">"test"</span>, <span class="st">"statistic"</span>, <span class="st">"df"</span>,</span>
 <span>                         <span class="st">"p.value"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 15 × 6</span></span></span>
 <span><span class="co">#&gt;    part       class   test         statistic    df  p.value</span></span>
@@ -331,7 +331,7 @@ the reference) grows:</p>
 <p>The level basis gives the same fit, with one coefficient per
 year:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m_lev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">m_tv</span>, formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">y1</span> <span class="op">~</span> <span class="fu"><a href="../reference/tv.html">tv</a></span><span class="op">(</span><span class="va">x1</span>, time <span class="op">=</span> <span class="va">year</span>,</span>
+<code class="sourceCode R"><span><span class="va">m_lev</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">m_tv</span>, formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">y1</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv</a></span><span class="op">(</span><span class="va">x1</span>, time <span class="op">=</span> <span class="va">year</span>,</span>
 <span>                                             basis <span class="op">=</span> <span class="st">"level"</span><span class="op">)</span>,</span>
 <span>                                     <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>step <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">m_tv</span><span class="op">)</span>, level <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/logLik.html" class="external-link">logLik</a></span><span class="op">(</span><span class="va">m_lev</span><span class="op">)</span><span class="op">)</span></span>
@@ -342,9 +342,9 @@ was not in the data is an error, unless the term was written with
 <code>new_time = "nearest"</code>, which uses the effect of the nearest
 period (for example, the last year’s effect for a forecast):</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">m_near</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">y1</span> <span class="op">~</span> <span class="fu"><a href="../reference/tv.html">tv</a></span><span class="op">(</span><span class="va">x1</span>, time <span class="op">=</span> <span class="va">year</span>, new_time <span class="op">=</span> <span class="st">"nearest"</span><span class="op">)</span>,</span>
+<code class="sourceCode R"><span><span class="va">m_near</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">y1</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv</a></span><span class="op">(</span><span class="va">x1</span>, time <span class="op">=</span> <span class="va">year</span>, new_time <span class="op">=</span> <span class="st">"nearest"</span><span class="op">)</span>,</span>
 <span>                     <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>,</span>
-<span>                membership <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="../reference/tv.html">tv</a></span><span class="op">(</span><span class="fl">1</span>, time <span class="op">=</span> <span class="va">year</span>, new_time <span class="op">=</span> <span class="st">"nearest"</span><span class="op">)</span>,</span>
+<span>                membership <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv</a></span><span class="op">(</span><span class="fl">1</span>, time <span class="op">=</span> <span class="va">year</span>, new_time <span class="op">=</span> <span class="st">"nearest"</span><span class="op">)</span>,</span>
 <span>                n_starts <span class="op">=</span> <span class="fl">3</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/predict.html" class="external-link">predict</a></span><span class="op">(</span><span class="va">m_near</span>, <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fl">2024</span>, x1 <span class="op">=</span> <span class="fl">1</span>, x2 <span class="op">=</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;            y1        y2</span></span>
@@ -352,25 +352,25 @@ period (for example, the last year’s effect for a forecast):</p>
 <p>The smooth basis is written the same way. It is not run here, to keep
 this vignette fast:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">y1</span> <span class="op">~</span> <span class="fu"><a href="../reference/tv.html">tv</a></span><span class="op">(</span><span class="va">x1</span>, time <span class="op">=</span> <span class="va">year</span>, basis <span class="op">=</span> <span class="st">"smooth"</span><span class="op">)</span>, <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">d</span>,</span>
-<span>      classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="../reference/tv.html">tv</a></span><span class="op">(</span><span class="fl">1</span>, time <span class="op">=</span> <span class="va">year</span><span class="op">)</span>, n_starts <span class="op">=</span> <span class="fl">3</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">y1</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv</a></span><span class="op">(</span><span class="va">x1</span>, time <span class="op">=</span> <span class="va">year</span>, basis <span class="op">=</span> <span class="st">"smooth"</span><span class="op">)</span>, <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, <span class="va">d</span>,</span>
+<span>      classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv</a></span><span class="op">(</span><span class="fl">1</span>, time <span class="op">=</span> <span class="va">year</span><span class="op">)</span>, n_starts <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>      seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p>Some notes on time-varying effects:</p>
 <ul>
 <li>In a panel (<code>group_var</code>) the whole unit belongs to one
-class, so a <code><a href="../reference/tv.html">tv()</a></code> term in the membership formula needs a
+class, so a <code><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv()</a></code> term in the membership formula needs a
 time variable that is constant within units, such as the year a unit
 entered the sample.</li>
-<li>A variable should appear either alone or in <code><a href="../reference/tv.html">tv()</a></code>, not
+<li>A variable should appear either alone or in <code><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv()</a></code>, not
 both: its first-period column would duplicate it.</li>
 <li>
-<code><a href="../reference/temporal_effects.html">temporal_effects()</a></code> summarizes <code><a href="../reference/tv.html">tv()</a></code> terms
+<code><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_effects()</a></code> summarizes <code><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv()</a></code> terms
 on their own. For an interaction, write the product inside
-<code><a href="../reference/tv.html">tv()</a></code>, as <code>tv(x * z, time = t)</code>.</li>
+<code><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv()</a></code>, as <code>tv(x * z, time = t)</code>.</li>
 <li>
-<code><a href="../reference/marginal_effects.html">marginal_effects()</a></code> leaves out the time variables of
-<code><a href="../reference/tv.html">tv()</a></code> terms, because the effects change in steps between
-periods; the period effects are what <code><a href="../reference/temporal_effects.html">temporal_effects()</a></code>
+<code><a href="https://rdrr.io/pkg/flexCore/man/eff.html" class="external-link">eff()</a></code> leaves out the time variables of
+<code><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv()</a></code> terms, because the effects change in steps between
+periods; the period effects are what <code><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_effects()</a></code>
 reports.</li>
 </ul>
 </div>

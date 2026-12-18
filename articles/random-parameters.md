@@ -66,7 +66,7 @@ anova(fit0, fit_rp)
 #> fit_rp 17  -1718 3470 3526.1 12.009  1 0.00026478         2
 ```
 
-[`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+[`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html)
 describes the distribution of each random coefficient (mean, SD,
 quantiles, share positive) with delta-method standard errors:
 
@@ -85,8 +85,8 @@ rpar_summary(fit_rp)$terms
 
 ## Unit-level coefficients and predictions
 
-[`unit_coefs()`](https://jwood-iastate.github.io/flexSUR/reference/unit_coefs.md)
-gives the posterior mean and SD of each unit’s coefficients given its
+[`unit_coefs()`](https://rdrr.io/pkg/flexCore/man/unit_coefs.html) gives
+the posterior mean and SD of each unit’s coefficients given its
 responses, by class and averaged over the classes with the unit’s
 posterior probabilities:
 
@@ -168,7 +168,7 @@ rpar_summary(fit_ln)$terms
 
 The simulated log-likelihood is biased downward for a finite number of
 draws.
-[`check_draws()`](https://jwood-iastate.github.io/flexSUR/reference/check_draws.md)
+[`check_draws()`](https://rdrr.io/pkg/flexCore/man/check_draws.html)
 refits with more (and new) draws and reports how much the results move;
 if they move by more than you can accept, increase `rpar_draws`.
 
@@ -196,7 +196,7 @@ without correlation. When all the terms are normal this is the
 correlated normal model, and with a diagonal \\L_k\\ it is the
 uncorrelated one. The estimated correlations are those of the latent
 normals.
-[`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+[`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html)
 also reports the correlations of the coefficients themselves
 (`cor_coef`, computed by quadrature). They are smaller in absolute value
 whenever a term is not normal.
@@ -282,7 +282,7 @@ ce1 <- lcsur(f_ce, ce_budget, classes = 1, group_var = "cu",
 anova(ce0, ce1)
 #> Likelihood ratio tests of nested LC-SUR models
 #> 
-#> A conservative p-value: random-parameter variances on the boundary; see boot_lrt().
+#> A conservative p-value: random-parameter variances on the boundary; see bootstrap_lrtest().
 #> 
 #>     df logLik    AIC    BIC     LR Df     p.value reference
 #> ce0 17 6065.7 -12098 -12014                               1
@@ -349,7 +349,7 @@ summary(ce1)
 #> Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
 ```
 
-[`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+[`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html)
 gives the distribution of each random term:
 
 ``` r

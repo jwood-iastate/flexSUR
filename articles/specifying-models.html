@@ -462,7 +462,7 @@ the class probabilities given these covariates.</p>
 <span><span class="co">#&gt;            0.9008197472            1.1645873308            0.0471722989 </span></span>
 <span><span class="co">#&gt; Component2:CW:Psi:x2:x2 </span></span>
 <span><span class="co">#&gt;            0.9320908843</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="../reference/class_probs.html">class_probs</a></span><span class="op">(</span><span class="va">m8</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/class_probs.html" class="external-link">class_probs</a></span><span class="op">(</span><span class="va">m8</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     Class 1   Class 2</span></span>
 <span><span class="co">#&gt; 1 0.6991671 0.3008329</span></span>
 <span><span class="co">#&gt; 2 0.6020926 0.3979074</span></span>
@@ -483,14 +483,13 @@ described with examples in
 <code>ti()</code> and <code>t2()</code> of the mgcv package (which must
 be installed) give penalized smooth functions of regressors, with a
 curve and a smoothing parameter for each class <span class="citation">(Wood and Fasiolo 2017)</span>.
-<code><a href="../reference/smooth_estimates.html">smooth_estimates()</a></code> evaluates them with confidence
-bands.</li>
+<code><a href="https://rdrr.io/pkg/flexCore/man/smoothest.html" class="external-link">smoothest()</a></code> evaluates them with confidence bands.</li>
 <li>
 <strong>Time-varying effects</strong>: <code>tv(x, time = t)</code>
 gives <code>x</code> one effect per period of <code>t</code>, in the
 equations, <code>class_formula</code> and the membership formula (where
 <code>tv(1, time = t)</code> lets the class shares change over time).
-<code><a href="../reference/temporal_effects.html">temporal_effects()</a></code> and <code><a href="../reference/temporal_tests.html">temporal_tests()</a></code> report
+<code><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_effects()</a></code> and <code><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_tests()</a></code> report
 and test the period effects <span class="citation">(Shabab et al.
 2026)</span>.</li>
 <li>
@@ -507,7 +506,7 @@ of the sample, and a lasso penalty, all at once:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span><span class="op">$</span><span class="va">half</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, length.out <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">d</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="va">y1</span> <span class="op">~</span> <span class="fu">s</span><span class="op">(</span><span class="va">x1</span>, k <span class="op">=</span> <span class="fl">5</span><span class="op">)</span> <span class="op">+</span> <span class="va">x2</span> <span class="op">+</span> <span class="va">x3</span>,</span>
-<span>           y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="fu"><a href="../reference/tv.html">tv</a></span><span class="op">(</span><span class="va">x2</span>, time <span class="op">=</span> <span class="va">half</span><span class="op">)</span> <span class="op">+</span> <span class="va">x3</span><span class="op">)</span>,</span>
+<span>           y2 <span class="op">=</span> <span class="va">y2</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv</a></span><span class="op">(</span><span class="va">x2</span>, time <span class="op">=</span> <span class="va">half</span><span class="op">)</span> <span class="op">+</span> <span class="va">x3</span><span class="op">)</span>,</span>
 <span>      <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">2</span>, membership <span class="op">=</span> <span class="op">~</span> <span class="va">z</span>, penalty <span class="op">=</span> <span class="st">"lasso"</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">

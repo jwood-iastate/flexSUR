@@ -11,6 +11,7 @@ errors.
 ## Usage
 
 ``` r
+# S3 method for class 'fsur'
 rpar_summary(object, ...)
 ```
 

@@ -6,7 +6,8 @@ responses, by class and overall, with their posterior SDs.
 ## Usage
 
 ``` r
-unit_coefs(object, newdata = NULL)
+# S3 method for class 'fsur'
+unit_coefs(object, newdata = NULL, history = NULL, ...)
 ```
 
 ## Arguments
@@ -22,6 +23,14 @@ unit_coefs(object, newdata = NULL)
 
   a data frame with the responses (and `group_var`), or `NULL` for the
   data of the fit.
+
+- history:
+
+  not used: the responses in `newdata` condition the unit coefficients.
+
+- ...:
+
+  not used.
 
 ## Value
 
@@ -55,7 +64,7 @@ Cambridge University Press, Cambridge.
 
 ## See also
 
-[`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md),
+[`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html),
 [`predict.fsur()`](https://jwood-iastate.github.io/flexSUR/reference/predict.fsur.md)
 
 ## Examples

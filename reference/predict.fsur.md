@@ -141,7 +141,7 @@ terms, exp(location + scale^2 / 2) for lognormal ones) and
 `type = "variance"` adds their covariance (closed forms for every
 distribution). `random = "conditional"` uses each unit's posterior mean
 of its coefficients in each class, and their posterior covariance (see
-[`unit_coefs()`](https://jwood-iastate.github.io/flexSUR/reference/unit_coefs.md));
+[`unit_coefs()`](https://rdrr.io/pkg/flexCore/man/unit_coefs.html));
 this needs the unit's responses, as posterior conditioning does. Unlike
 flexCountReg, whose history conditioning updates only the class
 probabilities, the random parameters are updated too. With the
@@ -176,8 +176,8 @@ of Count Regression Models*. R package version 1.0.0,
 
 ## See also
 
-[`class_probs()`](https://jwood-iastate.github.io/flexSUR/reference/class_probs.md),
-[`unit_coefs()`](https://jwood-iastate.github.io/flexSUR/reference/unit_coefs.md),
+[`class_probs()`](https://rdrr.io/pkg/flexCore/man/class_probs.html),
+[`unit_coefs()`](https://rdrr.io/pkg/flexCore/man/unit_coefs.html),
 [`residuals.fsur()`](https://jwood-iastate.github.io/flexSUR/reference/fitted.fsur.md),
 [`simulate.fsur()`](https://jwood-iastate.github.io/flexSUR/reference/simulate.fsur.md),
 [`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)

@@ -152,11 +152,12 @@ and <span class="math inline">\(\chi^2_1\)</span> <span class="citation">(Self a
 <code><a href="../reference/sur_test.html">sur_test()</a></code> tests diagonal error covariance matrices
 (separate regressions within classes).</li>
 <li>
-<code><a href="../reference/boot_lrt.html">boot_lrt()</a></code> is the parametric bootstrap likelihood ratio
-test for any nested pair, including different numbers of classes <span class="citation">(McLachlan 1987)</span>.</li>
+<code><a href="https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html" class="external-link">bootstrap_lrtest()</a></code> is the parametric bootstrap
+likelihood ratio test for any nested pair, including different numbers
+of classes <span class="citation">(McLachlan 1987)</span>.</li>
 <li>
-<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> tests each smooth term against zero <span class="citation">(Wood 2013)</span>, and <code><a href="../reference/temporal_tests.html">temporal_tests()</a></code>
-tests whether time-varying effects (<code><a href="../reference/tv.html">tv()</a></code> terms) change
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> tests each smooth term against zero <span class="citation">(Wood 2013)</span>, and <code><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_tests()</a></code>
+tests whether time-varying effects (<code><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv()</a></code> terms) change
 between periods (see <code><a href="../articles/flexible-effects.html">vignette("flexible-effects")</a></code>).</li>
 </ul>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -310,12 +311,12 @@ for parametric bootstrap checks of any statistic.</p>
 <div class="section level2">
 <h2 id="marginal-effects">Marginal effects<a class="anchor" aria-label="anchor" href="#marginal-effects"></a>
 </h2>
-<p><code><a href="../reference/marginal_effects.html">marginal_effects()</a></code> averages the derivatives of the
-mixture means with respect to each numeric variable. A variable in the
-membership model (here <code>z</code>) moves the means through the class
-probabilities, even though it is not in the equations:</p>
+<p><code><a href="https://rdrr.io/pkg/flexCore/man/eff.html" class="external-link">eff()</a></code> averages the derivatives of the mixture means with
+respect to each numeric variable. A variable in the membership model
+(here <code>z</code>) moves the means through the class probabilities,
+even though it is not in the equations:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/marginal_effects.html">marginal_effects</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/eff.html" class="external-link">eff</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="co">#&gt;   variable equation   estimate  std.error statistic      p.value</span></span>
 <span><span class="co">#&gt; 1       x1       y1 -0.1451927 0.06617704 -2.194004 2.823512e-02</span></span>
 <span><span class="co">#&gt; 2       x1       y2  0.0000000 0.00000000        NA           NA</span></span>
@@ -326,8 +327,8 @@ probabilities, even though it is not in the equations:</p>
 <p>With <code>conditioning = "posterior"</code> the posterior class
 probabilities are held fixed, which gives the within-class effects
 weighted by where the units belong. The time variables of
-<code><a href="../reference/tv.html">tv()</a></code> terms are left out: their effects change in steps
-between periods, which <code><a href="../reference/temporal_effects.html">temporal_effects()</a></code> reports.</p>
+<code><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv()</a></code> terms are left out: their effects change in steps
+between periods, which <code><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_effects()</a></code> reports.</p>
 </div>
 <div class="section level2">
 <h2 id="tidy-output">Tidy output<a class="anchor" aria-label="anchor" href="#tidy-output"></a>

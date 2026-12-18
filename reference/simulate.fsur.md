@@ -45,7 +45,7 @@ column per simulation).
 ## See also
 
 [`sim_lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/sim_lcsur.md),
-[`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md)
+[`bootstrap_lrtest()`](https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html)
 
 ## Examples
 

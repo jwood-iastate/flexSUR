@@ -45,7 +45,7 @@ m_sm$smooth$table[, c("term", "equation", "edf", "lambda", "p.value")]
 [`summary()`](https://rdrr.io/r/base/summary.html) reports each smooth
 by its EDF and a test that it is zero (Wood 2013). Both shares bend: the
 EDFs are well above one, and BIC prefers the smooth model.
-[`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
+[`smoothest()`](https://rdrr.io/pkg/flexCore/man/smoothest.html)
 evaluates the smooths on a grid with pointwise and simultaneous
 confidence bands (the simultaneous ones cover the whole curve with the
 stated probability). The smooths are centered, so they show the shape of
@@ -53,7 +53,7 @@ the effect, not its level:
 
 ``` r
 
-se <- smooth_estimates(m_sm, term = "s(log_exp)", n = 50, seed = 1)
+se <- smoothest(m_sm, term = "s(log_exp)", n = 50, seed = 1)
 food <- se[se$equation == "w_food", ]
 plot(food$log_exp, food$estimate, type = "l",
      ylim = range(food$conf.low.sim, food$conf.high.sim),
@@ -99,8 +99,7 @@ membership formula lets the class shares change between periods. The
 periods are the distinct values of `t` in the estimation data.
 
 The `basis` sets what the coefficients of a
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) term
-mean:
+[`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) term mean:
 
 | `basis` | coefficients | a zero coefficient means |
 |----|----|----|
@@ -170,7 +169,7 @@ coef(m_tv)[grepl("year", names(coef(m_tv)))]
 #>                                     0.327454401
 ```
 
-[`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+[`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
 turns the coefficients into the effect in each period, with delta-method
 standard errors and confidence intervals:
 
@@ -212,7 +211,7 @@ legend("topleft", legend = unique(eq$class), lty = 1:2, pch = 19,
 
 ![](flexible-effects_files/figure-html/unnamed-chunk-8-1.png)
 
-[`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+[`temporal_tests()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
 tests, for each class, equation and term, whether the effects are equal
 in all periods (a joint Wald test) and whether they change between
 adjacent periods. The slope changes in class 1 only, and the membership
@@ -288,24 +287,22 @@ lcsur(list(y1 ~ tv(x1, time = year, basis = "smooth"), y2 ~ x2), d,
 Some notes on time-varying effects:
 
 - In a panel (`group_var`) the whole unit belongs to one class, so a
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) term
-  in the membership formula needs a time variable that is constant
-  within units, such as the year a unit entered the sample.
+  [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) term in the
+  membership formula needs a time variable that is constant within
+  units, such as the year a unit entered the sample.
 - A variable should appear either alone or in
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md), not
-  both: its first-period column would duplicate it.
-- [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
-  summarizes
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
-  terms on their own. For an interaction, write the product inside
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md), as
+  [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html), not both: its
+  first-period column would duplicate it.
+- [`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
+  summarizes [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) terms on
+  their own. For an interaction, write the product inside
+  [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html), as
   `tv(x * z, time = t)`.
-- [`marginal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/marginal_effects.md)
-  leaves out the time variables of
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
+- [`eff()`](https://rdrr.io/pkg/flexCore/man/eff.html) leaves out the
+  time variables of [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html)
   terms, because the effects change in steps between periods; the period
   effects are what
-  [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+  [`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
   reports.
 
 ## Variable selection within classes

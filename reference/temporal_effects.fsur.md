@@ -1,9 +1,9 @@
 # Period effects of time-varying terms
 
 Computes the effect of each
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) term
-in each period, for each class and equation (and the membership logit),
-with its standard error from the covariance of the coefficients
+[`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) term in each period,
+for each class and equation (and the membership logit), with its
+standard error from the covariance of the coefficients
 (\\\mathrm{Var}(\hat\beta_t) = A V A^\top\\, where \\A\\ maps the basis
 coefficients to the period effects) and pointwise confidence intervals.
 The effects are the same for every basis; only the coefficients differ.
@@ -11,11 +11,6 @@ The effects are the same for every basis; only the coefficients differ.
 ## Usage
 
 ``` r
-temporal_effects(object, term = NULL, level = 0.95, vcov = NULL, ...)
-
-# Default S3 method
-temporal_effects(object, term = NULL, level = 0.95, vcov = NULL, ...)
-
 # S3 method for class 'fsur'
 temporal_effects(object, term = NULL, level = 0.95, vcov = NULL, ...)
 ```
@@ -28,8 +23,7 @@ temporal_effects(object, term = NULL, level = 0.95, vcov = NULL, ...)
   [`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
   or
   [`mixsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
-  with [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
-  terms.
+  with [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) terms.
 
 - term:
 
@@ -59,12 +53,11 @@ A tibble with columns `part` (`"equation"` or `"membership"`), `class`
 ## Details
 
 Periods are summarized for
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) terms
-on their own; a
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) term
-in an interaction (such as `tv(x, time = t):z`) is not summarized (with
-a warning): write the product inside
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md), as
+[`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) terms on their own; a
+[`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) term in an
+interaction (such as `tv(x, time = t):z`) is not summarized (with a
+warning): write the product inside
+[`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html), as
 `tv(x * z, time = t)`. For `tv(x, time, basis = "smooth")` the periods
 are the distinct time values of the estimation data. Smooths written
 directly with `s()` are not time-varying effects and are not reported.
@@ -87,8 +80,8 @@ Research*, **51**, 100440.
 
 ## See also
 
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md),
-[`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+[`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html),
+[`temporal_tests()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
 
 ## Examples
 

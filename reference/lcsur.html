@@ -138,9 +138,9 @@ interactions, <code><a href="https://rdrr.io/r/stats/poly.html" class="external-
 never includes the responses of the other equations. Smooth terms
 <code>s()</code>, <code>te()</code>, <code>ti()</code> and <code>t2()</code> of the mgcv package (which must be
 installed) give penalized smooth functions, as in generalized additive
-models (see Details and <code>sp</code>). <code><a href="tv.html">tv()</a></code> terms give effects that vary over
+models (see Details and <code>sp</code>). <code><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv()</a></code> terms give effects that vary over
 time (also in <code>class_formula</code> and <code>membership</code>; see
-<code><a href="temporal_effects.html">temporal_effects()</a></code>).</p></dd>
+<code><a href="https://rdrr.io/pkg/flexCore/man/temporal_effects.html" class="external-link">temporal_effects()</a></code>).</p></dd>
 
 
 <dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
@@ -326,7 +326,7 @@ whose diagonal holds the squared scales \(\sigma^2\)) give each
 coefficient as the quantile of its distribution at
 \(\Phi(e_q / \sigma_q)\) (the lognormal one as
 \(\exp(\beta + e_q)\)). The estimated correlations are those of the
-latent normals; <code><a href="rpar_summary.html">rpar_summary()</a></code> also reports the correlations of the
+latent normals; <code><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary()</a></code> also reports the correlations of the
 coefficients themselves.</p></dd>
 
 
@@ -368,7 +368,7 @@ terms only) or <code>"simulation"</code> force one engine.</p></dd>
 <dt id="arg-rpar-draws">rpar_draws<a class="anchor" aria-label="anchor" href="#arg-rpar-draws"></a></dt>
 <dd><p>number of draws per unit for the simulation engine
 (not used by the analytic engine). The draw type is <code>draw_type</code> in
-<code><a href="lcsur_control.html">lcsur_control()</a></code>; see <code><a href="check_draws.html">check_draws()</a></code> for the simulation error.</p></dd>
+<code><a href="lcsur_control.html">lcsur_control()</a></code>; see <code><a href="https://rdrr.io/pkg/flexCore/man/check_draws.html" class="external-link">check_draws()</a></code> for the simulation error.</p></dd>
 
 
 <dt id="arg-sp">sp<a class="anchor" aria-label="anchor" href="#arg-sp"></a></dt>
@@ -596,7 +596,7 @@ identified, so after estimation the SDs and the diagonal of \(L_k\)
 are made positive. These scale parameters are reported as estimated,
 without z tests: a zero SD is on the boundary of the parameter space
 (Self and Liang 1987)
-. <code><a href="rpar_summary.html">rpar_summary()</a></code> gives the means, SDs,
+. <code><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary()</a></code> gives the means, SDs,
 quantiles and correlations of the random parameters with delta-method
 standard errors.</p>
 <p>The simulation engine maximizes the simulated log-likelihood
@@ -616,7 +616,7 @@ step; with lognormal or gamma terms these steps are replaced by a few
 BFGS iterations (generalized EM). At most <code>rpar_em_maxit</code> iterations
 (<code><a href="lcsur_control.html">lcsur_control()</a></code>) are run before direct maximization with the
 analytic gradient. The simulated log-likelihood is biased downward for
-a finite number of draws; <code><a href="check_draws.html">check_draws()</a></code> refits with more draws to
+a finite number of draws; <code><a href="https://rdrr.io/pkg/flexCore/man/check_draws.html" class="external-link">check_draws()</a></code> refits with more draws to
 show the simulation error.</p>
 <p>Heavy-tailed classes (<code>family</code>) replace the normal density of a row's
 errors (its observed responses) in class \(k\) by a scale mixture of
@@ -737,7 +737,7 @@ zero, with the rank-\(r\) pseudo-inverse of the covariance of its
 coefficients, \(r\) the rounded EDF, the integer-rank case of
 Wood (2013)
 ) instead of the basis
-coefficients, and <code><a href="smooth_estimates.html">smooth_estimates()</a></code> evaluates the smooths with
+coefficients, and <code><a href="https://rdrr.io/pkg/flexCore/man/smoothest.html" class="external-link">smoothest()</a></code> evaluates the smooths with
 confidence bands. Smooth terms are not available in the membership,
 <code>cw_formula</code>, <code>rpar_formula</code> or <code>het_var_formula</code> formulas.</p>
 <p>With <code>penalty</code>, the estimates maximize
@@ -833,7 +833,7 @@ covariates' scale). They are reported as <code>Component&lt;k&gt;:CW:mean:&lt;x&
 and <code>Component&lt;k&gt;:CW:Psi:&lt;x_a&gt;:&lt;x_b&gt;</code> (<code>Common:</code> with an equal
 structure), and estimated on the log-Cholesky scale, as the error
 covariances. Class probabilities before the responses are seen
-(<code><a href="class_probs.html">class_probs()</a></code> and predictions with <code>conditioning = "prior"</code>) are
+(<code><a href="https://rdrr.io/pkg/flexCore/man/class_probs.html" class="external-link">class_probs()</a></code> and predictions with <code>conditioning = "prior"</code>) are
 \(\pi_{ik} \phi(x_i; \mu_k, \Psi_k)\) normalized, and
 <code>predict(type = "density")</code> gives the density of the responses given
 the covariates. The log-likelihood, AIC and BIC include the
@@ -984,8 +984,8 @@ R package version 1.0.0, <a href="https://github.com/jwood-iastate/flexCountReg"
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="lcsur_control.html">lcsur_control()</a></code>, <code><a href="fsur-methods.html">coef.fsur()</a></code>, <code><a href="fsur-methods.html">vcov.fsur()</a></code>, <code><a href="tv.html">tv()</a></code>,
-<code><a href="rpar_summary.html">rpar_summary()</a></code>, <code><a href="check_draws.html">check_draws()</a></code></p></div>
+    <div class="dont-index"><p><code><a href="lcsur_control.html">lcsur_control()</a></code>, <code><a href="fsur-methods.html">coef.fsur()</a></code>, <code><a href="fsur-methods.html">vcov.fsur()</a></code>, <code><a href="https://rdrr.io/pkg/flexCore/man/tv.html" class="external-link">tv()</a></code>,
+<code><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary()</a></code>, <code><a href="https://rdrr.io/pkg/flexCore/man/check_draws.html" class="external-link">check_draws()</a></code></p></div>
     </div>
 
     <div class="section level2">

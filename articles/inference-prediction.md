@@ -70,15 +70,15 @@ confint(fit, block = "membership")
 - [`sur_test()`](https://jwood-iastate.github.io/flexSUR/reference/sur_test.md)
   tests diagonal error covariance matrices (separate regressions within
   classes).
-- [`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md)
+- [`bootstrap_lrtest()`](https://rdrr.io/pkg/flexCore/man/bootstrap_lrtest.html)
   is the parametric bootstrap likelihood ratio test for any nested pair,
   including different numbers of classes (McLachlan 1987).
 - [`summary()`](https://rdrr.io/r/base/summary.html) tests each smooth
   term against zero (Wood 2013), and
-  [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+  [`temporal_tests()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
   tests whether time-varying effects
-  ([`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
-  terms) change between periods (see
+  ([`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) terms) change
+  between periods (see
   [`vignette("flexible-effects")`](https://jwood-iastate.github.io/flexSUR/articles/flexible-effects.md)).
 
 ``` r
@@ -221,15 +221,14 @@ head(sims$sim_1)
 
 ## Marginal effects
 
-[`marginal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/marginal_effects.md)
-averages the derivatives of the mixture means with respect to each
-numeric variable. A variable in the membership model (here `z`) moves
-the means through the class probabilities, even though it is not in the
-equations:
+[`eff()`](https://rdrr.io/pkg/flexCore/man/eff.html) averages the
+derivatives of the mixture means with respect to each numeric variable.
+A variable in the membership model (here `z`) moves the means through
+the class probabilities, even though it is not in the equations:
 
 ``` r
 
-marginal_effects(fit)
+eff(fit)
 #>   variable equation   estimate  std.error statistic      p.value
 #> 1       x1       y1 -0.1451927 0.06617704 -2.194004 2.823512e-02
 #> 2       x1       y2  0.0000000 0.00000000        NA           NA
@@ -242,9 +241,9 @@ marginal_effects(fit)
 With `conditioning = "posterior"` the posterior class probabilities are
 held fixed, which gives the within-class effects weighted by where the
 units belong. The time variables of
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) terms
-are left out: their effects change in steps between periods, which
-[`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+[`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) terms are left out:
+their effects change in steps between periods, which
+[`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
 reports.
 
 ## Tidy output

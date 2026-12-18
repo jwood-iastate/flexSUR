@@ -1,20 +1,15 @@
 # Tests of time-varying effects
 
 Wald tests of whether the effect of each
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) term
-changes over time, for each class and equation (and the membership
-logit): a joint test that the effects are equal in all periods, and a
-test of each change between adjacent periods. The tests concern the
-period effects, so they are the same for every basis.
+[`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) term changes over
+time, for each class and equation (and the membership logit): a joint
+test that the effects are equal in all periods, and a test of each
+change between adjacent periods. The tests concern the period effects,
+so they are the same for every basis.
 
 ## Usage
 
 ``` r
-temporal_tests(object, term = NULL, vcov = NULL, adjust = "none", ...)
-
-# Default S3 method
-temporal_tests(object, term = NULL, vcov = NULL, adjust = "none", ...)
-
 # S3 method for class 'fsur'
 temporal_tests(object, term = NULL, vcov = NULL, adjust = "none", ...)
 ```
@@ -27,8 +22,7 @@ temporal_tests(object, term = NULL, vcov = NULL, adjust = "none", ...)
   [`lcsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
   or
   [`mixsur()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md)
-  with [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
-  terms.
+  with [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) terms.
 
 - term:
 
@@ -75,8 +69,8 @@ Research*, **51**, 100440.
 
 ## See also
 
-[`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md),
-[`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+[`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html),
+[`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
 
 ## Examples
 

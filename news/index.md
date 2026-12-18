@@ -2,6 +2,48 @@
 
 ## flexSUR 0.0.0.9000
 
+### Shared flexCore engine (CORE-01c)
+
+- The random-parameter draws (Halton points, per-unit uniform blocks,
+  standardized draws), the Gaussian-copula terms and gamma copula
+  quantiles, the Gauss-Hermite rule and the
+  [`check_draws()`](https://rdrr.io/pkg/flexCore/man/check_draws.html)
+  result now come from the shared flexCore engine (CORE-01c). The draws
+  are identical to before. The compiled likelihood kernel is unchanged;
+  its R reference implementation, which the tests compare with it, now
+  calls the engine.
+- [`check_draws()`](https://rdrr.io/pkg/flexCore/man/check_draws.html)
+  is now a method of flexCore’s generic, re-exported by flexSUR; its
+  result also has class `flex_check_draws`.
+
+### Suite function names (CORE-02, SUR-04)
+
+flexSUR now uses the flexverse generics defined in flexCore, re-exported
+so that flexSUR alone is enough. Because flexSUR has not been released,
+the old names are removed without deprecation:
+
+- `marginal_effects()` is now the
+  [`eff()`](https://rdrr.io/pkg/flexCore/man/eff.html) method
+  (`type = "ame"`, `target = "marginal_mean"`); its `random`, `average`
+  and `eps` arguments are unchanged. Note that
+  [`eff()`](https://rdrr.io/pkg/flexCore/man/eff.html) takes `newdata`
+  before `variables`.
+- `smooth_estimates()` is now
+  [`smoothest()`](https://rdrr.io/pkg/flexCore/man/smoothest.html).
+- `boot_lrt(fit0, fit1, ...)` is now
+  `bootstrap_lrtest(restricted, full, ...)`.
+- [`class_probs()`](https://rdrr.io/pkg/flexCore/man/class_probs.html),
+  [`component_probs()`](https://rdrr.io/pkg/flexCore/man/class_probs.html),
+  [`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html),
+  [`temporal_tests()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html),
+  [`unit_coefs()`](https://rdrr.io/pkg/flexCore/man/unit_coefs.html) and
+  [`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html)
+  are methods of the flexCore generics, with the same arguments and
+  results.
+- [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) is flexCore’s, with
+  class `c("flex_tv", "tv")` instead of `fsur_tv`; its designs are
+  identical.
+
 ### Vignettes and fixes after Phase 11
 
 - New vignette *Error distributions within classes*: the covariance
@@ -11,14 +53,12 @@
   and when a non-normal class explains what looks like an extra normal
   class (BIC versus ICL).
 - New vignette *Smooth, time-varying and selected effects*: smooth terms
-  (an Engel curve on `ce_budget`, with
-  [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
-  bands),
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
-  terms in the equations and the membership model with
-  [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+  (an Engel curve on `ce_budget`, with `smooth_estimates()` bands),
+  [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) terms in the
+  equations and the membership model with
+  [`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
   and
-  [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md),
+  [`temporal_tests()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html),
   and the lasso and adaptive lasso (on simulated data and on
   `ce_budget`).
 - The specifying-models vignette points to the two new vignettes instead
@@ -27,15 +67,12 @@
   mgcv. The inference, choosing-classes, getting-started,
   random-parameters and numerical-reliability vignettes and the README
   mention the new features where they matter.
-- Fix:
-  [`marginal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/marginal_effects.md)
-  failed for models with
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
-  terms, because it moved the time variable off the periods of the fit.
-  The time variables of
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
-  terms are now left out (with an error if requested in `variables`),
-  since their effects change in steps; other results are unchanged.
+- Fix: `marginal_effects()` failed for models with
+  [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) terms, because it
+  moved the time variable off the periods of the fit. The time variables
+  of [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) terms are now
+  left out (with an error if requested in `variables`), since their
+  effects change in steps; other results are unchanged.
 - Shorter check: 16 more tests that take 1.4 s or more are skipped on
   CRAN (they run where `NOT_CRAN` is set, as on GitHub Actions), and the
   compiled-kernel test checks one parameter vector per configuration on
@@ -74,38 +111,37 @@
   with the diagonal and VVE covariances and a membership model),
   monotone ECM, the moments against simulated draws, and recovery of the
   parameters.
-- New [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
-  formula term for time-varying effects (temporal instability), adapted
-  from flexCountReg: `tv(x, time = t)` replaces the coefficient of `x`
-  by one effect per period, in the equation formulas, `class_formula`
-  and the membership formula, with the bases `"step"` (default),
-  `"level"`, `"hinge"` (Shabab et al. 2026) and `"smooth"` (rewritten as
-  the varying-coefficient smooth `s(t, by = x)`; equations only).
+- New [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) formula term
+  for time-varying effects (temporal instability), adapted from
+  flexCountReg: `tv(x, time = t)` replaces the coefficient of `x` by one
+  effect per period, in the equation formulas, `class_formula` and the
+  membership formula, with the bases `"step"` (default), `"level"`,
+  `"hinge"` (Shabab et al. 2026) and `"smooth"` (rewritten as the
+  varying-coefficient smooth `s(t, by = x)`; equations only).
   `tv(1, time = t)` is a time-varying intercept. Columns are named as
   `x1:year2020` or `x1:year_step2021`. The periods are stored in the
   terms, so [`predict()`](https://rdrr.io/r/stats/predict.html) on new
   data uses those of the fit (`new_time = "nearest"` uses the nearest
   period’s effect for a new period). New
-  [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+  [`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
   gives the effect in each period, class and equation (and in the
   membership logit) with delta-method standard errors, and
-  [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+  [`temporal_tests()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
   gives Wald tests that the effects are equal in all periods and in
   adjacent periods. Tests check fits with
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
-  against fits with hand-made basis columns (equations and membership),
-  the equality of the bases, the effects and tests against direct
-  computations, and prediction.
-- [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+  [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html) against fits with
+  hand-made basis columns (equations and membership), the equality of
+  the bases, the effects and tests against direct computations, and
+  prediction.
+- [`temporal_effects()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
   and
-  [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+  [`temporal_tests()`](https://rdrr.io/pkg/flexCore/man/temporal_effects.html)
   are generics. With both flexSUR and flexCountReg attached, the one
   attached last masks the other’s functions; call
   `flexCountReg::temporal_effects()` for its models. A formula of
   flexSUR always uses flexSUR’s
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md).
-- Results without
-  [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md)
+  [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html).
+- Results without [`tv()`](https://rdrr.io/pkg/flexCore/man/tv.html)
   terms or the skewed families are unchanged.
 - The specifying-models vignette has sections on skewed classes and on
   time-varying effects.
@@ -157,7 +193,7 @@
   [`summary()`](https://rdrr.io/r/base/summary.html) labels it so and
   prints the autocorrelations.
   [`predict()`](https://rdrr.io/r/stats/predict.html),
-  [`class_probs()`](https://jwood-iastate.github.io/flexSUR/reference/class_probs.md)
+  [`class_probs()`](https://rdrr.io/pkg/flexCore/man/class_probs.html)
   and [`simulate()`](https://rdrr.io/r/stats/simulate.html) follow the
   serial structure (the row densities of `predict(type = "density")` use
   the stationary covariance). Available with the normal family,
@@ -203,17 +239,15 @@
   [`summary()`](https://rdrr.io/r/base/summary.html) replaces the basis
   coefficients by a table of the smooths (EDF, basis dimension,
   smoothing parameters, a Wald test with the integer-rank pseudo-inverse
-  of Wood 2013), and the new
-  [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
-  evaluates them with pointwise and simultaneous (simulated, seeded)
-  confidence bands. Prediction on new data rebuilds the bases with
+  of Wood 2013), and the new `smooth_estimates()` evaluates them with
+  pointwise and simultaneous (simulated, seeded) confidence bands.
+  Prediction on new data rebuilds the bases with
   [`mgcv::PredictMat()`](https://rdrr.io/pkg/mgcv/man/smoothCon.html).
   Smooth terms are available in the equations only (not in the
   membership and other auxiliary formulas), and bootstrap standard
   errors are not available with them (documented in
   [`?lcsur`](https://jwood-iastate.github.io/flexSUR/reference/lcsur.md),
-  [`?smooth_estimates`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
-  and the inference vignette).
+  `?smooth_estimates` and the inference vignette).
 - Fixes from review of the above:
   - EVE and VVE find the common orientation among several candidates
     (weighted sums of the normalized matrices, and each matrix), so
@@ -231,15 +265,13 @@
     `class_formula`) is an error, where it left coefficients
     unpenalized.
   - Smooths of expressions, as `s(log(x))`, predict on new data (which
-    needs `x`), and
-    [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
-    evaluates them on a grid of the expression’s range, in a column
-    named `log(x)`. The expressions are evaluated in the formula’s
-    environment, so functions from stats (as
+    needs `x`), and `smooth_estimates()` evaluates them on a grid of the
+    expression’s range, in a column named `log(x)`. The expressions are
+    evaluated in the formula’s environment, so functions from stats (as
     [`qlogis()`](https://rdrr.io/r/stats/Logistic.html)) or the user’s
     own work.
-  - [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
-    passes the level of a factor `by` variable as a factor.
+  - `smooth_estimates()` passes the level of a factor `by` variable as a
+    factor.
   - Estimated smoothing parameters are refused when `restrictions`
     involve the coefficients of a smooth (the Fellner-Schall update does
     not account for the restriction); give `sp`.
@@ -357,7 +389,7 @@
   the membership logit, panels, weights, missing responses, heavy tails
   and random parameters.
 - With `cw_formula`, prior class probabilities
-  ([`class_probs()`](https://jwood-iastate.github.io/flexSUR/reference/class_probs.md),
+  ([`class_probs()`](https://rdrr.io/pkg/flexCore/man/class_probs.html),
   predictions without responses,
   [`simulate()`](https://rdrr.io/r/stats/simulate.html)) use the
   covariates’ densities, and `predict(type = "density")` is the density
@@ -425,7 +457,7 @@
   the Cholesky elements as for correlated normal terms. With a diagonal
   L the model equals the uncorrelated one, and with normal terms the
   correlated normal model, so existing fits are unchanged.
-- [`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+- [`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html)
   reports the latent correlations (`cor`) and, for copula models, the
   correlations of the coefficients themselves (`cor_coef`, by
   Gauss-Hermite quadrature, with delta-method standard errors);
@@ -452,7 +484,7 @@
   [`summary()`](https://rdrr.io/r/base/summary.html). Both engines and
   every distribution; the ECM updates phi by a conditional maximization
   of the observed likelihood (ECME). Predictions,
-  [`unit_coefs()`](https://jwood-iastate.github.io/flexSUR/reference/unit_coefs.md),
+  [`unit_coefs()`](https://rdrr.io/pkg/flexCore/man/unit_coefs.html),
   [`simulate()`](https://rdrr.io/r/stats/simulate.html) and quantile
   residuals use the unit-specific scales. Models without
   `het_var_formula` are unchanged.
@@ -493,9 +525,8 @@
   installed validation results) and *Relation to other software*.
 - README with an example, pkgdown reference groups and articles,
   `cran-comments.md`, and the repository URLs in DESCRIPTION.
-- [`marginal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/marginal_effects.md)
-  gives `NA` (not `NaN`) test statistics and p-values for effects that
-  are zero by construction.
+- `marginal_effects()` gives `NA` (not `NaN`) test statistics and
+  p-values for effects that are zero by construction.
 
 ### Phase 8: methods, model comparison, tidymodels
 
@@ -511,14 +542,14 @@
   posterior conditioning of new rows. Delta-method standard errors
   (`se.fit`) and confidence intervals, and simulated prediction
   intervals (`seed`, recorded; the user’s RNG stream is untouched).
-- [`class_probs()`](https://jwood-iastate.github.io/flexSUR/reference/class_probs.md)
+- [`class_probs()`](https://rdrr.io/pkg/flexCore/man/class_probs.html)
   (alias
-  [`component_probs()`](https://jwood-iastate.github.io/flexSUR/reference/class_probs.md)),
+  [`component_probs()`](https://rdrr.io/pkg/flexCore/man/class_probs.html)),
   [`fitted()`](https://rdrr.io/r/stats/fitted.values.html) and
   [`residuals()`](https://rdrr.io/r/stats/residuals.html) with types
   `"response"`, `"class"`, `"mahalanobis"` (posterior-weighted) and
   `"quantile"` (standard normal under the model).
-- [`unit_coefs()`](https://jwood-iastate.github.io/flexSUR/reference/unit_coefs.md):
+- [`unit_coefs()`](https://rdrr.io/pkg/flexCore/man/unit_coefs.html):
   posterior means and SDs of each unit’s coefficients, by class and
   overall (analytic engine: mixed-model conditional moments; simulation
   engine: likelihood-weighted draws).
@@ -535,17 +566,15 @@
   several variances are on the boundary.
   [`sur_test()`](https://jwood-iastate.github.io/flexSUR/reference/sur_test.md)
   tests diagonal error covariances (SUR versus separate regressions
-  within classes).
-  [`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md)
-  is the parametric bootstrap likelihood ratio test for any nested pair,
-  including different numbers of classes.
+  within classes). `boot_lrt()` is the parametric bootstrap likelihood
+  ratio test for any nested pair, including different numbers of
+  classes.
   [`select_classes()`](https://jwood-iastate.github.io/flexSUR/reference/select_classes.md)
   fits a range of numbers of classes and tabulates the information
   criteria, entropy and start diagnostics.
-- [`marginal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/marginal_effects.md):
-  average (or row-level) derivatives of the mixture means, including
-  effects through the membership model, with delta-method standard
-  errors.
+- `marginal_effects()`: average (or row-level) derivatives of the
+  mixture means, including effects through the membership model, with
+  delta-method standard errors.
 - [`update()`](https://rdrr.io/r/stats/update.html),
   [`formula()`](https://rdrr.io/r/stats/formula.html),
   [`terms()`](https://rdrr.io/r/stats/terms.html),
@@ -609,10 +638,10 @@
   unchanged (`model$rpar$signs`). Gamma SDs enter squared and keep sign
   1.
 - New
-  [`check_draws()`](https://jwood-iastate.github.io/flexSUR/reference/check_draws.md):
+  [`check_draws()`](https://rdrr.io/pkg/flexCore/man/check_draws.html):
   refits from the estimates with more draws (and new draws) and reports
   the change in the log-likelihood, coefficients and standard errors.
-- [`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+- [`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html)
   gives the location, scale, mean, SD, median, 5th and 95th percentiles
   and share of positive coefficients for every distribution (closed
   forms), with delta-method standard errors.
@@ -669,7 +698,7 @@
   are correlated across equations); panels where most units have one row
   give a warning.
 - New
-  [`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md):
+  [`rpar_summary()`](https://rdrr.io/pkg/flexCore/man/rpar_summary.html):
   means, SDs, medians, 5th and 95th percentiles, shares of positive
   coefficients and correlations of the random parameters, with
   delta-method standard errors.

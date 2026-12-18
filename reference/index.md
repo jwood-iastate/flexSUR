@@ -7,8 +7,6 @@
   : Latent class seemingly unrelated regression
 - [`lcsur_control()`](https://jwood-iastate.github.io/flexSUR/reference/lcsur_control.md)
   : Control settings for latent class SUR models
-- [`tv()`](https://jwood-iastate.github.io/flexSUR/reference/tv.md) :
-  Time-varying effects in model formulas
 - [`flexSUR`](https://jwood-iastate.github.io/flexSUR/reference/flexSUR-package.md)
   [`flexSUR-package`](https://jwood-iastate.github.io/flexSUR/reference/flexSUR-package.md)
   : flexSUR: latent class and finite mixture seemingly unrelated
@@ -25,19 +23,30 @@
   [`nobs(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-methods.md)
   [`sigma(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-methods.md)
   : Coefficients, covariance matrices and fit measures of LC-SUR models
-- [`rpar_summary()`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.md)
+- [`rpar_summary(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/rpar_summary.fsur.md)
   : Summary of the random parameters of an LC-SUR model
-- [`smooth_estimates()`](https://jwood-iastate.github.io/flexSUR/reference/smooth_estimates.md)
+- [`smoothest(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/smoothest.fsur.md)
   : Estimated smooth functions
-- [`temporal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.md)
+- [`temporal_effects(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/temporal_effects.fsur.md)
   : Period effects of time-varying terms
-- [`temporal_tests()`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.md)
+- [`temporal_tests(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/temporal_tests.fsur.md)
   : Tests of time-varying effects
 - [`tidy(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-tidiers.md)
   [`glance(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-tidiers.md)
   [`augment(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fsur-tidiers.md)
   : Tidy, glance and augment LC-SUR models
 - [`reexports`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`check_draws`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`eff`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`smoothest`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`bootstrap_lrtest`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`class_probs`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`component_probs`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`temporal_effects`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`temporal_tests`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`unit_coefs`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`rpar_summary`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
+  [`tv`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
   [`tidy`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
   [`glance`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
   [`augment`](https://jwood-iastate.github.io/flexSUR/reference/reexports.md)
@@ -57,15 +66,14 @@
 
 - [`predict(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/predict.fsur.md)
   : Predictions from LC-SUR models
-- [`class_probs()`](https://jwood-iastate.github.io/flexSUR/reference/class_probs.md)
-  [`component_probs()`](https://jwood-iastate.github.io/flexSUR/reference/class_probs.md)
+- [`class_probs(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/class_probs.fsur.md)
   : Class (component) membership probabilities
 - [`fitted(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fitted.fsur.md)
   [`residuals(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/fitted.fsur.md)
   : Fitted values and residuals of LC-SUR models
-- [`unit_coefs()`](https://jwood-iastate.github.io/flexSUR/reference/unit_coefs.md)
+- [`unit_coefs(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/unit_coefs.fsur.md)
   : Unit-specific coefficients
-- [`marginal_effects()`](https://jwood-iastate.github.io/flexSUR/reference/marginal_effects.md)
+- [`eff(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/eff.fsur.md)
   : Marginal effects on the mixture means
 - [`simulate(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/simulate.fsur.md)
   : Simulate responses from a fitted LC-SUR model
@@ -76,11 +84,11 @@
   : Likelihood ratio tests of nested LC-SUR models
 - [`sur_test()`](https://jwood-iastate.github.io/flexSUR/reference/sur_test.md)
   : Test of correlation between the equations
-- [`boot_lrt()`](https://jwood-iastate.github.io/flexSUR/reference/boot_lrt.md)
+- [`bootstrap_lrtest(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/bootstrap_lrtest.fsur.md)
   : Parametric bootstrap likelihood ratio test
 - [`select_classes()`](https://jwood-iastate.github.io/flexSUR/reference/select_classes.md)
   : Choose the number of classes
-- [`check_draws()`](https://jwood-iastate.github.io/flexSUR/reference/check_draws.md)
+- [`check_draws(`*`<fsur>`*`)`](https://jwood-iastate.github.io/flexSUR/reference/check_draws.fsur.md)
   : Check the simulation error of a random-parameter fit
 
 ## tidymodels

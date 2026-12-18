@@ -138,11 +138,11 @@ Liang 1987; Stram and Lee 1994)</span>:</p>
 <span><span class="co">#&gt;        df logLik  AIC    BIC     LR Df    p.value reference</span></span>
 <span><span class="co">#&gt; fit0   16  -1724 3480 3532.8                              1</span></span>
 <span><span class="co">#&gt; fit_rp 17  -1718 3470 3526.1 12.009  1 0.00026478         2</span></span></code></pre></div>
-<p><code><a href="../reference/rpar_summary.html">rpar_summary()</a></code> describes the distribution of each random
+<p><code><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary()</a></code> describes the distribution of each random
 coefficient (mean, SD, quantiles, share positive) with delta-method
 standard errors:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/rpar_summary.html">rpar_summary</a></span><span class="op">(</span><span class="va">fit_rp</span><span class="op">)</span><span class="op">$</span><span class="va">terms</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary</a></span><span class="op">(</span><span class="va">fit_rp</span><span class="op">)</span><span class="op">$</span><span class="va">terms</span></span>
 <span><span class="co">#&gt;   component   label equation term distribution location location_se     scale</span></span>
 <span><span class="co">#&gt; 1         1 Class 1       y1   x1       normal 0.559947  0.07242208 0.4229535</span></span>
 <span><span class="co">#&gt;     scale_se     mean    mean_se        sd      sd_se   median  median_se</span></span>
@@ -155,11 +155,11 @@ standard errors:</p>
 <div class="section level2">
 <h2 id="unit-level-coefficients-and-predictions">Unit-level coefficients and predictions<a class="anchor" aria-label="anchor" href="#unit-level-coefficients-and-predictions"></a>
 </h2>
-<p><code><a href="../reference/unit_coefs.html">unit_coefs()</a></code> gives the posterior mean and SD of each
+<p><code><a href="https://rdrr.io/pkg/flexCore/man/unit_coefs.html" class="external-link">unit_coefs()</a></code> gives the posterior mean and SD of each
 unit’s coefficients given its responses, by class and averaged over the
 classes with the unit’s posterior probabilities:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">uc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/unit_coefs.html">unit_coefs</a></span><span class="op">(</span><span class="va">fit_rp</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">uc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/unit_coefs.html" class="external-link">unit_coefs</a></span><span class="op">(</span><span class="va">fit_rp</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">uc</span><span class="op">[</span><span class="va">uc</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"x1"</span> <span class="op">&amp;</span> <span class="va">uc</span><span class="op">$</span><span class="va">equation</span> <span class="op">==</span> <span class="st">"y1"</span> <span class="op">&amp;</span> <span class="va">uc</span><span class="op">$</span><span class="va">class</span> <span class="op">==</span> <span class="st">"Overall"</span>, <span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     unit   class equation term   estimate   std.dev posterior</span></span>
 <span><span class="co">#&gt; 201    1 Overall       y1   x1  0.0877678 0.3218512         1</span></span>
@@ -219,7 +219,7 @@ terms use maximum simulated likelihood with randomized Halton draws
 <span><span class="va">fit_ln</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/lcsur.html">lcsur</a></span><span class="op">(</span><span class="va">f</span>, <span class="va">d</span>, classes <span class="op">=</span> <span class="fl">1</span>, group_var <span class="op">=</span> <span class="st">"id"</span>,</span>
 <span>                rpar_formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="op">~</span> <span class="va">x1</span><span class="op">)</span>,</span>
 <span>                rpardists <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"y1:x1"</span> <span class="op">=</span> <span class="st">"ln"</span><span class="op">)</span>, rpar_draws <span class="op">=</span> <span class="fl">100</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/rpar_summary.html">rpar_summary</a></span><span class="op">(</span><span class="va">fit_ln</span><span class="op">)</span><span class="op">$</span><span class="va">terms</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary</a></span><span class="op">(</span><span class="va">fit_ln</span><span class="op">)</span><span class="op">$</span><span class="va">terms</span></span>
 <span><span class="co">#&gt;   component   label equation term distribution location location_se    scale</span></span>
 <span><span class="co">#&gt; 1         1 Class 1       y1   x1    lognormal 0.143762  0.05541786 0.436114</span></span>
 <span><span class="co">#&gt;     scale_se   mean    mean_se        sd      sd_se   median  median_se</span></span>
@@ -229,11 +229,11 @@ terms use maximum simulated likelihood with randomized Halton draws
 <span><span class="co">#&gt;   at_boundary</span></span>
 <span><span class="co">#&gt; 1       FALSE</span></span></code></pre></div>
 <p>The simulated log-likelihood is biased downward for a finite number
-of draws. <code><a href="../reference/check_draws.html">check_draws()</a></code> refits with more (and new) draws
+of draws. <code><a href="https://rdrr.io/pkg/flexCore/man/check_draws.html" class="external-link">check_draws()</a></code> refits with more (and new) draws
 and reports how much the results move; if they move by more than you can
 accept, increase <code>rpar_draws</code>.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/check_draws.html">check_draws</a></span><span class="op">(</span><span class="va">fit_ln</span>, multiplier <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/check_draws.html" class="external-link">check_draws</a></span><span class="op">(</span><span class="va">fit_ln</span>, multiplier <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Simulation check: 100 -&gt; 200 draws (new draw seed)</span></span>
 <span><span class="co">#&gt; Log-likelihood: -1719.479212 -&gt; -1719.479657 (change -0.0004453)</span></span>
 <span><span class="co">#&gt; Largest relative change: estimates 0.01991, standard errors 0.003357</span></span></code></pre></div>
@@ -252,7 +252,7 @@ keeps the marginal distribution it has without correlation. When all the
 terms are normal this is the correlated normal model, and with a
 diagonal <span class="math inline">\(L_k\)</span> it is the uncorrelated
 one. The estimated correlations are those of the latent normals.
-<code><a href="../reference/rpar_summary.html">rpar_summary()</a></code> also reports the correlations of the
+<code><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary()</a></code> also reports the correlations of the
 coefficients themselves (<code>cor_coef</code>, computed by quadrature).
 They are smaller in absolute value whenever a term is not normal.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -266,7 +266,7 @@ They are smaller in absolute value whenever a term is not normal.</p>
 <span>                 rpar_formula <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>y1 <span class="op">=</span> <span class="op">~</span> <span class="va">x1</span>, y2 <span class="op">=</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>,</span>
 <span>                 rpardists <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"y1:x1"</span> <span class="op">=</span> <span class="st">"t"</span>, <span class="st">"y2:x2"</span> <span class="op">=</span> <span class="st">"ln"</span><span class="op">)</span>,</span>
 <span>                 correlated <span class="op">=</span> <span class="cn">TRUE</span>, rpar_draws <span class="op">=</span> <span class="fl">50</span>, seed <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/rpar_summary.html">rpar_summary</a></span><span class="op">(</span><span class="va">fit_cop</span><span class="op">)</span><span class="op">$</span><span class="va">Omega</span><span class="op">$</span><span class="va">Component1</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cor"</span>, <span class="st">"cor_coef"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary</a></span><span class="op">(</span><span class="va">fit_cop</span><span class="op">)</span><span class="op">$</span><span class="va">Omega</span><span class="op">$</span><span class="va">Component1</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cor"</span>, <span class="st">"cor_coef"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt; $cor</span></span>
 <span><span class="co">#&gt;           y1:x1     y2:x2</span></span>
 <span><span class="co">#&gt; y1:x1 1.0000000 0.6348433</span></span>
@@ -334,7 +334,7 @@ equations, is a natural extension:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">ce0</span>, <span class="va">ce1</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Likelihood ratio tests of nested LC-SUR models</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; A conservative p-value: random-parameter variances on the boundary; see boot_lrt().</span></span>
+<span><span class="co">#&gt; A conservative p-value: random-parameter variances on the boundary; see bootstrap_lrtest().</span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;     df logLik    AIC    BIC     LR Df     p.value reference</span></span>
 <span><span class="co">#&gt; ce0 17 6065.7 -12098 -12014                               1</span></span>
@@ -394,22 +394,22 @@ and correlation:</p>
 <span><span class="co">#&gt; AIC: -12909.32   BIC: -12811.17   ICL: -12811.17</span></span>
 <span><span class="co">#&gt; ---</span></span>
 <span><span class="co">#&gt; Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1</span></span></code></pre></div>
-<p><code><a href="../reference/rpar_summary.html">rpar_summary()</a></code> gives the distribution of each random
+<p><code><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary()</a></code> gives the distribution of each random
 term:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/rpar_summary.html">rpar_summary</a></span><span class="op">(</span><span class="va">ce1</span><span class="op">)</span><span class="op">$</span><span class="va">terms</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"equation"</span>, <span class="st">"term"</span>, <span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"p05"</span>,</span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary</a></span><span class="op">(</span><span class="va">ce1</span><span class="op">)</span><span class="op">$</span><span class="va">terms</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"equation"</span>, <span class="st">"term"</span>, <span class="st">"mean"</span>, <span class="st">"sd"</span>, <span class="st">"p05"</span>,</span>
 <span>                            <span class="st">"p95"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;    equation    term        mean          sd         p05           p95</span></span>
 <span><span class="co">#&gt; 1    w_food log_exp -0.05871604 0.006066982 -0.06869534 -0.0487367468</span></span>
 <span><span class="co">#&gt; 2 w_housing log_exp -0.01550810 0.009840632 -0.03169450  0.0006782998</span></span>
-<span><span class="fu"><a href="../reference/rpar_summary.html">rpar_summary</a></span><span class="op">(</span><span class="va">ce1</span><span class="op">)</span><span class="op">$</span><span class="va">Omega</span><span class="op">$</span><span class="va">Component1</span><span class="op">$</span><span class="va">cor</span></span>
+<span><span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/rpar_summary.html" class="external-link">rpar_summary</a></span><span class="op">(</span><span class="va">ce1</span><span class="op">)</span><span class="op">$</span><span class="va">Omega</span><span class="op">$</span><span class="va">Component1</span><span class="op">$</span><span class="va">cor</span></span>
 <span><span class="co">#&gt;                   w_food:log_exp w_housing:log_exp</span></span>
 <span><span class="co">#&gt; w_food:log_exp         1.0000000        -0.2531387</span></span>
 <span><span class="co">#&gt; w_housing:log_exp     -0.2531387         1.0000000</span></span></code></pre></div>
 <p>The unit-level slopes combine the population distribution with each
 unit’s interviews:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">uc</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/unit_coefs.html">unit_coefs</a></span><span class="op">(</span><span class="va">ce1</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">uc</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/flexCore/man/unit_coefs.html" class="external-link">unit_coefs</a></span><span class="op">(</span><span class="va">ce1</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">uc</span><span class="op">$</span><span class="va">estimate</span><span class="op">[</span><span class="va">uc</span><span class="op">$</span><span class="va">equation</span> <span class="op">==</span> <span class="st">"w_food"</span> <span class="op">&amp;</span> <span class="va">uc</span><span class="op">$</span><span class="va">term</span> <span class="op">==</span> <span class="st">"log_exp"</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     Min.  1st Qu.   Median     Mean  3rd Qu.     Max. </span></span>
 <span><span class="co">#&gt; -0.08506 -0.06182 -0.05961 -0.05872 -0.05662 -0.02605</span></span></code></pre></div>
